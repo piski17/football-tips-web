@@ -123,7 +123,7 @@ nav a:hover,nav a.on{color:var(--chalk);border-color:var(--y)}
 @media(max-width:420px){.ticket .sc .tm{font-size:20px}.ticket .sc .res{font-size:26px;min-width:64px;padding:8px 10px}.ticket dd{font-size:24px}}
 /* výsledková lišta */
 .score{border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--bg2);padding-inline:max(4vw,16px)}
-.score .in{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.score .in{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) minmax(0,1.3fr)}
 .score .c{padding:22px 0 22px 22px;border-left:1px solid var(--line)}
 .score .c:first-child{border-left:0;padding-left:0}
 .score b{display:block;font:800 clamp(36px,4.4vw,60px)/1 var(--d);color:var(--head);white-space:nowrap}
@@ -134,7 +134,7 @@ nav a:hover,nav a.on{color:var(--chalk);border-color:var(--y)}
 .formg i.w{background:var(--y);color:#1a140c}
 .formg i.l{box-shadow:inset 0 0 0 1.5px var(--mut);color:var(--mut)}
 .formg i.v{box-shadow:inset 0 0 0 1.5px var(--line);color:var(--mut)}
-@media(max-width:760px){.score .in{grid-template-columns:repeat(2,minmax(0,1fr))}.score .c{padding:18px 0 18px 16px}.score .c:nth-child(3){border-left:0;padding-left:0}.score .c:nth-child(-n+2){border-bottom:1px solid var(--line)}}
+@media(max-width:960px){.score .in{grid-template-columns:repeat(2,minmax(0,1fr))}.score .c{padding:18px 0 18px 16px;border-bottom:1px solid var(--line)}.score .c:nth-child(odd){border-left:0;padding-left:0}.score .c:last-child{grid-column:1/-1;border-bottom:0}}
 /* pravidlá – papier */
 .paper{background:var(--paper);color:var(--ink)}
 .paper h2{color:var(--ink)}
@@ -158,6 +158,7 @@ nav a:hover,nav a.on{color:var(--chalk);border-color:var(--y)}
 .box .bh h3{font-size:22px}
 .box .bh span{font-size:13px;color:var(--mut)}
 .chart{width:100%;height:240px;display:block}
+.box.ch{display:flex;flex-direction:column}.box.ch .chart{flex:1;min-height:240px;height:auto}
 .chart .ax{font:500 11px var(--t);fill:var(--mut)}
 .mtab{width:100%;border-collapse:collapse;font-size:15px}
 .mtab th{text-align:left;font:600 12px/1 var(--t);letter-spacing:.08em;text-transform:uppercase;color:var(--mut);padding:0 0 10px;border-bottom:1px solid var(--line)}
@@ -288,6 +289,7 @@ details p{margin:12px 0 0 48px;color:var(--mut);font-size:15px}
   <div class="c"><b id="hsTips">–</b><span>vyhodnotených tipov</span></div>
   <div class="c"><b id="hsRate">–</b><span>tipov vyšlo</span></div>
   <div class="c"><b class="g" id="hsProfit">–</b><span>jednotiek zisku</span></div>
+  <div class="c"><b id="hsDay">–</b><span id="hsDayL">denný zisk v jednotkách</span></div>
   <div class="c"><div class="formg" id="form" aria-label="Forma posledných 10 tipov"></div><span>forma posledných 10 tipov</span></div>
 </div></div>
 
@@ -311,8 +313,9 @@ details p{margin:12px 0 0 48px;color:var(--mut);font-size:15px}
     <p class="mut">Každý tip od 10. 10. 2026, tak ako ho dostali členovia. Tip sa uloží v momente odoslania a po zápase sa sám vyhodnotí. Nič nemažem.</p>
   </div>
   <div class="rgrid">
-    <div class="box"><div class="bh"><h3>Vývoj zisku</h3><span id="chUnit">v jednotkách</span></div><svg class="chart" id="chart" role="img" aria-label="Vývoj zisku od začiatku v jednotkách"></svg></div>
-    <div class="box"><div class="bh"><h3>Po mesiacoch</h3><span>j. = jednotky</span></div><table class="mtab"><thead><tr><th>Mesiac</th><th>Tipy</th><th>Vyšlo</th><th>Zisk</th></tr></thead><tbody id="months"><tr><td colspan="4" class="mut">Načítavam…</td></tr></tbody></table></div>
+    <div class="box ch"><div class="bh"><h3>Vývoj zisku</h3><span id="chUnit">v jednotkách</span></div><svg class="chart" id="chart" role="img" aria-label="Vývoj zisku od začiatku v jednotkách"></svg></div>
+    <div class="box"><div class="bh"><h3>Po mesiacoch</h3><span>j. = jednotky</span></div><table class="mtab"><thead><tr><th>Mesiac</th><th>Tipy</th><th>Vyšlo</th><th>Zisk</th></tr></thead><tbody id="months"><tr><td colspan="4" class="mut">Načítavam…</td></tr></tbody></table>
+      <div class="bh" style="margin-top:26px"><h3>Po dňoch</h3><span>posledných 7 dní s tipmi</span></div><table class="mtab"><thead><tr><th>Deň</th><th>Tipy</th><th>Vyšlo</th><th>Zisk</th></tr></thead><tbody id="days"><tr><td colspan="4" class="mut">Načítavam…</td></tr></tbody></table></div>
   </div>
   <div class="lhead" aria-hidden="true"><span>Deň</span><span>Zápas a tip</span><span>Kurz</span><span>Výsledok</span></div>
   <div class="list" id="rows"><div class="empty">Načítavam výsledky…</div></div>
@@ -507,6 +510,21 @@ const startTicker = d => {
   show(); loop();
 };
 
+/* denný zisk v jednotkách: lišta (dnes, inak posledný deň s tipmi) + tabuľka posledných 7 dní */
+const drawDays = cal => {
+  const ds = (cal || []).filter(c => c.total > 0).slice().reverse();
+  const n = new Date(), today = n.getFullYear() + '-' + String(n.getMonth() + 1).padStart(2, '0') + '-' + String(n.getDate()).padStart(2, '0');
+  if (ds.length) {
+    const c = ds[0], pr = Number(c.profit) || 0;
+    $('#hsDay').textContent = signed(pr, 2); $('#hsDay').classList.toggle('g', pr > 0);
+    $('#hsDayL').textContent = (c.day === today ? 'dnešný zisk' : 'denný zisk (' + dayLabel(c.day) + ')') + ' · vyšlo ' + c.won + ' z ' + c.total;
+  }
+  $('#days').innerHTML = ds.length ? ds.slice(0, 7).map(c => {
+    const pr = Number(c.profit) || 0;
+    return `<tr><td>${esc(dayLabel(c.day))}</td><td>${c.total}</td><td>${c.won}</td><td class="p ${pr > 0 ? 'g' : ''}">${signed(pr, 2)} j.</td></tr>`;
+  }).join('') : '<tr><td colspan="4" class="mut">Zatiaľ bez vyhodnotených tipov.</td></tr>';
+};
+
 let timeline = [];
 fetch('/api/public/track-record', { cache: 'no-store' }).then(r => r.ok ? r.json() : Promise.reject()).then(d => {
   recent = d.recent || []; drawRows(); drawForm();
@@ -518,7 +536,7 @@ fetch('/api/public/track-record', { cache: 'no-store' }).then(r => r.ok ? r.json
   }
   timeline = (d.timeline && d.timeline.points) || [];
   if (d.timeline && d.timeline.unit === 'week') $('#chUnit').textContent = 'v jednotkách, po týždňoch';
-  drawChart(timeline); drawMonths(d.months);
+  drawChart(timeline); drawMonths(d.months); drawDays(d.calendar);
   startTicker(d);
 }).catch(() => { $('#rows').innerHTML = '<div class="empty">Výsledky sa nepodarilo načítať. Skúste obnoviť stránku.</div>'; $('#months').innerHTML = ''; });
 new ResizeObserver(() => drawChart(timeline)).observe($('#chart'));
