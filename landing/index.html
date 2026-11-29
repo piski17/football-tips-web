@@ -93,8 +93,12 @@ nav a:hover,nav a.on{color:var(--chalk);border-color:var(--y)}
 .ticket{background:var(--bg3);border:1px solid var(--line);border-radius:22px;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.35)}
 .ticket .tt{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:16px 22px;font:700 12px/1.3 var(--t);letter-spacing:.12em;text-transform:uppercase;color:var(--y);border-bottom:1px solid var(--line2)}
 .ticket .tt .cnt{color:var(--mut);letter-spacing:.06em;white-space:nowrap}
-.ticket .tb{padding:22px;transition:opacity .35s,transform .35s}
-.ticket .tb.fade{opacity:0;transform:translateY(6px)}
+.ticket .tb{padding:22px;transition:opacity .28s ease,transform .28s cubic-bezier(.4,0,.2,1)}
+.ticket .tb.out{opacity:0;transform:translateX(calc(-28px * var(--dir,1)))}
+.ticket .tb.pre{opacity:0;transform:translateX(calc(28px * var(--dir,1)));transition:none}
+.ticket .tb.pop .res{animation:tkpop .45s cubic-bezier(.3,1.5,.6,1)}
+@keyframes tkpop{0%{transform:scale(.6)}100%{transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){.ticket .tb{transition:opacity .2s}.ticket .tb.out,.ticket .tb.pre{transform:none}.ticket .tb.pop .res{animation:none}}
 .ticket .day{font-size:13px;color:var(--mut);text-align:center}
 .ticket .sc{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:12px;align-items:center;margin:10px 0 6px}
 .ticket .sc .tm{font:800 24px/1.05 var(--d);text-transform:uppercase;color:var(--head);overflow-wrap:anywhere}
@@ -111,7 +115,7 @@ nav a:hover,nav a.on{color:var(--chalk);border-color:var(--y)}
 .ticket .ft{display:flex;align-items:center;gap:12px;padding:0 22px 20px}
 .ticket .bar{flex:1;height:4px;border-radius:4px;background:var(--line2);overflow:hidden}
 .ticket .bar i{display:block;height:100%;width:0;background:var(--y);border-radius:4px}
-.ticket .bar i.run{animation:tkbar 5s linear forwards}
+.ticket .bar i.run{animation:tkbar 3s linear forwards}
 @keyframes tkbar{to{width:100%}}
 .ticket .nv{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--y);font:600 16px/1 var(--t);cursor:pointer;display:grid;place-items:center}
 .ticket .nv:hover{background:rgba(220,192,140,.1)}
@@ -485,9 +489,18 @@ const startTicker = d => {
     $('#tkCnt').textContent = (i + 1) + ' / ' + list.length;
     const bar = $('#tkBar'); bar.classList.remove('run'); void bar.offsetWidth; if (!paused && list.length > 1) bar.classList.add('run');
   };
-  const go = n => { const b = $('#tkBody'); b.classList.add('fade'); setTimeout(() => { i = (n + list.length) % list.length; show(); b.classList.remove('fade'); }, 300); };
-  const loop = () => { clearInterval(timer); if (list.length > 1 && !paused) timer = setInterval(() => go(i + 1), 5000); };
-  $('#tkPrev').addEventListener('click', () => { go(i - 1); loop(); });
+  const go = (n, back) => {
+    const b = $('#tkBody');
+    b.style.setProperty('--dir', back ? -1 : 1);
+    b.classList.remove('pop'); b.classList.add('out');
+    setTimeout(() => {
+      i = (n + list.length) % list.length; show();
+      b.classList.remove('out'); b.classList.add('pre'); void b.offsetWidth;
+      b.classList.remove('pre'); b.classList.add('pop');
+    }, 280);
+  };
+  const loop = () => { clearInterval(timer); if (list.length > 1 && !paused) timer = setInterval(() => go(i + 1), 3000); };
+  $('#tkPrev').addEventListener('click', () => { go(i - 1, true); loop(); });
   $('#tkNext').addEventListener('click', () => { go(i + 1); loop(); });
   tk.addEventListener('pointerenter', e => { if (e.pointerType !== 'mouse') return; paused = true; clearInterval(timer); $('#tkBar').classList.remove('run'); });
   tk.addEventListener('pointerleave', e => { if (e.pointerType !== 'mouse') return; paused = false; show(); loop(); });
