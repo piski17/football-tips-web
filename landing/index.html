@@ -90,23 +90,33 @@ nav a:hover,nav a.on{color:var(--chalk);border-color:var(--y)}
 .cta{display:flex;gap:12px;flex-wrap:wrap}
 .badge18{display:inline-grid;place-items:center;width:34px;height:34px;border:1.5px solid var(--mut);border-radius:50%;font:800 13px/1 var(--d);color:var(--mut);margin-left:6px;align-self:center}
 /* lístok s posledným tipom */
-.ticket{background:var(--bg3);border:1px solid var(--line);position:relative}
-.ticket .tt{display:flex;justify-content:space-between;gap:10px;padding:14px 20px;border-bottom:1px dashed var(--line);font:700 12px/1.3 var(--t);letter-spacing:.12em;text-transform:uppercase;color:var(--y)}
-.ticket .tt span:last-child{color:var(--mut)}
-.ticket .tb{padding:20px}
-.ticket .match{font:800 30px/1 var(--d);text-transform:uppercase;color:var(--head)}
-.ticket .lg{font-size:14px;color:var(--mut);margin-top:6px}
-.ticket .bet{margin:18px 0 4px;font-size:17px;font-weight:600;color:var(--chalk)}
-.ticket dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:18px 0 0;border-top:1px solid var(--line2)}
-.ticket dl div{padding:12px 0 0}
-.ticket dl div+div{padding-left:14px;border-left:1px solid var(--line2)}
-.ticket dt{font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.08em}
-.ticket dd{margin:4px 0 0;font:800 30px/1 var(--d);color:var(--head);white-space:nowrap}
+.ticket{background:var(--bg3);border:1px solid var(--line);border-radius:22px;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.35)}
+.ticket .tt{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:16px 22px;font:700 12px/1.3 var(--t);letter-spacing:.12em;text-transform:uppercase;color:var(--y);border-bottom:1px solid var(--line2)}
+.ticket .tt .cnt{color:var(--mut);letter-spacing:.06em;white-space:nowrap}
+.ticket .tb{padding:22px;transition:opacity .35s,transform .35s}
+.ticket .tb.fade{opacity:0;transform:translateY(6px)}
+.ticket .day{font-size:13px;color:var(--mut);text-align:center}
+.ticket .sc{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:12px;align-items:center;margin:10px 0 6px}
+.ticket .sc .tm{font:800 24px/1.05 var(--d);text-transform:uppercase;color:var(--head);overflow-wrap:anywhere}
+.ticket .sc .tm:last-child{text-align:right}
+.ticket .sc .res{font:900 32px/1 var(--d);color:#1a140c;background:var(--y);border-radius:12px;padding:10px 14px;white-space:nowrap;text-align:center;min-width:76px}
+.ticket .lg{font-size:13px;color:var(--mut);text-align:center}
+.ticket .bet{margin:18px 0 0;padding:14px 16px;border-radius:14px;background:rgba(220,192,140,.08);border:1px solid var(--line);font-size:16px;font-weight:600;color:var(--chalk);display:flex;justify-content:space-between;gap:12px;align-items:center}
+.ticket .bet b{flex:none;font:800 15px/1 var(--d);letter-spacing:.06em;text-transform:uppercase;color:var(--y)}
+.ticket dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0 0}
+.ticket dl div{background:var(--bg2);border-radius:12px;padding:12px 14px}
+.ticket dt{font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:.08em}
+.ticket dd{margin:6px 0 0;font:800 28px/1 var(--d);color:var(--head);white-space:nowrap}
 .ticket dd.g{color:var(--y)}
-.ticket .stub{display:flex;justify-content:space-between;align-items:center;gap:12px;border-top:1px dashed var(--line);padding:14px 20px;font-size:14px;color:var(--mut)}
-.ticket .stub b{color:var(--y);font:800 20px/1 var(--d);text-transform:uppercase;letter-spacing:.04em}
-.ticket::before,.ticket::after{content:"";position:absolute;width:18px;height:18px;border-radius:50%;background:var(--bg);border:1px solid var(--line);bottom:42px}
-.ticket::before{left:-10px;clip-path:inset(0 0 0 50%)}.ticket::after{right:-10px;clip-path:inset(0 50% 0 0)}
+.ticket .ft{display:flex;align-items:center;gap:12px;padding:0 22px 20px}
+.ticket .bar{flex:1;height:4px;border-radius:4px;background:var(--line2);overflow:hidden}
+.ticket .bar i{display:block;height:100%;width:0;background:var(--y);border-radius:4px}
+.ticket .bar i.run{animation:tkbar 5s linear forwards}
+@keyframes tkbar{to{width:100%}}
+.ticket .nv{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--y);font:600 16px/1 var(--t);cursor:pointer;display:grid;place-items:center}
+.ticket .nv:hover{background:rgba(220,192,140,.1)}
+.ticket.one .ft{display:none}
+@media(max-width:420px){.ticket .sc .tm{font-size:20px}.ticket .sc .res{font-size:26px;min-width:64px;padding:8px 10px}.ticket dd{font-size:24px}}
 /* výsledková lišta */
 .score{border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--bg2);padding-inline:max(4vw,16px)}
 .score .in{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
@@ -254,19 +264,20 @@ details p{margin:12px 0 0 48px;color:var(--mut);font-size:15px}
     <p class="lead">Model prepočíta každý zápas v 16 súťažiach a hľadá tie, kde stávková kancelária podcenila šancu. Tip pošlem členom, len keď čísla jasne hovoria za neho a potvrdia ho aj zostavy. Výhry aj prehry sú verejné.</p>
     <div class="cta"><a class="btn" href="#ponuka">Chcem členstvo <span class="ar">→</span></a><a class="btn line" href="#vysledky">Pozrieť výsledky</a><span class="badge18" title="Len pre plnoletých">18+</span></div>
   </div>
-  <article class="ticket" aria-label="Ukážka tipu">
-    <div class="tt"><span id="phLeague">Tip dňa</span><span id="phTag">ukážka</span></div>
-    <div class="tb">
-      <div class="match" id="phMatch">Brighton – Fulham</div>
-      <div class="lg" id="phLg">Premier League</div>
-      <div class="bet" id="phBet">Brighton viac ako 4,5 rohu</div>
+  <article class="ticket one" id="tk" aria-label="Tipy, ktoré vyšli" aria-live="polite">
+    <div class="tt"><span id="tkTitle">Tip, ktorý vyšiel</span><span class="cnt" id="tkCnt"></span></div>
+    <div class="tb" id="tkBody">
+      <div class="day" id="tkDay">ukážka</div>
+      <div class="sc"><span class="tm" id="tkH">Brighton</span><span class="res" id="tkRes">2:1</span><span class="tm" id="tkA">Fulham</span></div>
+      <div class="lg" id="tkLg">Premier League</div>
+      <div class="bet"><span id="tkBet">Rohy v zápase: viac ako 8,5</span><b>✓ Vyšiel</b></div>
       <dl>
-        <div id="phProbR"><dt>Šanca</dt><dd id="phProb">74 %</dd></div>
-        <div><dt>Kurz</dt><dd id="phOdds">1,62</dd></div>
-        <div id="phValR"><dt>Hodnota</dt><dd class="g" id="phVal">+19,9 %</dd></div>
+        <div id="tkProbR"><dt>Šanca</dt><dd id="tkProb">74 %</dd></div>
+        <div><dt>Kurz</dt><dd id="tkOdds">1,62</dd></div>
+        <div><dt>Zisk</dt><dd class="g" id="tkWin">+0,62 j.</dd></div>
       </dl>
     </div>
-    <div class="stub"><span id="phResL">Zostavy</span><b id="phRes">tip platí ✓</b></div>
+    <div class="ft"><button class="nv" type="button" id="tkPrev" aria-label="Predošlý tip">‹</button><div class="bar"><i id="tkBar"></i></div><button class="nv" type="button" id="tkNext" aria-label="Ďalší tip">›</button></div>
   </article>
 </div></section>
 
@@ -446,6 +457,44 @@ const drawMonths = ms => {
   }).join('') : '<tr><td colspan="4" class="mut">Zatiaľ bez vyhodnotených tipov.</td></tr>';
 };
 
+/* úvod: tipy, ktoré vyšli v tomto mesiaci – menia sa dookola každých 5 sekúnd */
+const MON_IN = ['januári', 'februári', 'marci', 'apríli', 'máji', 'júni', 'júli', 'auguste', 'septembri', 'októbri', 'novembri', 'decembri'];
+const startTicker = d => {
+  const all = [];
+  (d.calendar || []).forEach(c => (c.tips || []).forEach(x => all.push(Object.assign({ day: c.day }, x))));
+  const wonIn = mk => all.filter(x => x.status === 'won' && x.match && x.bet && String(x.day).startsWith(mk));
+  const now = new Date(), cur = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0');
+  let mk = cur, list = wonIn(cur);
+  if (!list.length) { const ks = all.filter(x => x.status === 'won').map(x => String(x.day).slice(0, 7)).sort(); mk = ks.pop(); list = mk ? wonIn(mk) : []; }
+  if (!list.length) return;
+  list.sort((a, b) => (a.day < b.day ? 1 : a.day > b.day ? -1 : 0)); // najnovší prvý
+  const extra = {}; recent.forEach(r => { extra[r.match + '|' + r.bet] = r; });
+  const mo = Number(String(mk).slice(5, 7));
+  $('#tkTitle').textContent = 'Vyšlo v ' + (MON_IN[mo - 1] || '');
+  const tk = $('#tk'); tk.classList.toggle('one', list.length < 2);
+  let i = 0, timer = null, paused = false;
+  const show = () => {
+    const t = list[i], r = extra[t.match + '|' + t.bet] || {};
+    const [h, a] = String(t.match).split(' – ');
+    $('#tkDay').textContent = dayLabel(t.day) + ' ' + String(t.day).slice(0, 4);
+    $('#tkH').textContent = a ? h : t.match; $('#tkA').textContent = a || '';
+    $('#tkRes').textContent = t.score || '✓'; $('#tkLg').textContent = r.league || ''; $('#tkLg').hidden = !r.league;
+    $('#tkBet').textContent = t.bet;
+    $('#tkProbR').hidden = !r.probability; if (r.probability) $('#tkProb').textContent = r.probability + ' %';
+    $('#tkOdds').textContent = t.odds ? fmt(t.odds, 2) : '–';
+    $('#tkWin').textContent = t.odds ? '+' + fmt(t.odds - 1, 2) + ' j.' : '–';
+    $('#tkCnt').textContent = (i + 1) + ' / ' + list.length;
+    const bar = $('#tkBar'); bar.classList.remove('run'); void bar.offsetWidth; if (!paused && list.length > 1) bar.classList.add('run');
+  };
+  const go = n => { const b = $('#tkBody'); b.classList.add('fade'); setTimeout(() => { i = (n + list.length) % list.length; show(); b.classList.remove('fade'); }, 300); };
+  const loop = () => { clearInterval(timer); if (list.length > 1 && !paused) timer = setInterval(() => go(i + 1), 5000); };
+  $('#tkPrev').addEventListener('click', () => { go(i - 1); loop(); });
+  $('#tkNext').addEventListener('click', () => { go(i + 1); loop(); });
+  tk.addEventListener('pointerenter', e => { if (e.pointerType !== 'mouse') return; paused = true; clearInterval(timer); $('#tkBar').classList.remove('run'); });
+  tk.addEventListener('pointerleave', e => { if (e.pointerType !== 'mouse') return; paused = false; show(); loop(); });
+  show(); loop();
+};
+
 let timeline = [];
 fetch('/api/public/track-record', { cache: 'no-store' }).then(r => r.ok ? r.json() : Promise.reject()).then(d => {
   recent = d.recent || []; drawRows(); drawForm();
@@ -458,16 +507,7 @@ fetch('/api/public/track-record', { cache: 'no-store' }).then(r => r.ok ? r.json
   timeline = (d.timeline && d.timeline.points) || [];
   if (d.timeline && d.timeline.unit === 'week') $('#chUnit').textContent = 'v jednotkách, po týždňoch';
   drawChart(timeline); drawMonths(d.months);
-  const t = recent.filter(r => r.status === 'won' && r.match && r.bet)[0];
-  if (t) {
-    $('#phLeague').textContent = 'Posledný tip, ktorý vyšiel'; $('#phTag').textContent = dayLabel(t.day);
-    $('#phBet').textContent = t.bet; $('#phMatch').textContent = t.match;
-    if (t.league) $('#phLg').textContent = t.league; else $('#phLg').hidden = true;
-    if (t.probability) $('#phProb').textContent = t.probability + ' %'; else $('#phProbR').hidden = true;
-    if (t.odds) $('#phOdds').textContent = fmt(t.odds, 2);
-    if (t.probability && t.odds) $('#phVal').textContent = signed((t.probability / 100 * t.odds - 1) * 100, 1) + ' %'; else $('#phValR').hidden = true;
-    $('#phResL').textContent = 'Výsledok' + (t.score ? ' · ' + t.score : ''); $('#phRes').textContent = 'Vyšiel ✓';
-  }
+  startTicker(d);
 }).catch(() => { $('#rows').innerHTML = '<div class="empty">Výsledky sa nepodarilo načítať. Skúste obnoviť stránku.</div>'; $('#months').innerHTML = ''; });
 new ResizeObserver(() => drawChart(timeline)).observe($('#chart'));
 
