@@ -15,7 +15,7 @@
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="dark" />
-<meta name="theme-color" content="#120E0B" />
+<meta name="theme-color" content="#0F1217" />
 <title>TipRadar – futbalové tipy podložené štatistickým modelom</title>
 <meta name="description" content="Futbalové tipy podložené štatistickým modelom. Tip odporučíme iba vtedy, keď kurz nedoceňuje reálnu šancu výsledku. Všetky vyhodnotené tipy zverejňujeme transparentne, výhry aj prehry." />
 <meta property="og:type" content="website" />
@@ -36,16 +36,17 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700&amp;family=Albert+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&amp;display=swap" rel="stylesheet" />
 <style>
-/* ===================== KOŇAK (30. 11. 2026) =====================
+/* ===================== RUŽOVÉ ZLATO (30. 11. 2026 21:45, predtým Koňak) =====================
+   Michal: „farebne inak a menu hore graficky krajšie“ → grafitová modročierna + ružové zlato, plávajúce menu s ikonami.
    Michal 30. 11. 21:35: „graficky úplne inak stránku, takisto farby“. Nahrádza Zápasový bulletin (29. 11.).
    Tmavé espresso + koňaková meď, písmo Sora (nadpisy) + Albert Sans (text), zaoblené panely,
    výsledky v záložkách (Vývoj / Po dňoch / Po mesiacoch), tipy ako karty. Vrátiť = git revert tohto commitu. */
 html{scroll-behavior:smooth}
 section[id]{scroll-margin-top:84px}
 :root{color-scheme:dark;
-  --bg:#120E0B;--s1:#1A1511;--s2:#221B16;--s3:#2B231C;
-  --line:rgba(239,230,218,.09);--line2:rgba(201,130,74,.32);
-  --tx:#EFE6DA;--hd:#FBF5EC;--mut:#A89A88;--cu:#C9824A;--cu2:#E3A673;--onCu:#1A110A;--err:#E58F7A;
+  --bg:#0F1217;--s1:#161A20;--s2:#1D222A;--s3:#272D36;
+  --line:rgba(236,231,225,.09);--line2:rgba(217,163,143,.35);
+  --tx:#ECE7E1;--hd:#FAF7F3;--mut:#9CA1AA;--cu:#D9A38F;--cu2:#EBC0AF;--onCu:#24150F;--err:#E58F7A;
   --h:'Sora',system-ui,sans-serif;--t:'Albert Sans',system-ui,sans-serif;--r:24px}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.65 var(--t);overflow-x:clip;font-variant-numeric:tabular-nums}
@@ -58,28 +59,30 @@ h1,h2,h3{font-family:var(--h);color:var(--hd);margin:0;font-weight:600;letter-sp
 h1{font-size:clamp(36px,5.2vw,64px)}
 h2{font-size:clamp(28px,3.2vw,42px)}
 h3{font-size:19px;letter-spacing:-.01em}
-.lab{display:inline-flex;align-items:center;gap:8px;font:600 13px/1 var(--t);color:var(--cu2);background:rgba(201,130,74,.12);border:1px solid var(--line2);padding:8px 14px;border-radius:99px;margin-bottom:20px}
+.lab{display:inline-flex;align-items:center;gap:8px;font:600 13px/1 var(--t);color:var(--cu2);background:rgba(217,163,143,.12);border:1px solid var(--line2);padding:8px 14px;border-radius:99px;margin-bottom:20px}
 .lab::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--cu)}
 .head{text-align:center;max-width:680px;margin:0 auto clamp(32px,4vw,52px)}
 .head p{margin:14px auto 0;color:var(--mut)}
 /* lišta */
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
-header{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;padding:14px 0;background:rgba(18,14,11,.92);border-bottom:1px solid var(--line)}
-header .wrap{display:flex;align-items:center;gap:24px}
-.logo{display:flex;align-items:center;gap:10px;text-decoration:none;font:700 20px/1 var(--h);letter-spacing:-.02em;color:var(--hd)}
-.logo i{width:30px;height:30px;border-radius:9px;background:var(--cu);display:grid;place-items:center}
+header{position:sticky;top:calc(10px + env(safe-area-inset-top,0px));z-index:9;padding:0 max(12px,env(safe-area-inset-left,0px));margin-top:10px}
+header .bar{max-width:1160px;margin:0 auto;display:flex;align-items:center;gap:16px;padding:8px 8px 8px 16px;background:rgba(22,26,32,.94);border:1px solid var(--line);border-radius:99px;box-shadow:0 12px 32px rgba(0,0,0,.35)}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;font:700 19px/1 var(--h);letter-spacing:-.02em;color:var(--hd)}
+.logo i{width:32px;height:32px;border-radius:50%;background:var(--cu);display:grid;place-items:center}
 .logo svg{width:18px;height:18px}
-nav.top{display:flex;gap:6px;margin-left:auto;font:500 14.5px/1 var(--t)}
-nav.top a{text-decoration:none;color:var(--mut);padding:10px 14px;border-radius:99px}
-nav.top a:hover{color:var(--tx);background:var(--s1)}
-nav.top a.on{color:var(--hd);background:var(--s2)}
+.logo small{font:500 11px/1 var(--t);color:var(--mut);letter-spacing:.06em;text-transform:uppercase;margin-left:2px;padding:5px 8px;border:1px solid var(--line);border-radius:99px}
+nav.top{display:flex;gap:2px;margin-left:auto;padding:4px;background:var(--bg);border:1px solid var(--line);border-radius:99px;font:500 14px/1 var(--t)}
+nav.top a,.mnav a{display:inline-flex;align-items:center;gap:7px;text-decoration:none;color:var(--mut);padding:9px 14px;border-radius:99px;transition:color .15s,background .15s}
+nav.top a svg,.mnav a svg{width:15px;height:15px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+nav.top a:hover{color:var(--tx);background:var(--s2)}
+nav.top a.on,.mnav a.on{color:var(--onCu);background:var(--cu)}
 .mnav{display:none}
-@media(max-width:860px){nav.top{display:none}
-  .mnav{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:10px 20px;background:var(--bg);border-bottom:1px solid var(--line);position:sticky;top:calc(59px + env(safe-area-inset-top,0px));z-index:8;font:500 14px/1 var(--t)}
+@media(max-width:900px){nav.top{display:none}.logo small{display:none}
+  header .bar{padding:8px 16px}
+  .mnav{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:10px max(12px,env(safe-area-inset-left,0px));position:sticky;top:calc(66px + env(safe-area-inset-top,0px));z-index:8;font:500 14px/1 var(--t);background:linear-gradient(var(--bg) 70%,transparent)}
   .mnav::-webkit-scrollbar{display:none}
-  .mnav a{flex:none;text-decoration:none;color:var(--mut);padding:9px 14px;border-radius:99px;background:var(--s1)}
-  .mnav a.on{color:var(--onCu);background:var(--cu)}
-  section[id]{scroll-margin-top:120px}}
+  .mnav a{flex:none;background:var(--s1);border:1px solid var(--line)}
+  section[id]{scroll-margin-top:130px}}
 /* tlačidlá */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;background:var(--cu);color:var(--onCu);font:600 16px/1 var(--t);padding:16px 26px;border:0;border-radius:99px;text-decoration:none;cursor:pointer;transition:background .15s}
 .btn:hover{background:var(--cu2)}
@@ -146,7 +149,7 @@ nav.top a.on{color:var(--hd);background:var(--s2)}
 @media(max-width:960px){.rules{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:520px){.rules{grid-template-columns:1fr}}
 .rule{padding:26px 24px}
-.rule .no{width:36px;height:36px;border-radius:12px;background:rgba(201,130,74,.14);color:var(--cu2);display:grid;place-items:center;font:600 15px/1 var(--h)}
+.rule .no{width:36px;height:36px;border-radius:12px;background:rgba(217,163,143,.14);color:var(--cu2);display:grid;place-items:center;font:600 15px/1 var(--h)}
 .rule .v{font:600 clamp(28px,2.8vw,34px)/1.05 var(--h);color:var(--hd);letter-spacing:-.02em;margin:22px 0 10px;white-space:nowrap}
 .rule b{display:block;font-weight:600;color:var(--tx)}
 .rule p{font-size:14.5px;color:var(--mut);margin:4px 0 0}
@@ -196,9 +199,9 @@ nav.top a.on{color:var(--hd);background:var(--s2)}
 .price .tag{display:inline-block;font:600 13px/1 var(--t);color:var(--onCu);background:var(--cu2);padding:7px 12px;border-radius:99px;margin-bottom:18px}
 ul.ok{list-style:none;padding:0;margin:0 0 22px;display:grid;gap:10px}
 ul.ok li{display:grid;grid-template-columns:24px minmax(0,1fr);gap:10px;font-size:15.5px}
-ul.ok li::before{content:"✓";width:22px;height:22px;border-radius:50%;background:rgba(201,130,74,.16);color:var(--cu2);display:grid;place-items:center;font:700 12px/1 var(--t);margin-top:2px}
+ul.ok li::before{content:"✓";width:22px;height:22px;border-radius:50%;background:rgba(217,163,143,.16);color:var(--cu2);display:grid;place-items:center;font:700 12px/1 var(--t);margin-top:2px}
 .guar{max-width:760px;margin:16px auto 0;padding:20px 24px;display:flex;gap:16px;align-items:center}
-.guar i{flex:none;width:44px;height:44px;border-radius:14px;background:rgba(201,130,74,.14);color:var(--cu2);display:grid;place-items:center;font:700 18px/1 var(--h);font-style:normal}
+.guar i{flex:none;width:44px;height:44px;border-radius:14px;background:rgba(217,163,143,.14);color:var(--cu2);display:grid;place-items:center;font:700 18px/1 var(--h);font-style:normal}
 .guar p{margin:0;color:var(--mut);font-size:15px}
 .guar b{color:var(--tx)}
 /* otázky */
@@ -242,16 +245,16 @@ details p{margin:10px 0 0;color:var(--mut);font-size:15px}
 </style>
 </head>
 <body>
-<header><div class="wrap">
-  <a class="logo" href="/" aria-label="TipRadar – úvod"><i><svg viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="7.5" fill="none" stroke="#1A110A" stroke-width="1.6"/><circle cx="9" cy="9" r="3.6" fill="none" stroke="#1A110A" stroke-width="1.6"/><path d="M9 9 L15 4.5" stroke="#1A110A" stroke-width="1.6"/></svg></i>TipRadar</a>
-  <nav class="top" aria-label="Hlavná navigácia"><a href="#pravidla">Pravidlá</a><a href="#vysledky">Výsledky</a><a href="#ponuka">Členstvo</a><a href="#otazky">Otázky</a><a href="#zapis">Kontakt</a><a href="/kurz">Kurz</a></nav>
+<header><div class="bar">
+  <a class="logo" href="/" aria-label="TipRadar – úvod"><i><svg viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="7.5" fill="none" stroke="#24150F" stroke-width="1.6"/><circle cx="9" cy="9" r="3.6" fill="none" stroke="#24150F" stroke-width="1.6"/><path d="M9 9 L15 4.5" stroke="#24150F" stroke-width="1.6"/></svg></i>TipRadar<small>Súkromný klub</small></a>
+  <nav class="top" aria-label="Hlavná navigácia"><a href="#pravidla"><svg viewBox="0 0 24 24"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg>Pravidlá</a><a href="#vysledky"><svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg>Výsledky</a><a href="#ponuka"><svg viewBox="0 0 24 24"><path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/></svg>Členstvo</a><a href="#otazky"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14"/><path d="M12 17.5h.01"/></svg>Otázky</a><a href="#zapis"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>Kontakt</a><a href="/kurz"><svg viewBox="0 0 24 24"><path d="M3 7l9-4 9 4-9 4z"/><path d="M7 9v5c0 1.7 2.2 3 5 3s5-1.3 5-3V9"/></svg>Kurz</a></nav>
 </div></header>
-<nav class="mnav" aria-label="Navigácia na mobile"><a href="#pravidla">Pravidlá</a><a href="#vysledky">Výsledky</a><a href="#ponuka">Členstvo</a><a href="#otazky">Otázky</a><a href="#zapis">Kontakt</a><a href="/kurz">Kurz</a></nav>
+<nav class="mnav" aria-label="Navigácia na mobile"><a href="#pravidla"><svg viewBox="0 0 24 24"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg>Pravidlá</a><a href="#vysledky"><svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg>Výsledky</a><a href="#ponuka"><svg viewBox="0 0 24 24"><path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/></svg>Členstvo</a><a href="#otazky"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14"/><path d="M12 17.5h.01"/></svg>Otázky</a><a href="#zapis"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>Kontakt</a><a href="/kurz"><svg viewBox="0 0 24 24"><path d="M3 7l9-4 9 4-9 4z"/><path d="M7 9v5c0 1.7 2.2 3 5 3s5-1.3 5-3V9"/></svg>Kurz</a></nav>
 
 <main>
 <section id="uvod"><div class="wrap">
   <div class="hero">
-    <span class="lab">Súkromný klub · len 18+</span>
+    <span class="lab">Futbal podľa čísel · len 18+</span>
     <h1>Tipujeme, len keď to <span>čísla dovolia.</span></h1>
     <p class="lead">Model prepočíta každý zápas v 16 súťažiach a hľadá tie, kde stávková kancelária podcenila šancu. Tip pošlem členom, len keď čísla jasne hovoria za neho a potvrdia ho aj zostavy. Výhry aj prehry sú verejné.</p>
     <div class="cta"><a class="btn" href="#ponuka">Chcem členstvo</a><a class="btn sec2" href="#vysledky">Pozrieť výsledky</a></div>
@@ -412,12 +415,12 @@ const drawChart = pts => {
   const Y = v => pt + (H - pt - pb) * (1 - (v - lo) / span);
   const step = span > 20 ? 10 : span > 8 ? 5 : span > 3 ? 2 : 1;
   let s = '';
-  for (let v = Math.ceil(lo / step) * step; v <= hi + 1e-9; v += step) s += `<line x1="${pl}" x2="${W - pr}" y1="${Y(v)}" y2="${Y(v)}" stroke="${v === 0 ? 'rgba(168,154,136,.5)' : 'rgba(239,230,218,.07)'}" ${v === 0 ? 'stroke-dasharray="4 4"' : ''}/><text class="ax" x="${pl - 8}" y="${Y(v) + 4}" text-anchor="end">${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v)}</text>`;
+  for (let v = Math.ceil(lo / step) * step; v <= hi + 1e-9; v += step) s += `<line x1="${pl}" x2="${W - pr}" y1="${Y(v)}" y2="${Y(v)}" stroke="${v === 0 ? 'rgba(156,161,170,.5)' : 'rgba(236,231,225,.07)'}" ${v === 0 ? 'stroke-dasharray="4 4"' : ''}/><text class="ax" x="${pl - 8}" y="${Y(v) + 4}" text-anchor="end">${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v)}</text>`;
   const line = ys.map((v, i) => `${i ? 'L' : 'M'}${X(i).toFixed(1)},${Y(v).toFixed(1)}`).join('');
-  s += `<path d="${line}L${X(ys.length - 1).toFixed(1)},${Y(0).toFixed(1)}L${X(0)},${Y(0).toFixed(1)}Z" fill="rgba(201,130,74,.14)"/>`;
-  s += `<path d="${line}" fill="none" stroke="#C9824A" stroke-width="2.5" stroke-linejoin="round"/>`;
+  s += `<path d="${line}L${X(ys.length - 1).toFixed(1)},${Y(0).toFixed(1)}L${X(0)},${Y(0).toFixed(1)}Z" fill="rgba(217,163,143,.14)"/>`;
+  s += `<path d="${line}" fill="none" stroke="#D9A38F" stroke-width="2.5" stroke-linejoin="round"/>`;
   const last = ys.length - 1;
-  s += `<circle cx="${X(last)}" cy="${Y(ys[last])}" r="5" fill="#C9824A"/>`;
+  s += `<circle cx="${X(last)}" cy="${Y(ys[last])}" r="5" fill="#D9A38F"/>`;
   if (pts.length) { s += `<text class="ax" x="${X(1)}" y="${H - 6}" text-anchor="start">${esc(dayLabel(pts[0].key))}</text><text class="ax" x="${W - pr}" y="${H - 6}" text-anchor="end">${esc(dayLabel(pts[pts.length - 1].key))}</text>`; }
   svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.innerHTML = s;
 };
