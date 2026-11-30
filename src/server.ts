@@ -4258,6 +4258,25 @@ async function restoreDeletedFouls1128Once(): Promise<number> {
   return n;
 }
 
+/**
+ * 30. 11. 2026 (Michal): tip na fauly Lecce – Atalanta (30. 11.) uložený klientom skončil v sledovaných → raz späť klientom.
+ */
+async function moveLecceFoulsToClients1130Once(): Promise<number> {
+  const FLAG = "move_lecce_fouls_1130_done";
+  if ((await getMeta(FLAG).catch(() => null)) === "1") return 0;
+  let n = 0;
+  for (const t of await listTips()) {
+    if (t.legs && t.legs.length) continue;
+    if (!/lecce/i.test(String(t.homeTeam)) || !/atalanta/i.test(String(t.awayTeam)) || !/^Fauly/.test(String(t.market))) continue;
+    if (dayKeySk(new Date(t.matchDate)) !== "2026-11-30" || !t.watchOnly) continue;
+    await updateTip(t.id, { ...(typeof t.odds === "number" && t.odds > 1 ? {} : { odds: 2.01 }), watchOnly: undefined, h2hAgainst: undefined, foulPossWatch: undefined, sameTypeMoved: undefined, watchBand: undefined, strictFail: undefined, autoWatch: undefined } as Partial<SavedTip>);
+    console.log(`Fauly Lecce – Atalanta 30. 11. presunuté klientom: ${t.id} (${t.selection}, ${t.probability} %, kurz ${t.odds})`);
+    n++;
+  }
+  await setMeta(FLAG, "1");
+  return n;
+}
+
 /** Pridá automaticky zapísaný tip do Histórie tipov (rovnaké pravidlá ako pri ručnom uložení). */
 async function addAutoEntry(
   entry: AutoEntry,
@@ -5132,6 +5151,10 @@ app.listen(PORT, () => {
     .then(() => restoreDeletedFouls1128Once())
     .then((n) => { if (n) console.log(`Zmazané fauly 28. 11. vrátené: ${n}`); })
     .catch((err) => console.error("Obnova faulov 28. 11. zlyhala:", err))
+    // 30. 11. 2026 (Michal): fauly Lecce – Atalanta späť klientom (raz).
+    .then(() => moveLecceFoulsToClients1130Once())
+    .then((n) => { if (n) console.log(`Fauly Lecce – Atalanta vrátené klientom: ${n}`); })
+    .catch((err) => console.error("Presun faulov Lecce – Atalanta zlyhal:", err))
     .then(() => restoreLmFoulsOnce())
     .then((n) => { if (n) console.log(`Fauly v Lige majstrov vrátené klientom: ${n}`); })
     .catch((err) => console.error("Vrátenie faulov v Lige majstrov zlyhalo:", err))
