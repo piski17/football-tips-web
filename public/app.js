@@ -3336,7 +3336,8 @@ function historyRowHtml(t) {
   const conf = isTicket ? `${fmtNum(t.probability, 1)}${NB}% · ${tipOddsLabel(t)}` : `Dôvera ${probTxt(t.probability)}${NB}% · ${tipOddsLabel(t)}${t.bookmaker ? ` (${escapeHtml(t.bookmaker)})` : ""}`;
   // Kontrola po zostavách (25. 10. 2026): výsledok prepočtu ~60 min pred výkopom.
   const lc = t.lineupCheck;
-  const lineupLine = lc
+  // 30. 11. 2026 (Michal): pri tipe poslanom klientom sa upozornenie „Po zostavách …“ neukazuje.
+  const lineupLine = lc && !lc.ok && !t.watchOnly ? "" : lc
     ? lc.ok
       ? `<br><small class="g" title="Prepočítané s potvrdenými zostavami">✓ Po zostavách${typeof lc.probability === "number" ? ` ${fmtNum(lc.probability, 0)}${NB}%` : ""} – tip platí</small>`
       : `<br><small class="l" title="Prepočítané s potvrdenými zostavami">⚠ Po zostavách${typeof lc.probability === "number" ? ` ${fmtNum(lc.probability, 0)}${NB}%` : ""}: ${escapeHtml(lc.reason || "tip už nespĺňa pravidlá")}${t.lineupMoved ? " – presunutý do sledovaných" : ""}</small>`

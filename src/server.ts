@@ -4291,6 +4291,24 @@ async function moveLecceFoulsToClients1130Once(): Promise<number> {
   return n;
 }
 
+/**
+ * 30. 11. 2026 20:36 (Michal): tipy poslané klientom, ktoré kontrola zostáv presunula do sledovaných
+ * (od 30. 11.), raz späť klientom – tip, ktorý Michal dá klientom, sa nepresúva.
+ */
+async function restoreLineupMoved1130Once(): Promise<number> {
+  const FLAG = "restore_lineup_moved_1130_done";
+  if ((await getMeta(FLAG).catch(() => null)) === "1") return 0;
+  let n = 0;
+  for (const t of await listTips()) {
+    if (!t.lineupMoved || !t.watchOnly || (t.legs && t.legs.length) || dayKeySk(new Date(t.matchDate)) < "2026-11-30") continue;
+    await updateTip(t.id, { watchOnly: undefined, lineupMoved: undefined, keptForClients: `po zostavách – ${t.lineupCheck?.reason ?? "neprešiel"}` } as Partial<SavedTip>);
+    console.log(`Tip ${t.id} (${t.homeTeam} – ${t.awayTeam}, ${t.market}) vrátený klientom po presune zostavami`);
+    n++;
+  }
+  await setMeta(FLAG, "1");
+  return n;
+}
+
 /** Pridá automaticky zapísaný tip do Histórie tipov (rovnaké pravidlá ako pri ručnom uložení). */
 async function addAutoEntry(
   entry: AutoEntry,
@@ -5182,6 +5200,9 @@ app.listen(PORT, () => {
     .then(() => moveLecceFoulsToClients1130Once())
     .then((n) => { if (n) console.log(`Fauly Lecce – Atalanta vrátené klientom: ${n}`); })
     .catch((err) => console.error("Presun faulov Lecce – Atalanta zlyhal:", err))
+    .then(() => restoreLineupMoved1130Once())
+    .then((n) => { if (n) console.log(`Tipy presunuté zostavami vrátené klientom: ${n}`); })
+    .catch((err) => console.error("Vrátenie tipov presunutých zostavami zlyhalo:", err))
     .then(() => restoreLmFoulsOnce())
     .then((n) => { if (n) console.log(`Fauly v Lige majstrov vrátené klientom: ${n}`); })
     .catch((err) => console.error("Vrátenie faulov v Lige majstrov zlyhalo:", err))
