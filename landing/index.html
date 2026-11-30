@@ -46,7 +46,7 @@ section[id]{scroll-margin-top:84px}
 :root{color-scheme:dark;
   --bg:#0F1217;--s1:#161A20;--s2:#1D222A;--s3:#272D36;
   --line:rgba(236,231,225,.09);--line2:rgba(217,163,143,.35);
-  --tx:#ECE7E1;--hd:#FAF7F3;--mut:#9CA1AA;--cu:#D9A38F;--cu2:#EBC0AF;--onCu:#24150F;--err:#E58F7A;
+  --tx:#ECE7E1;--hd:#FAF7F3;--mut:#9CA1AA;--cu:#D9A38F;--cu2:#EBC0AF;--onCu:#24150F;--win:#5CC28A;--loss:#E2675F;--err:#E58F7A;
   --h:'Sora',system-ui,sans-serif;--t:'Albert Sans',system-ui,sans-serif;--r:24px}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.65 var(--t);overflow-x:clip;font-variant-numeric:tabular-nums}
@@ -115,12 +115,12 @@ nav.top a.on,.mnav a.on{color:var(--onCu);background:var(--cu)}
 .ticket .sc .res{font:700 28px/1 var(--h);color:var(--onCu);background:var(--cu);border-radius:16px;padding:12px 16px;white-space:nowrap;text-align:center;min-width:80px}
 .ticket .lg{font-size:13px;color:var(--mut)}
 .ticket .bet{margin:16px 0 0;padding:14px 16px;border-radius:16px;background:var(--s2);font-size:15.5px;font-weight:600;color:var(--tx);display:flex;justify-content:space-between;gap:12px;align-items:center}
-.ticket .bet b{flex:none;font:600 13px/1 var(--t);color:var(--onCu);background:var(--cu2);padding:6px 10px;border-radius:99px}
+.ticket .bet b{flex:none;font:600 13px/1 var(--t);color:#0E1A13;background:var(--win);padding:6px 10px;border-radius:99px}
 .ticket dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0 0}
 .ticket dl div{background:var(--s2);border-radius:16px;padding:12px 14px}
 .ticket dt{font-size:12.5px;color:var(--mut)}
 .ticket dd{margin:4px 0 0;font:600 22px/1.1 var(--h);color:var(--hd);white-space:nowrap}
-.ticket dd.g{color:var(--cu2)}
+.ticket dd.g{color:var(--win)}
 .ticket .ft{display:flex;align-items:center;gap:12px;padding:0 24px 22px}
 .ticket .bar{flex:1;height:4px;border-radius:4px;background:var(--s3);overflow:hidden}
 .ticket .bar i{display:block;height:100%;width:0;background:var(--cu);border-radius:4px}
@@ -134,14 +134,14 @@ nav.top a.on,.mnav a.on{color:var(--onCu);background:var(--cu)}
 .stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
 .stat{padding:22px 24px}
 .stat b{display:block;font:600 clamp(32px,3.6vw,44px)/1 var(--h);color:var(--hd);letter-spacing:-.03em;white-space:nowrap}
-.stat b.g{color:var(--cu2)}
+.stat b.g{color:var(--win)}.stat b.r{color:var(--loss)}
 .stat span{display:block;font-size:14px;color:var(--mut);margin-top:10px}
 .stat.wide{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
 .stat.wide span{margin:0}
 .formg{display:flex;gap:5px}
 .formg i{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font:700 12px/1 var(--t);font-style:normal}
-.formg i.w{background:var(--cu);color:var(--onCu)}
-.formg i.l{background:var(--s3);color:var(--mut)}
+.formg i.w{background:var(--win);color:#0E1A13}
+.formg i.l{background:var(--loss);color:#2A0D0B}
 .formg i.v{box-shadow:inset 0 0 0 1px var(--line);color:var(--mut)}
 @media(max-width:420px){.formg{gap:3px}.formg i{width:24px;height:24px;font-size:11px}.stat{padding:18px}}
 /* pravidlá */
@@ -171,7 +171,7 @@ nav.top a.on,.mnav a.on{color:var(--onCu);background:var(--cu)}
 .mtab tr:last-child td{border-bottom:0}
 .mtab th:not(:first-child),.mtab td:not(:first-child){text-align:right}
 .mtab td.p{font:600 16px/1 var(--h);color:var(--tx)}
-.mtab td.p.g{color:var(--cu2)}
+.mtab td.p.g{color:var(--win)}.mtab td.p.r{color:var(--loss)}
 .lhead{display:none}
 .list{display:grid;gap:12px;margin-top:28px}
 @media(min-width:860px){.list{grid-template-columns:1fr 1fr}}
@@ -183,13 +183,13 @@ nav.top a.on,.mnav a.on{color:var(--onCu);background:var(--cu)}
 .row .o{grid-area:o;font-size:13px;color:var(--mut)}
 .row .o:not(:empty)::before{content:"Kurz "}
 .row .u{grid-area:u;font:600 14px/1 var(--h);padding:7px 11px;border-radius:99px;text-align:center}
-.row .u.w{background:var(--cu);color:var(--onCu)}
-.row .u.l{background:var(--s3);color:var(--mut)}
+.row .u.w{background:var(--win);color:#0E1A13}
+.row .u.l{background:var(--loss);color:#2A0D0B}
 .row .u.v{box-shadow:inset 0 0 0 1px var(--line);color:var(--mut)}
 .empty{padding:22px;color:var(--mut);text-align:center}
 .more{display:flex;margin:20px auto 0}
 .tot{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-top:20px;padding:20px 24px;font-weight:600}
-.tot b{font:600 clamp(26px,3vw,34px)/1 var(--h);color:var(--cu2);white-space:nowrap}
+.tot b{font:600 clamp(26px,3vw,34px)/1 var(--h);color:var(--hd);white-space:nowrap}.tot b.g{color:var(--win)}.tot b.r{color:var(--loss)}
 .note{font-size:14px;color:var(--mut);margin-top:12px}
 /* členstvo */
 .price{max-width:760px;margin:0 auto;padding:clamp(26px,4vw,44px);display:grid;gap:28px}
@@ -278,7 +278,7 @@ details p{margin:10px 0 0;color:var(--mut);font-size:15px}
     <div class="stats" aria-label="Výsledky v číslach">
       <div class="panel stat"><b id="hsTips">–</b><span>vyhodnotených tipov</span></div>
       <div class="panel stat"><b id="hsRate">–</b><span>tipov vyšlo</span></div>
-      <div class="panel stat"><b class="g" id="hsProfit">–</b><span>jednotiek zisku spolu</span></div>
+      <div class="panel stat"><b id="hsProfit">–</b><span>jednotiek zisku spolu</span></div>
       <div class="panel stat"><b id="hsDay">–</b><span id="hsDayL">denný zisk v jednotkách</span></div>
       <div class="panel stat wide"><span>Forma posledných 10 tipov</span><div class="formg" id="form" aria-label="Forma posledných 10 tipov"></div></div>
     </div>
@@ -431,7 +431,7 @@ const drawMonths = ms => {
   $('#months').innerHTML = list.length ? list.map(m => {
     const [y, mo] = String(m.key).split('-').map(Number);
     const pr = Number(m.profit) || 0;
-    return `<tr><td>${esc((MONTHS[mo - 1] || m.key))} ${y}</td><td>${m.totalResolved}</td><td>${m.won}</td><td class="p ${pr > 0 ? 'g' : ''}">${m.withOdds > 0 ? signed(pr, 1) + ' j.' : '–'}</td></tr>`;
+    return `<tr><td>${esc((MONTHS[mo - 1] || m.key))} ${y}</td><td>${m.totalResolved}</td><td>${m.won}</td><td class="p ${pr > 0 ? 'g' : pr < 0 ? 'r' : ''}">${m.withOdds > 0 ? signed(pr, 1) + ' j.' : '–'}</td></tr>`;
   }).join('') : '<tr><td colspan="4" class="mut">Zatiaľ bez vyhodnotených tipov.</td></tr>';
 };
 
@@ -488,12 +488,12 @@ const drawDays = cal => {
   const n = new Date(), today = n.getFullYear() + '-' + String(n.getMonth() + 1).padStart(2, '0') + '-' + String(n.getDate()).padStart(2, '0');
   if (ds.length) {
     const c = ds[0], pr = Number(c.profit) || 0;
-    $('#hsDay').textContent = signed(pr, 2); $('#hsDay').classList.toggle('g', pr > 0);
+    $('#hsDay').textContent = signed(pr, 2); $('#hsDay').classList.toggle('g', pr > 0); $('#hsDay').classList.toggle('r', pr < 0);
     $('#hsDayL').textContent = (c.day === today ? 'dnešný zisk' : 'denný zisk (' + dayLabel(c.day) + ')') + ' · vyšlo ' + c.won + ' z ' + c.total;
   }
   $('#days').innerHTML = ds.length ? ds.slice(0, 7).map(c => {
     const pr = Number(c.profit) || 0;
-    return `<tr><td>${esc(dayLabel(c.day))}</td><td>${c.total}</td><td>${c.won}</td><td class="p ${pr > 0 ? 'g' : ''}">${signed(pr, 2)} j.</td></tr>`;
+    return `<tr><td>${esc(dayLabel(c.day))}</td><td>${c.total}</td><td>${c.won}</td><td class="p ${pr > 0 ? 'g' : pr < 0 ? 'r' : ''}">${signed(pr, 2)} j.</td></tr>`;
   }).join('') : '<tr><td colspan="4" class="mut">Zatiaľ bez vyhodnotených tipov.</td></tr>';
 };
 
@@ -504,7 +504,7 @@ fetch('/api/public/track-record', { cache: 'no-store' }).then(r => r.ok ? r.json
   if (n > 0) {
     $('#hsTips').textContent = n;
     $('#hsRate').textContent = Math.round((d.won || 0) / n * 100) + ' %';
-    if (d.withOdds > 0) { const pr = Number(d.profit) || 0; $('#hsProfit').textContent = signed(pr, 1); $('#tot').textContent = signed(pr, 2) + ' j.'; }
+    if (d.withOdds > 0) { const pr = Number(d.profit) || 0; $('#hsProfit').textContent = signed(pr, 1); $('#tot').textContent = signed(pr, 2) + ' j.'; ['#hsProfit', '#tot', '#hsRate'].forEach(q => { $(q).classList.toggle('g', pr > 0); $(q).classList.toggle('r', pr < 0); }); }
   }
   timeline = (d.timeline && d.timeline.points) || [];
   if (d.timeline && d.timeline.unit === 'week') $('#chUnit').textContent = 'v jednotkách, po týždňoch';
