@@ -378,6 +378,8 @@ export interface SavedTip {
   lateRestored?: boolean;
   /** 8. 11. 2026: druhý (a ďalší) tip toho istého typu v zápase presunutý do sledovaných (najviac 1 tip z typu). */
   sameTypeMoved?: boolean;
+  /** 30. 11. 2026 (Michal): tip uložený klientom, ktorý by pravidlá inak presunuli do sledovaných – dôvod len na info. */
+  keptForClients?: string;
   /** 8. 11. 2026: starý tip na fauly (pred hranicami podľa zápasu) presunutý do sledovaných. */
   oldFoulsMoved?: boolean;
   /** 19. 11. 2026: omylom zmazaný sledovaný tip nahratý späť (bez id zápasu a presného času). */

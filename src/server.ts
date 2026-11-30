@@ -1280,6 +1280,8 @@ async function applySameTypeRule(tip: SavedTip): Promise<boolean> {
 app.post("/api/tips", async (req, res) => {
   try {
     const tip: SavedTip = req.body;
+    // 30. 11. 2026: Michal tip ukladá do sledovaných sám (zaškrtnutie / skupina Do sledovaných) – inak ide klientom.
+    const askedWatch = tip.watchOnly === true;
     // Ručne doplnený odohraný tip (už s výsledkom) smie mať dátum v minulosti.
     const isManualResult = tip.manualEntry === true && ["won", "lost", "void"].includes(tip.status);
     // 5. 11. 2026 (Michal): zabudnutý tip k začatému/odohranému zápasu sa dá pridať aj priamo z analýzy
@@ -1386,7 +1388,19 @@ app.post("/api/tips", async (req, res) => {
       res.status(409).json({ error: "Z tohto zápasu už je uložený tip – zo zápasu ide len 1 tip (s najväčšou dôverou)." });
       return;
     }
-    await applySameTypeRule(tip);
+    // 30. 11. 2026 (Michal): tip uložený klientom ostáva klientom – pravidlá ho nepresúvajú (dôvod len na info).
+    if (CLIENT_TIP_STAYS && !askedWatch && !(tip.legs && tip.legs.length)) {
+      if (typeof tip.odds === "number" && tip.odds > 1 && tip.odds < MIN_ODDS - 1e-9) {
+        res.status(400).json({ error: `Kurz ${String(tip.odds).replace(".", ",")} je pod ${String(MIN_ODDS).replace(".", ",")} – taký tip klientom neukladám.` });
+        return;
+      }
+      if (tip.watchOnly) {
+        tip.keptForClients = [tip.h2hAgainst ? `vzájomné zápasy – ${tip.h2hAgainst}` : "", tip.foulPossWatch ? "fauly / držanie lopty" : "", tip.strictFail ? "kontrola 60 / 40" : "", tip.watchBand ? "dôvera pod hranicou" : ""].filter(Boolean).join(", ") || "pravidlá modelu";
+        tip.watchOnly = undefined; tip.foulPossWatch = undefined; tip.strictFail = undefined; tip.watchBand = undefined;
+      }
+    } else {
+      await applySameTypeRule(tip);
+    }
     // 12. 11. 2026: skúška pásma 65 – 80 % – tip 65 – 69 %, ktorý ide klientom, dostane značku (na vyhodnotenie / návrat).
     if (BAND_65_TRIAL && !tip.watchOnly && !(tip.legs && tip.legs.length) && typeof tip.probability === "number" && tip.probability < 70) tip.band65Trial = true;
     await saveTip(tip);
@@ -3926,7 +3940,7 @@ async function checkLineups(): Promise<void> {
         }
         // 18. 11. 2026 (Michal – naostro): tip, ktorý po zostavách neprejde, ide pred výkopom do sledovaných
         // (neráta sa do štatistík ani na web). Tip už poslaný členom sa nepresúva.
-        const move = !ok && !tip.watchOnly && !(tip.telegramMessages && tip.telegramMessages.length) && new Date(tip.matchDate).getTime() > Date.now();
+        const move = !CLIENT_TIP_STAYS && !ok && !tip.watchOnly && !(tip.telegramMessages && tip.telegramMessages.length) && new Date(tip.matchDate).getTime() > Date.now();
         await updateTip(tip.id, { lineupCheck: { at: new Date().toISOString(), probability: prob, ok, ...(reason ? { reason } : {}) }, ...(move ? { watchOnly: true, lineupMoved: true } : {}) });
         if (move) console.log(`Tip ${tip.id} po zostavách presunutý do sledovaných: ${reason}`);
       } catch (err) {
@@ -4210,7 +4224,7 @@ app.post("/api/auto-tips/:id/add", async (req, res) => {
     }
     // 23. 11. 2026 (Michal): tip ostáva otvorený, kým ho Michal neuloží – aj počas zápasu a po zápase
     // (15. 11. – 23. 11. sa k dohratému zápasu pridať nedal). Po výkope dostane značku lateAdd.
-    const r = await addAutoEntry(entry, req.body?.odds);
+    const r = await addAutoEntry(entry, req.body?.odds, {}, { michal: true });
     if ("error" in r) {
       res.status(r.status).json({ error: r.error });
       return;
@@ -4282,7 +4296,7 @@ async function addAutoEntry(
   entry: AutoEntry,
   typedOddsRaw?: unknown,
   extra: Partial<SavedTip> = {},
-  opts: { skipClientEligible?: boolean } = {},
+  opts: { skipClientEligible?: boolean; michal?: boolean } = {},
 ): Promise<{ status: number; error: string } | { ok: true; watchOnly: boolean; reason: string; lateAdd: boolean }> {
   // 23. 11. 2026: kópiu, ktorú server uložil len do sledovaných (autoWatch), Michalovo uloženie nahradí.
   if (!extra.autoWatch) {
@@ -4353,13 +4367,20 @@ async function addAutoEntry(
   else if (ev > SUSPICIOUS_EXPECTED_VALUE && !(typedOddsRaw != null && String(typedOddsRaw).trim() !== "")) reason = "hodnota nad +25 %";
   // 4. 11. 2026 (Michal): tip doplnený po výkope len do sledovaných – 5. 11. 2026 (Michal) ZRUŠENÉ:
   // ak prejde pravidlami, pridá sa normálne do Histórie tipov (so značkou lateAdd).
+  // 30. 11. 2026 (Michal): tip, ktorý pridá Michal, ostáva klientom (kurz pod 1,50 sa neuloží vôbec).
+  const keep = CLIENT_TIP_STAYS && opts.michal === true && !extra.autoWatch && !extra.watchOnly;
+  if (keep && odds < MIN_ODDS - 1e-9) return { status: 400, error: `Kurz ${String(odds).replace(".", ",")} je pod ${String(MIN_ODDS).replace(".", ",")} – taký tip klientom neukladám.` };
+  if (keep && reason) {
+    tip.keptForClients = reason; reason = "";
+    tip.strictFail = undefined; tip.h2hAgainst = undefined; tip.foulPossWatch = undefined; tip.watchBand = undefined;
+  }
   if (reason) tip.watchOnly = true;
   // 25. 11. 2026 21:34 (Michal): tip, ktorý prejde pravidlami pre klientov, server sám neukladá ani do sledovaných –
   // pridá ho Michal (aj počas zápasu alebo po ňom). Návrat: SKIP_CLIENT_ELIGIBLE_AUTO = false.
   if (opts.skipClientEligible && !reason) return { status: 202, error: "prešiel pravidlami pre klientov – neukladá sa, pridá ho Michal" };
   // 22. 11. 2026 19:54 (Michal): server sám klientom neukladá – automaticky len do sledovaných, klientom ukladá Michal.
   if (extra.autoWatch) { tip.watchOnly = true; tip.strongOfDay = undefined; if (!reason) reason = "automaticky len do sledovaných – klientom ukladá Michal"; }
-  if (await applySameTypeRule(tip)) reason = "zápas už má tip toho istého typu";
+  if (!keep && await applySameTypeRule(tip)) reason = "zápas už má tip toho istého typu";
   if (BAND_65_TRIAL && !tip.watchOnly && typeof tip.probability === "number" && tip.probability < 70) tip.band65Trial = true;
   await saveTip(tip);
   // Odohraný zápas sa vyhodnotí hneď (inak do 15 minút sám).
@@ -4377,6 +4398,12 @@ async function addAutoEntry(
  */
 /** 20. 11. 2026 (Michal): fauly a držanie lopty len do sledovaných. Návrat: false. */
 const FOUL_POSS_WATCH = true;
+/**
+ * 30. 11. 2026 (Michal): „Tip, ktorý dám klientom, nepresúvajte do sledovaných.“ Tip, ktorý Michal uloží klientom
+ * (Tipy dňa, detail zápasu, + Pridať do histórie), ostane klientom – pravidlá ho už nepresunú (ani kontrola zostáv).
+ * Výnimka: kurz pod 1,50 sa klientom neuloží vôbec (chyba namiesto presunu). Návrat: false.
+ */
+const CLIENT_TIP_STAYS = true;
 /** 23. 11. 2026 (Michal): FAULY V ZÁPASE znova klientom ako ostatné tipy (72 – 80 %, kurz 1,50, tabuľka) – len sledované ostávajú fauly tímov, kto viac a držanie. */
 const FOUL_POSS_WATCH_RE = /^Fauly (domácich|hostí)/; // 24. 11. 2026 23:15 (Michal): kto viac faulov (od 72 %) a držanie lopty (od 70 %) klientom
 const BOOKLINE_MIN_PROB = 60; // 21. 11. 2026 23:41 Michal: od 60 % (predtým 55 %)
