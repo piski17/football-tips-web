@@ -104,8 +104,11 @@ nav a.on::after{content:"";margin-left:auto;width:6px;height:6px;border-radius:5
 .cta{display:flex;gap:12px;flex-wrap:wrap}
 /* úvod */
 .hero{padding-block:clamp(48px,7vw,96px) clamp(48px,6vw,80px)}
-.hero h1{max-width:13ch}
-.hero h1 em{font-style:normal;color:var(--cu)}
+.hero h1{font-size:clamp(40px,5.6vw,76px);line-height:1.04}
+.hero h1 span,.hero h1 em{display:block;white-space:nowrap}
+.hero h1 em{font-style:normal;color:var(--cu);padding-left:1.1em}
+.hero h1::after{content:"";display:block;width:88px;height:1px;background:var(--cu);margin-top:28px}
+@media(max-width:420px){.hero h1 em{padding-left:.6em}}
 .hero .lead{font-size:clamp(17px,1.5vw,19px);color:var(--mut);max-width:520px;margin:24px 0 34px}
 .board{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:14px;margin-top:clamp(40px,5vw,64px)}
 .nums{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
@@ -249,7 +252,7 @@ details[open] summary::after{content:"–"}
 <main>
 <section id="uvod"><div class="wrap hero">
   <span class="kick">TipRadar</span>
-  <h1>Tipy podľa čísel, <em>nie podľa pocitu.</em></h1>
+  <h1><span>Tipy podľa čísel,</span> <em>nie podľa pocitu.</em></h1>
   <p class="lead">Štatistický model každý deň prepočíta zápasy. Tip pošlem len vtedy, keď sa podľa čísel oplatí. Výhry aj prehry sú verejné.</p>
   <div class="cta"><a class="btn" href="#ponuka">Chcem tipy</a><a class="btn ghost" href="#vysledky">Pozrieť výsledky</a></div>
   <div class="board">
