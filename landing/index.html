@@ -236,6 +236,31 @@ details[open] summary::after{content:"–"}
 .mail-toast.show{opacity:1;translate:-50% 0}
 
 .mail-toast{border-radius:99px}
+
+/* ===== ROZLOŽENIE S ZMYSLOM (1. 12. 2026 21:05) – úvod: text + karta, pod tým pás čísel;
+   každá časť: vľavo číslo z menu + nadpis + vysvetlenie, vpravo obsah ===== */
+.wrap{max-width:1180px}
+.kick i{font-style:normal;color:var(--hd);font-weight:600;letter-spacing:.08em}
+.kick::before{display:none}
+.kick{gap:14px}
+.kick i::after{content:"";display:inline-block;width:24px;height:1px;background:var(--cu);vertical-align:middle;margin-left:14px}
+.htop{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(32px,4vw,64px);align-items:center}
+.hero h1{font-size:clamp(40px,4.2vw,58px)}
+.hero h1 em{padding-left:.9em}
+.board{display:none}
+.hero .nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin-top:clamp(36px,4vw,56px);background:var(--s1);border:1px solid var(--line);border-radius:var(--r)}
+.hero .nums div{background:none;border:0;border-radius:0;padding:24px 24px;gap:8px;justify-content:flex-start}
+.hero .nums div+div{border-left:1px solid var(--line)}
+.split{display:grid;grid-template-columns:minmax(0,.78fr) minmax(0,1.5fr);gap:clamp(32px,5vw,80px);align-items:start}
+.split .sh{position:sticky;top:40px}
+.split .intro{margin-bottom:0}
+.split .sh .tot{margin-top:28px;flex-direction:column;align-items:flex-start;gap:10px}
+.split .sh .tot span{font-size:14px;color:var(--mut);font-weight:400}
+#rows{grid-template-columns:minmax(0,1fr)}
+.split .card{max-width:none}
+.split .faq{margin-top:0!important}
+@media(max-width:1180px){.htop{grid-template-columns:minmax(0,1fr)}.split{grid-template-columns:minmax(0,1fr)}.split .sh{position:static}.split .intro{margin-bottom:8px}}
+@media(max-width:760px){.hero .nums{grid-template-columns:repeat(2,minmax(0,1fr))}.hero .nums div{padding:18px 16px}.hero .nums div:nth-child(3){border-left:0}.hero .nums div:nth-child(n+3){border-top:1px solid var(--line)}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style>
 </head>
@@ -251,12 +276,14 @@ details[open] summary::after{content:"–"}
 <div class="page">
 <main>
 <section id="uvod"><div class="wrap hero">
-  <span class="kick">TipRadar</span>
+<div class="htop">
+<div class="htxt">
+  <span class="kick"><i>01</i>Futbalové tipy</span>
   <h1><span>Tipy podľa čísel,</span> <em>nie podľa pocitu.</em></h1>
   <p class="lead">Štatistický model každý deň prepočíta zápasy. Tip pošlem len vtedy, keď sa podľa čísel oplatí. Výhry aj prehry sú verejné.</p>
   <div class="cta"><a class="btn" href="#ponuka">Chcem tipy</a><a class="btn ghost" href="#vysledky">Pozrieť výsledky</a></div>
-  <div class="board">
-    <article class="panel ticket one" id="tk" aria-label="Tipy, ktoré vyšli" aria-live="polite">
+  </div>
+<article class="panel ticket one" id="tk" aria-label="Tipy, ktoré vyšli" aria-live="polite">
       <div class="tt"><span id="tkTitle">Tip, ktorý vyšiel</span><span class="cnt" id="tkCnt"></span></div>
       <div class="tb" id="tkBody">
         <div class="day" id="tkDay">ukážka</div>
@@ -271,40 +298,51 @@ details[open] summary::after{content:"–"}
       </div>
       <div class="ft"><button class="nv" type="button" id="tkPrev" aria-label="Predošlý tip">‹</button><div class="bar"><i id="tkBar"></i></div><button class="nv" type="button" id="tkNext" aria-label="Ďalší tip">›</button></div>
     </article>
-    <div class="nums" aria-label="Výsledky v číslach">
+</div>
+<div class="nums" aria-label="Výsledky v číslach">
       <div><b id="hsTips">–</b><span>vyhodnotených tipov</span></div>
       <div><b id="hsRate">–</b><span>tipov vyšlo</span></div>
       <div><b id="hsProfit">–</b><span>jednotiek zisku spolu</span></div>
       <div id="hsToday"><b id="hsDay">–</b><span id="hsDayL">denný zisk</span></div>
     </div>
-  </div>
 </div></section>
 
-<section class="sec" id="ako"><div class="wrap">
-  <span class="kick">Ako to funguje</span>
+<section class="sec" id="ako"><div class="wrap split">
+<div class="sh">
+  <span class="kick"><i>02</i>Ako to funguje</span>
   <h2>Tri kroky, nič viac.</h2>
   <p class="intro">Žiadne pocity ani tipovanie naslepo. Rozhoduje šanca, kurz a pravidlá.</p>
+</div>
+<div class="sb">
   <ol class="time">
     <li><span class="n">1</span><div><b>Model prepočíta zápasy</b><p>Každý deň prejde zápasy v 15 súťažiach a porovná svoju šancu s kurzom stávkovej kancelárie.</p></div></li>
     <li><span class="n">2</span><div><b>Tip pošlem, len keď sa oplatí</b><p>Na Telegram, pred zápasom. Keď nič neprejde pravidlami, v ten deň nepošlem nič.</p><div class="rules"><span>šanca 72 – 80 %</span><span>kurz od 1,50</span><span>stávkovka platí viac, než by mala</span><span>potvrdené zostavami</span></div></div></li>
     <li><span class="n">3</span><div><b>Výsledok sa sám zverejní</b><p>Po zápase sa tip vyhodnotí a pribudne do výsledkov. Nič sa nemaže.</p></div></li>
   </ol>
+</div>
 </div></section>
 
-<section class="sec" id="vysledky"><div class="wrap">
-  <span class="kick">Výsledky</span>
+<section class="sec" id="vysledky"><div class="wrap split">
+<div class="sh">
+  <span class="kick"><i>03</i>Výsledky</span>
   <h2>Každý tip, aj prehry.</h2>
   <p class="intro">Zelená = tip vyšiel, červená = nevyšiel. Zisk je v jednotkách (1 jednotka = vklad na jeden tip).</p>
+<div class="panel tot"><span>Spolu od 10. 10. 2026</span><b id="tot">–</b></div>
+</div>
+<div class="sb">
   <div id="rows"><div class="empty">Načítavam výsledky…</div></div>
   <button class="btn ghost sm more" id="more" type="button" hidden>Zobraziť ďalšie tipy</button>
-  <div class="panel tot"><span>Spolu od 10. 10. 2026</span><b id="tot">–</b></div>
   <p class="note">Minulé výsledky nie sú zárukou budúcich.</p>
+</div>
 </div></section>
 
-<section class="sec" id="ponuka"><div class="wrap">
-  <span class="kick">Členstvo</span>
+<section class="sec" id="ponuka"><div class="wrap split">
+<div class="sh">
+  <span class="kick"><i>04</i>Členstvo</span>
   <h2>Jedna cena, všetky tipy.</h2>
   <p class="intro">Bez viazanosti. Samo sa nepredlžuje.</p>
+</div>
+<div class="sb">
   <div class="panel card">
     <div class="top"><div><small>Mesačné členstvo</small><div class="amt">59 € <span>/ mesiac</span></div></div></div>
     <div class="body">
@@ -318,11 +356,15 @@ details[open] summary::after{content:"–"}
     </div>
     <div class="guar" id="garancia"><b>Garancia:</b> ak vaše členstvo skončí v mínuse, ďalší mesiac je zadarmo.</div>
   </div>
+</div>
 </div></section>
 
-<section class="sec" id="otazky"><div class="wrap">
-  <span class="kick">Otázky</span>
+<section class="sec" id="otazky"><div class="wrap split">
+<div class="sh">
+  <span class="kick"><i>05</i>Otázky</span>
   <h2>Čo sa ľudia pýtajú.</h2>
+</div>
+<div class="sb">
   <div class="faq" style="margin-top:32px">
     <details><summary>Kedy a kam tipy prídu?</summary><p>Do súkromného kanála na Telegrame, pred výkopom. Večer príde vyhodnotenie dňa.</p></details>
     <details><summary>Koľko tipov dostanem?</summary><p>Len tie, ktoré prejdú pravidlami modelu. Niektoré dni žiadny – kvalita pred kvantitou.</p></details>
@@ -331,12 +373,16 @@ details[open] summary::after{content:"–"}
     <details><summary>Aký vklad odporúčate?</summary><p>Presný bank a&nbsp;vklad vám nastavím pri úvodnom hovore. Všeobecne: 2&nbsp;–&nbsp;3&nbsp;% banku na tip, nikdy nad 5&nbsp;%.</p></details>
 
   </div>
+</div>
 </div></section>
 
-<section class="sec" id="zapis"><div class="wrap">
-  <span class="kick">Kontakt</span>
+<section class="sec" id="zapis"><div class="wrap split">
+<div class="sh">
+  <span class="kick"><i>06</i>Kontakt</span>
   <h2>Napíšte mi.</h2>
   <p class="intro">Odpovedám osobne, väčšinou ešte v ten deň.</p>
+</div>
+<div class="sb">
   <div class="links">
     <a href="https://t.me/im_mishko" target="_blank" rel="noopener"><b>Telegram @im_mishko</b><span>Najrýchlejšie</span></a>
     <a href="mailto:info@tipradar.eu"><b>info@tipradar.eu</b><span>E-mail</span></a>
@@ -358,6 +404,7 @@ details[open] summary::after{content:"–"}
     </form></details></div>
   
   <div class="resp"><i>18+</i><p>Len pre plnoletých. Hrajte zodpovedne a len za peniaze, ktorých stratu si môžete dovoliť. Pomoc nájdete na <a href="https://www.urhh.sk" target="_blank" rel="noopener" style="color:var(--cu2)">urhh.sk</a>.</p></div>
+</div>
 </div></section>
 </main>
 </div>
