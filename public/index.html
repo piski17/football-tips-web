@@ -158,16 +158,11 @@
           <p class="muted small hist-note">Rozbory na mesačnú kontrolu (najbližšie 1. 12.). Denne ich netreba pozerať. Sledované tipy sa vyhodnocujú potichu: nejdú členom ani na web a nerátajú sa do štatistík. Kliknite na kolónku a otvorí sa.</p>
           <div class="fold-grid" data-fold-group="sled">
             <button type="button" class="fold-tile" data-fold="pohyb" aria-expanded="false"><span class="ft-t">Pohyb kurzov – skúška</span><span class="ft-s" data-fold-sum="pohyb">Tiché sledovanie od 23. 11.</span><i aria-hidden="true">›</i></button>
-            <button type="button" class="fold-tile" data-fold="ucenie" aria-expanded="false"><span class="ft-t">Učiaci sa model – skúška</span><span class="ft-s" data-fold-sum="ucenie">Tiché sledovanie od 23. 11.</span><i aria-hidden="true">›</i></button>
-            <button type="button" class="fold-tile" data-fold="akotiprex" aria-expanded="false"><span class="ft-t">Ako TIPREX – skúška</span><span class="ft-s" data-fold-sum="akotiprex">Tiché sledovanie od 23. 11.</span><i aria-hidden="true">›</i></button>
-            <button type="button" class="fold-tile" data-fold="kurz160" aria-expanded="false"><span class="ft-t">Kurz od 1,60 – skúška</span><span class="ft-s" data-fold-sum="kurz160">Tiché sledovanie od 19. 11.</span><i aria-hidden="true">›</i></button>
-            <button type="button" class="fold-tile" data-fold="oktober" aria-expanded="false"><span class="ft-t">Ako v októbri – skúška</span><span class="ft-s" data-fold-sum="oktober">Tiché sledovanie od 19. 11.</span><i aria-hidden="true">›</i></button>
             <button type="button" class="fold-tile" data-fold="dovera72" aria-expanded="false"><span class="ft-t">Dôvera od 72 % – porovnanie</span><span class="ft-s" data-fold-sum="dovera72">Všetky tipy v štatistikách</span><i aria-hidden="true">›</i></button>
             <button type="button" class="fold-tile" data-fold="hodnota10" aria-expanded="false"><span class="ft-t">Hodnota od +10 % – skúška</span><span class="ft-s" data-fold-sum="hodnota10">Tiché sledovanie od 17. 11.</span><i aria-hidden="true">›</i></button>
             <button type="button" class="fold-tile" data-fold="auto" aria-expanded="false"><span class="ft-t">Všetky zápasy – automaticky</span><span class="ft-s" data-fold-sum="auto">Model sám prejde každý zápas</span><i aria-hidden="true">›</i></button>
             <button type="button" class="fold-tile" data-fold="vsetkytrhy" aria-expanded="false"><span class="ft-t">Všetky trhy</span><span class="ft-s" data-fold-sum="vsetkytrhy">Predpoveď modelu v každom trhu</span><i aria-hidden="true">›</i></button>
             <button type="button" class="fold-tile" data-fold="k6040" aria-expanded="false"><span class="ft-t">Prehľad a kontrola 60 / 40</span><span class="ft-s" data-fold-sum="k6040">Všetky skupiny sledovaných tipov</span><i aria-hidden="true">›</i></button>
-            <button type="button" class="fold-tile" data-fold="zoznam" aria-expanded="false"><span class="ft-t">Zoznam sledovaných</span><span class="ft-s" data-fold-sum="zoznam">Všetky sledované tipy</span><i aria-hidden="true">›</i></button>
             <button type="button" class="fold-tile" data-fold="hodnota" aria-expanded="false"><span class="ft-t">Podľa hodnoty</span><span class="ft-s" data-fold-sum="hodnota">Malá vs. veľká hodnota tipu</span><i aria-hidden="true">›</i></button>
             <button type="button" class="fold-tile" data-fold="kalib" aria-expanded="false"><span class="ft-t">Kalibrácia</span><span class="ft-s" data-fold-sum="kalib">Sľub modelu vs. realita</span><i aria-hidden="true">›</i></button>
             <button type="button" class="fold-tile" data-fold="ticho" aria-expanded="false"><span class="ft-t">Tiché sledovanie</span><span class="ft-s" data-fold-sum="ticho">Vyradené tipy, CLV, zmiešanie</span><i aria-hidden="true">›</i></button>
@@ -183,22 +178,6 @@
           <div class="fold-sec" data-fold-sec="pohyb" hidden>
           <h3 class="sh">Pohyb kurzov – skúška <small>či tipom pomáha, keď kurz Pinnacle od rána klesol</small><button type="button" class="fold-close" data-fold-close aria-label="Zavrieť">× Zavrieť</button></h3>
           <div class="card" id="moveResult"><p class="empty">Načítavam…</p></div>
-          </div>
-          <div class="fold-sec" data-fold-sec="ucenie" hidden>
-          <h3 class="sh">Učiaci sa model – skúška <small>šanca opravená podľa vlastných výsledkov modelu</small><button type="button" class="fold-close" data-fold-close aria-label="Zavrieť">× Zavrieť</button></h3>
-          <div class="card" id="learnResult"><p class="empty">Načítavam…</p></div>
-          </div>
-          <div class="fold-sec" data-fold-sec="akotiprex" hidden>
-          <h3 class="sh">Ako TIPREX – skúška <small>tipy s pravidlami TIPREXU (kurz od 1,60) a tipy TipRadaru, ktoré potvrdí aj Pinnacle</small><button type="button" class="fold-close" data-fold-close aria-label="Zavrieť">× Zavrieť</button></h3>
-          <div class="card" id="pinResult"><p class="empty">Načítavam…</p></div>
-          </div>
-          <div class="fold-sec" data-fold-sec="kurz160" hidden>
-          <h3 class="sh">Kurz od 1,60 – skúška <small>súčasné pravidlá (model + stávkovky), len kurz aspoň 1,60, dôvera 70 – 80&nbsp;% (po zaokrúhlení)</small><button type="button" class="fold-close" data-fold-close aria-label="Zavrieť">× Zavrieť</button></h3>
-          <div class="card" id="k160Result"><p class="empty">Načítavam…</p></div>
-          </div>
-          <div class="fold-sec" data-fold-sec="oktober" hidden>
-          <h3 class="sh">Ako v októbri – skúška <small>pravidlá zo začiatku štatistík: len model, 70 – 80&nbsp;%, kurz od 1,60</small><button type="button" class="fold-close" data-fold-close aria-label="Zavrieť">× Zavrieť</button></h3>
-          <div class="card" id="octResult"><p class="empty">Načítavam…</p></div>
           </div>
           <div class="fold-sec" data-fold-sec="dovera72" hidden>
           <h3 class="sh">Dôvera od 72 % – porovnanie <small>ako by vyzerali štatistiky, keby v nich ostali len tipy s dôverou od 72&nbsp;%</small><button type="button" class="fold-close" data-fold-close aria-label="Zavrieť">× Zavrieť</button></h3>
@@ -219,10 +198,6 @@
           <div class="fold-sec" data-fold-sec="pasmo" hidden>
           <h3 class="sh">Pásmo 65 – 67&nbsp;%<button type="button" class="fold-close" data-fold-close aria-label="Zavrieť">× Zavrieť</button></h3>
 <div class="card" id="watchBandResult"></div>
-          </div>
-          <div class="fold-sec" data-fold-sec="zoznam" hidden>
-          <h3 class="sh">Zoznam sledovaných tipov<button type="button" class="fold-close" data-fold-close aria-label="Zavrieť">× Zavrieť</button></h3>
-          <div class="card"><div id="watchResult"></div></div>
           </div>
           <div class="fold-sec" data-fold-sec="ticho" hidden>
           <h3 class="sh">Tiché sledovanie<button type="button" class="fold-close" data-fold-close aria-label="Zavrieť">× Zavrieť</button></h3>
