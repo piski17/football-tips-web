@@ -1,0 +1,38 @@
+name: Záloha tipov
+# Každý deň ráno stiahne všetky vyhodnotené tipy z tipradar.eu a uloží ich do vetvy zaloha-tipov
+# (README.md = prehľadná stránka, tipy.csv pre Excel, tipy.json). Vetva main sa nemení, Render nič nenasadzuje.
+on:
+  schedule:
+    - cron: "30 6 * * *"   # 7:30 slovenského času (v zime)
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: zaloha-tipov
+jobs:
+  zaloha:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { path: main }
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - name: Pripraviť vetvu zaloha-tipov
+        run: |
+          git clone --no-checkout "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" zaloha
+          cd zaloha
+          if git ls-remote --exit-code --heads origin zaloha-tipov >/dev/null; then
+            git checkout zaloha-tipov
+          else
+            git checkout --orphan zaloha-tipov && git rm -rfq . || true
+          fi
+      - name: Stiahnuť tipy
+        run: node main/scripts/zaloha-tipov.mjs zaloha
+      - name: Uložiť
+        run: |
+          cd zaloha
+          git config user.name "TipRadar záloha"
+          git config user.email "actions@users.noreply.github.com"
+          git add README.md tipy.csv tipy.json
+          git diff --cached --quiet && { echo "Bez zmien"; exit 0; }
+          git commit -qm "Záloha tipov $(date -u +%Y-%m-%d)"
+          git push -q origin zaloha-tipov
