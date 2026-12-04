@@ -78,8 +78,7 @@ h2{font-size:clamp(38px,4.6vw,64px);margin-bottom:16px}
 .top{position:sticky;top:0;z-index:20;padding:14px 0}
 .top .bar{display:flex;align-items:center;gap:20px;padding:10px 10px 10px 22px;border-radius:99px;background:rgba(20,18,15,.72);backdrop-filter:blur(16px) saturate(1.3);-webkit-backdrop-filter:blur(16px) saturate(1.3);border:1px solid var(--line);box-shadow:0 10px 40px rgba(0,0,0,.35)}
 .logo{display:flex;align-items:center;gap:11px;text-decoration:none;font:500 24px/1 var(--h);color:var(--hd);letter-spacing:-.01em;flex:none}
-.logo i{width:32px;height:32px;border-radius:50%;background:radial-gradient(circle at 30% 30%,var(--cu2),var(--cu3));display:grid;place-items:center;flex:none}
-.logo svg{width:17px;height:17px}
+.logo .mark{width:38px;height:38px;flex:none}
 .top nav{display:flex;gap:2px;margin-left:auto}
 .top nav a{text-decoration:none;color:var(--mut);padding:9px 14px;border-radius:99px;font:500 14.5px/1 var(--t);transition:color .2s,background .2s}
 .top nav a:hover{color:var(--tx)}
@@ -291,7 +290,7 @@ footer nav a{padding:6px 10px;font-size:13.5px;text-decoration:none;color:var(--
 </head>
 <body>
 <header class="top" id="top"><div class="wrap"><div class="bar">
-  <a class="logo" href="/" aria-label="TipRadar – úvod"><i><svg viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="7" fill="none" stroke="#1F170A" stroke-width="1.6"/><circle cx="9" cy="9" r="3.4" fill="none" stroke="#1F170A" stroke-width="1.6"/><path d="M9 9 L14.6 4.8" stroke="#1F170A" stroke-width="1.6" stroke-linecap="round"/></svg></i>TipRadar</a>
+  <a class="logo" href="/" aria-label="TipRadar – úvod"><svg class="mark" viewBox="0 0 200 200" aria-hidden="true"><defs><linearGradient id="lgRm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#EDE6DC"/><stop offset=".5" stop-color="#CFC4B4"/><stop offset="1" stop-color="#D9D0C3"/></linearGradient></defs><circle cx="100" cy="100" r="92" fill="#121110"/><path d="M100 100 L100 12 A88 88 0 0 1 162.2 37.8 Z" fill="#CFC4B4" fill-opacity=".32"/><line x1="100" y1="100" x2="162.2" y2="37.8" stroke="url(#lgRm)" stroke-width="7" stroke-linecap="round"/><circle cx="100" cy="100" r="92" fill="none" stroke="url(#lgRm)" stroke-width="8"/><circle cx="100" cy="100" r="58" fill="none" stroke="#CFC4B4" stroke-opacity=".5" stroke-width="4"/><circle cx="100" cy="100" r="9" fill="#F2EFEA"/></svg>TipRadar</a>
   <button class="menu-btn" type="button" id="menuBtn" aria-label="Menu" aria-expanded="false"><span></span></button>
   <nav aria-label="Hlavná navigácia"><a href="#uvod">Úvod</a><a href="#ako">Ako to funguje</a><a href="#vysledky">Výsledky</a><a href="#ponuka">Členstvo</a><a href="#otazky">Otázky</a><a href="#zapis">Kontakt</a><a href="/kurz">Kurz</a></nav>
   <a class="btn sm" href="https://t.me/im_mishko" target="_blank" rel="noopener">Napísať na Telegram</a>
@@ -329,7 +328,7 @@ footer nav a{padding:6px 10px;font-size:13.5px;text-decoration:none;color:var(--
   <div><b id="hsTips">–</b><span>vyhodnotených tipov</span></div>
   <div><b id="hsRate">–</b><span>tipov vyšlo</span></div>
   <div><b id="hsProfit">–</b><span>jednotiek zisku spolu</span></div>
-  <div id="hsToday"><b id="hsDay">–</b><span id="hsDayL">denný zisk</span></div>
+  <div id="hsToday"><b id="hsDay">–</b><span id="hsDayL">zisk v tomto mesiaci</span></div>
 </div>
 </div></section>
 
@@ -533,15 +532,13 @@ const startTicker = d => {
   show(); loop();
 };
 
-/* denný zisk (dnes, inak posledný deň s tipmi) */
-const drawDay = cal => {
-  const ds = (cal || []).filter(c => c.total > 0);
-  if (!ds.length) return;
-  const c = ds[ds.length - 1], pr = Number(c.profit) || 0;
-  const n = new Date(), today = n.getFullYear() + '-' + String(n.getMonth() + 1).padStart(2, '0') + '-' + String(n.getDate()).padStart(2, '0');
-  $('#hsDayL').textContent = (c.day === today ? 'dnešný zisk' : 'zisk ' + dayLabel(c.day)) + ' · vyšlo ' + c.won + ' z ' + c.total;
-  $('#hsDay').textContent = signed(pr, 2) + ' j.'; sign($('#hsDay'), pr);
-  $('#hsToday').hidden = false;
+/* zisk za aktuálny mesiac – rovnaké číslo ako v appke (Michal 4. 12.) */
+const MON = ['januári', 'februári', 'marci', 'apríli', 'máji', 'júni', 'júli', 'auguste', 'septembri', 'októbri', 'novembri', 'decembri'];
+const drawMonth = m => {
+  if (!m || !m.key) return;
+  const pr = Number(m.profit) || 0, mi = Number(String(m.key).slice(5, 7)) - 1;
+  $('#hsDay').textContent = signed(pr, 1) + ' j.'; sign($('#hsDay'), pr);
+  $('#hsDayL').textContent = 'zisk v ' + (MON[mi] || 'tomto mesiaci') + (m.totalResolved ? ' · vyšlo ' + (m.won || 0) + ' z ' + m.totalResolved : '');
 };
 
 fetch('/api/public/track-record', { cache: 'no-store' }).then(r => r.ok ? r.json() : Promise.reject()).then(d => {
@@ -552,7 +549,7 @@ fetch('/api/public/track-record', { cache: 'no-store' }).then(r => r.ok ? r.json
     $('#hsRate').textContent = Math.round((d.won || 0) / n * 100) + ' %';
     if (d.withOdds > 0) { const pr = Number(d.profit) || 0; $('#hsProfit').textContent = signed(pr, 1); $('#tot').textContent = signed(pr, 2) + ' j.'; ['#hsProfit', '#tot', '#hsRate'].forEach(q => sign($(q), pr)); }
   }
-  drawDay(d.calendar);
+  drawMonth(d.month);
   drawChart(d.calendar);
   startTicker(d);
 }).catch(() => { $('#rows').innerHTML = '<div class="empty">Výsledky sa nepodarilo načítať. Skúste obnoviť stránku.</div>'; $('#tk').hidden = true; });
