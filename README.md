@@ -1,17 +1,18 @@
 # TipRadar – história všetkých tipov
 
-Automatická záloha z tipradar.eu · naposledy aktualizované **3. 12. 2026 19:01:38**
+Automatická záloha z tipradar.eu · naposledy aktualizované **4. 12. 2026 16:16:00**
 
 | Tipov | Vyšlo | Nevyšlo | Vrátené | Úspešnosť | Zisk |
 |---|---|---|---|---|---|
-| 156 | 119 | 37 | 0 | 76 % | **+31,88 j.** |
+| 157 | 120 | 37 | 0 | 76 % | **+32,73 j.** |
 
 Zisk je v jednotkách (1 jednotka = vklad na jeden tip). Súbory: [tipy.csv](tipy.csv) (Excel) · [tipy.json](tipy.json)
 
-## december 2026 · 2 tipy · 1 vyšlo · -0,23 j.
+## december 2026 · 3 tipy · 2 vyšlo · +0,62 j.
 
 | Deň | Zápas | Tip | Kurz | Skóre | Výsledok | Zisk |
 |---|---|---|---|---|---|---|
+| 3. 12. 2026 | Tottenham – Fulham | Fauly: Pod 23,5 | 1,85 | 1:1 | ✅ vyšiel | +0,85 |
 | 2. 12. 2026 | FC Barcelona – Atlético Madrid | Handicap – rohy: FC Barcelona −1,5 | 1,64 | 2:1 | ❌ nevyšiel | -1,00 |
 | 1. 12. 2026 | Coventry – Ipswich | Fauly: Pod 24,5 | 1,77 | 2:0 | ✅ vyšiel | +0,77 |
 

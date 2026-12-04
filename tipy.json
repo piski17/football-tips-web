@@ -1,11 +1,11 @@
 {
- "updated": "2026-12-03T18:01:38.066Z",
+ "updated": "2026-12-04T15:16:00.272Z",
  "summary": {
-  "tips": 156,
-  "won": 119,
+  "tips": 157,
+  "won": 120,
   "lost": 37,
   "void": 0,
-  "profit": 31.88
+  "profit": 32.73
  },
  "tips": [
   {
@@ -1411,6 +1411,15 @@
    "score": "2:1",
    "status": "lost",
    "profit": -1
+  },
+  {
+   "day": "2026-12-03",
+   "match": "Tottenham – Fulham",
+   "bet": "Fauly: Pod 23,5",
+   "odds": 1.85,
+   "score": "1:1",
+   "status": "won",
+   "profit": 0.85
   }
  ]
 }
