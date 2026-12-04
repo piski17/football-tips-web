@@ -74,7 +74,6 @@ textarea { width: 100%; min-height: 300px; font: 14px/1.5 var(--body); color: va
         <button type="button" class="chip on" data-p="day">Deň</button>
         <button type="button" class="chip" data-p="week">Týždeň (report)</button>
         <button type="button" class="chip" data-p="month">Mesiac (report)</button>
-        <button type="button" class="chip" data-p="challenge">Verejná výzva</button>
       </div>
     </div>
     <div class="daybar">
@@ -994,7 +993,7 @@ textarea { width: 100%; min-height: 300px; font: 14px/1.5 var(--body); color: va
 
   // Predvolený deň: ?den=…, inak dnes; pred 12:00 včerajšok (ráno sa zverejňujú výsledky včerajška).
   const qs = new URLSearchParams(location.search), q = qs.get("den");
-  st.period = { tyzden: "week", mesiac: "month", vyzva: "challenge" }[qs.get("obdobie")] || "day";
+  st.period = { tyzden: "week", mesiac: "month" }[qs.get("obdobie")] || "day"; // 4. 12. 2026 (Michal): Verejná výzva odstránená z ponuky
   try { const cs = localStorage.getItem("tr_ig_chStart"); if (cs) $("chStart").value = cs; } catch (e) { /* nič */ }
   $("chStart").addEventListener("change", () => { try { localStorage.setItem("tr_ig_chStart", $("chStart").value); } catch (e) {} load(st.day); });
   const now = new Date(); if (now.getHours() < 12) now.setDate(now.getDate() - 1);
