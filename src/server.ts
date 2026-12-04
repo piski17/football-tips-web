@@ -449,7 +449,7 @@ async function freeStatsLine(all: SavedTip[]): Promise<string> {
   });
 }
 async function freeSeatsLine(): Promise<string | undefined> {
-  return `🎯 Členstvo: 30 tipov 59 € · 50 tipov 89 € · 100 tipov 159 € · 🛡 v mínuse = mesiac zadarmo`; // 4. 12. 2026 Michal: členstvo na počet tipov
+  return `🎯 Členstvo: 30 tipov 49 € · 50 tipov 75 € · 100 tipov 135 € · 🛡 v mínuse = mesiac zadarmo`; // 4. 12. 2026 Michal: členstvo na počet tipov
 }
 /** Vracanie peňazí po prvých 20 tipoch (zrušené 2. 11. 2026). */
 const REFUND_ON = false;

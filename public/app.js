@@ -4319,7 +4319,7 @@ async function renderBlendSummary() {
 // Staré p75 (Štart 75), staré balíčky tipov t75 / t150 / t300 (Štart 100, Gold 250, Onyx 500; tipy počíta server v poli pkg) a ešte staršie
 // časové členstvá m1 (Gold 50 dní), m3 (Onyx 6 mesiacov) a season sa nepredávajú, ostávajú pre staršie záznamy.
 // Od 11. 11. 2026 (Michal): jediné členstvo VIP Klub p100 – 100 tipov 75 €. p30 odvtedy staré.
-const MEMBER_PRICES = { b30: 59, b50: 89, b100: 159, p100: 75, p30: 29, p50: 29, p150: 110, p200: 139, p250: 169, p300: 199, p75: 65, t75: 89, t150: 179, t300: 299, m1: 69, m3: 199, season: 219 };
+const MEMBER_PRICES = { b30: 49, b50: 75, b100: 135, p100: 75, p30: 29, p50: 29, p150: 110, p200: 139, p250: 169, p300: 199, p75: 65, t75: 89, t150: 179, t300: 299, m1: 69, m3: 199, season: 219 };
 const MEMBER_NAME = { b30: "Štart", b50: "Klub", b100: "VIP", mesiac: "VIP Klub (mesačné, staré)", p100: "VIP Klub (na tipy)", p30: "Štart (staré)", p50: "Štart (staré)", p150: "VIP (staré)", p200: "Gold (staré)", p250: "Platinum (staré)", p300: "Platinum (staré)", p75: "Štart (staré)", t75: "Štart (starý)", t150: "Gold (starý)", t300: "Onyx (starý)", m1: "Gold (staré)", m3: "Onyx (staré)", season: "Platinum (staré)" };
 const MEMBER_LENGTH_LABEL = { b30: "30 tipov", b50: "50 tipov", b100: "100 tipov", mesiac: "1 mesiac", p100: "100 tipov", p30: "30 tipov", p50: "50 tipov", p150: "150 tipov", p200: "200 tipov", p250: "250 tipov", p300: "300 tipov", p75: "75 tipov", t75: "100 tipov", t150: "250 tipov", t300: "500 tipov", m1: "50 dní", m3: "6 mesiacov", season: "6 mesiacov" };
 const MEMBER_TIPS = { b30: 30, b50: 50, b100: 100, p100: 100, p30: 30, p50: 50, p150: 150, p200: 200, p250: 250, p300: 300, p75: 75, t75: 100, t150: 250, t300: 500 };
@@ -4332,7 +4332,7 @@ let lastSubs = [];
 const subscribersListEl = document.getElementById("subscribersList");
 // 19. 11. 2026 (Michal): mesačné členstvo VIP Klub – 1 mesiac za 39 € (platí sa za mesiac, nie za tipy). Cena sa dá prepísať.
 // Rovnaká cena je v src/payments.ts (PAY_TERMS.mesiac) a na webe. Predtým (11. – 18. 11.) spolupráca od 50 tipov, 0,98 € za tip.
-// 4. 12. 2026 (Michal): členstvo na počet tipov – Štart 30 tipov 59 €, Klub 50 tipov 89 €, VIP 100 tipov 159 € (mentoring + osobné stretnutia len VIP).
+// 4. 12. 2026 (Michal): členstvo na počet tipov – Štart 30 tipov 49 €, Klub 50 tipov 75 €, VIP 100 tipov 135 € (mentoring + osobné stretnutia len VIP).
 // Rovnaké ceny sú v src/payments.ts (PAY_TERMS b30 / b50 / b100) a na webe. Pole „subMonths“ teraz znamená počet tipov (30 / 50 / 100).
 const subMonthsInput = document.getElementById("subMonths");
 const SELL_TERMS = ["b30", "b50", "b100"];

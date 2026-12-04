@@ -76,16 +76,16 @@ export const NO_EXPIRY_MONTHS = 1200;
 // Od 19. 11. 2026 (Michal: „mesačné členstvo“): jediné členstvo VIP Klub na 1 mesiac za 39 € – platí sa za mesiac, nie za tipy.
 // Člen dostane všetky tipy, ktoré za mesiac prejdú. Samo sa nepredlžuje. VIP Klub na tipy (p100, od 50 tipov) je odvtedy starý.
 // Od 4. 12. 2026 (Michal: „zmeň členstvo z mesačného na počet tipov, 30, 50 a 100 tipov“): 3 balíčky tipov bez časovej platnosti –
-// Štart b30 30 tipov 59 €, Klub b50 50 tipov 89 €, VIP b100 100 tipov 159 €. Mentoring a osobné stretnutia LEN pri VIP 100 tipov.
+// Štart b30 30 tipov 49 €, Klub b50 50 tipov 75 €, VIP b100 100 tipov 135 €. Mentoring a osobné stretnutia LEN pri VIP 100 tipov.
 // Mesačné členstvo „mesiac“ je odvtedy staré (ostáva kvôli starším záznamom).
 export type SellableTerm = "b30" | "b50" | "b100";
 export type Term = SellableTerm | "mesiac" | "p100" | "p30" | "p50" | "p75" | "p150" | "p200" | "p250" | "p300" | "t75" | "t150" | "t300" | "m1" | "m3" | "season";
 export const SELLABLE_TERMS: SellableTerm[] = ["b30", "b50", "b100"];
 const pk = (price: number, tips: number) => ({ price, name: `${tips} tipov`, tips, months: NO_EXPIRY_MONTHS });
 export const PAY_TERMS: Record<Term, { price: number; name: string; months?: number; days?: number; tips?: number }> = {
-  b30: pk(59, 30), // 4. 12. 2026: 1,97 € za tip
-  b50: pk(89, 50), // 1,78 € za tip
-  b100: pk(159, 100), // 1,59 € za tip
+  b30: pk(49, 30), // 4. 12. 2026 19:22 Michal: 49 € (1,63 € za tip; krátko 59 €)
+  b50: pk(75, 50), // 1,50 € za tip (krátko 89 €)
+  b100: pk(135, 100), // 1,35 € za tip (krátko 159 €)
   mesiac: { price: 59, name: "1 mesiac", months: 1 }, // 25. 11. 2026 21:55 Michal: 59 € (19. – 25. 11. 39 €)
   p100: pk(98, 100), // 12. 11. 2026 Michal: 50 tipov za 49 € → 0,98 € za tip
   p30: pk(29, 30),
@@ -155,7 +155,7 @@ export function memberBank(term: Term): number {
 export function memberBankMax(term: Term): number {
   return BANK_MAX[term] ?? memberBank(term) * 3;
 }
-/** Koľko člen ušetrí oproti cene za tip v najmenšom balíčku (4. 12. 2026: 50 tipov ušetrí 9 €, 100 tipov 38 €). */
+/** Koľko člen ušetrí oproti cene za tip v najmenšom balíčku (4. 12. 2026: 50 tipov ušetrí 7 €, 100 tipov 28 €). */
 export function memberSaving(term: Term): number {
   const t = PAY_TERMS[term];
   if (!t.tips || !isSellableTerm(term)) return 0;
