@@ -62,7 +62,7 @@ import {
   notifyAdminExpiringSubscribers,
   sendCustomMessage,
   sendTipResultToTelegram, notifyAdmin, buildDailyResultsText, translateTeamName, translateNamesInText, refreshTelegramWebhookSecret, redeemPayment, sendSalesOpenToWaitlist, confirmBankPaymentAndInvite, sendMemberMessage, isMemberChannel, memberChannelConfigured, sendPackageLowReminder, freeChannelConfigured, createFreeInviteLink, sendFreeResult, sendFreeDaySummary, buildFreeDaySummaryText, freeBalanceLine, sendFreeHistoryMessage, deleteTelegramMessages as deleteTgMessages, setTelegramChannelsOn, telegramChannelsOn, setTelegramFreeOn, telegramFreeOn, tipUnits, minOddsFor, FreeBalance, normalizeTelegramUrl, setAskRadarHandler, AskRadarAnswer } from "./telegram";
-import { paymentsEnabled, bankEnabled, isTerm, sellableTerm, SellableTerm, SELLABLE_TERMS, PAY_TERMS, BANK, bankNote, createBankPayment, getPayment, listPayments, cancelPayment, deletePayment, Payment, termLabel, tierName, addActiveMonths, SUMMER_PAUSE } from "./payments";
+import { paymentsEnabled, bankEnabled, isTerm, planKeyTerm, sellableTerm, SellableTerm, SELLABLE_TERMS, PAY_TERMS, BANK, bankNote, createBankPayment, getPayment, listPayments, cancelPayment, deletePayment, Payment, termLabel, tierName, addActiveMonths, SUMMER_PAUSE } from "./payments";
 import { payBySquareString } from "./payBySquare";
 import QRCode from "qrcode";
 import { sendAdminEmail } from "./mailer";
@@ -415,7 +415,7 @@ type TermSeats = Record<SellableTerm, { occupied: number; total: null; left: nul
 /** Plán z bota (t.me/…?start=…) → členstvo: c50 … c250 = posuvník na webe (Štart / Premium / VIP / Gold / Platinum). Staré odkazy:
  *  stat / start = Štart, seria = Premium, vip = VIP, gold = Gold, platinum / onyx / sampion = Platinum. Rovnako v src/telegram.ts (PLAN_TERM). */
 // 11. 11. 2026: všetky odkazy (aj staré c30 / c100) vedú na jediné členstvo VIP Klub.
-const LEAD_PLAN_TERM: Record<string, SellableTerm> = Object.fromEntries(["stat", "start", "seria", "vip", "gold", "platinum", "onyx", "sampion", "klub", "c30", "c50", "c75", "c80", "c100", "c120", "c150", "c200", "c250", "mesiac", "mesacne"].map((k) => [k, "mesiac"])) as Record<string, SellableTerm>; // 19. 11. 2026: mesačné členstvo
+const LEAD_PLAN_TERM: Record<string, SellableTerm> = Object.fromEntries(["stat", "start", "seria", "vip", "gold", "platinum", "onyx", "sampion", "klub", "c30", "c50", "c75", "c80", "c100", "c120", "c150", "c200", "c250", "mesiac", "mesacne", "b30", "b50", "b100"].map((k) => [k, planKeyTerm(k)])) as Record<string, SellableTerm>; // 19. 11. 2026: mesačné členstvo
 for (const k of Object.keys(LEAD_PLAN_TERM)) LEAD_PLAN_TERM[k + "_waitlist"] = LEAD_PLAN_TERM[k];
 /** Aktívni členovia (členstvo ešte neskončilo) podľa členstva + záujemcovia v poradovníku (pred spustením predaja). */
 async function termSeats(): Promise<TermSeats> {
@@ -449,7 +449,7 @@ async function freeStatsLine(all: SavedTip[]): Promise<string> {
   });
 }
 async function freeSeatsLine(): Promise<string | undefined> {
-  return `🎯 Členstvo: VIP Klub · 1 mesiac 59 € · 🛡 v mínuse = mesiac zadarmo`; // 19. 11. 2026 Michal: mesačné členstvo
+  return `🎯 Členstvo: 30 tipov 59 € · 50 tipov 89 € · 100 tipov 159 € · 🛡 v mínuse = mesiac zadarmo`; // 4. 12. 2026 Michal: členstvo na počet tipov
 }
 /** Vracanie peňazí po prvých 20 tipoch (zrušené 2. 11. 2026). */
 const REFUND_ON = false;

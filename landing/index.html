@@ -193,6 +193,19 @@ nav a.on::after{content:"";margin-left:auto;width:6px;height:6px;border-radius:5
 .card .amt{font:400 clamp(64px,8vw,92px)/.9 var(--h);color:var(--hd)}
 .card .amt span{font:400 18px var(--t);color:var(--mut)}
 .card .body{padding:30px 32px}
+/* 4. 12. 2026: členstvo podľa počtu tipov – 3 balíčky */
+.packs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-bottom:1px solid var(--line)}
+.pack{padding:26px 22px;border-left:1px solid var(--line);position:relative}
+.pack:first-child{border-left:0}
+.pack small{display:block;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--cu)}
+.pack .n{font:400 clamp(34px,4vw,44px)/1 var(--h);color:var(--hd);margin:10px 0 2px}
+.pack .n span{font:400 15px var(--t);color:var(--mut)}
+.pack .pr{font:600 22px/1.2 var(--t);color:var(--tx);margin-top:12px}
+.pack .per{font-size:13px;color:var(--mut);margin-top:4px}
+.pack .per+.per{margin-top:8px;line-height:1.35}
+.pack.best{background:var(--s2)}
+.pack .tag{position:absolute;top:0;right:0;padding:4px 10px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;background:var(--cu);color:var(--onCu)}
+@media(max-width:600px){.packs{grid-template-columns:1fr}.pack{border-left:0;border-top:1px solid var(--line);display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px 14px;padding:18px 22px}.pack:first-child{border-top:0}.pack .n{margin:4px 0 0}.pack .pr{margin:0;text-align:right;grid-column:2;grid-row:1/span 3}.pack .per{grid-column:1}}
 ul.ok{list-style:none;padding:0;margin:0 0 28px;display:grid;gap:14px}
 ul.ok li{display:grid;grid-template-columns:26px minmax(0,1fr);gap:12px}
 ul.ok li::before{content:"";width:9px;height:9px;margin:9px 0 0 8px;border-radius:50%;background:var(--cu)}
@@ -339,22 +352,26 @@ details[open] summary::after{content:"–"}
 <section class="sec" id="ponuka"><div class="wrap split">
 <div class="sh">
   <span class="kick"><i>04</i>Členstvo</span>
-  <h2>Jedna cena, všetky tipy.</h2>
-  <p class="intro">Bez viazanosti. Samo sa nepredlžuje.</p>
+  <h2>Platíte za tipy, nie za čas.</h2>
+  <p class="intro">Vyberiete si počet tipov. Členstvo platí, kým ich nedostanete všetky – bez viazanosti, samo sa nepredlžuje.</p>
 </div>
 <div class="sb">
   <div class="panel card">
-    <div class="top"><div><small>Mesačné členstvo</small><div class="amt">59 € <span>/ mesiac</span></div></div></div>
+    <div class="packs">
+      <div class="pack"><small>Štart</small><div class="n">30 <span>tipov</span></div><div class="pr">59 €</div><div class="per">1,97 € za tip</div></div>
+      <div class="pack"><small>Klub</small><div class="n">50 <span>tipov</span></div><div class="pr">89 €</div><div class="per">1,78 € za tip</div></div>
+      <div class="pack best"><span class="tag">Najvýhodnejšie</span><small>VIP</small><div class="n">100 <span>tipov</span></div><div class="pr">159 €</div><div class="per">1,59 € za tip</div><div class="per" style="color:var(--cu2)">+ mentoring a osobné stretnutia</div></div>
+    </div>
     <div class="body">
       <ul class="ok">
-        <li>Všetky tipy do súkromného kanála na Telegrame</li>
+        <li>Tipy do súkromného kanála na Telegrame, kým sa neminie váš počet</li>
         <li>Úvodný hovor 1&nbsp;na&nbsp;1 – nastavíme bank a vklad</li>
-        <li>Mentoring počas celého členstva</li>
         <li>Platba bankovým prevodom cez QR kód, bez poplatkov</li>
+        <li><span><b style="color:var(--cu2)">Len VIP 100 tipov:</b> mentoring počas celého členstva a osobné stretnutia</span></li>
       </ul>
-      <a class="btn" href="https://t.me/im_mishko?text=Dobr%C3%BD%20de%C5%88%2C%20m%C3%A1m%20z%C3%A1ujem%20o%20%C4%8Dlenstvo%20TipRadar." target="_blank" rel="noopener">Napísať na Telegram</a>
+      <a class="btn" href="https://t.me/im_mishko?text=Dobr%C3%BD%20de%C5%88%2C%20m%C3%A1m%20z%C3%A1ujem%20o%20%C4%8Dlenstvo%20TipRadar%20(30%20%2F%2050%20%2F%20100%20tipov)." target="_blank" rel="noopener">Napísať na Telegram</a>
     </div>
-    <div class="guar" id="garancia"><b>Garancia:</b> ak vaše členstvo skončí v mínuse, ďalší mesiac je zadarmo.</div>
+    <div class="guar" id="garancia"><b>Garancia:</b> ak vaše členstvo skončí v mínuse, dostanete 1 mesiac tipov zadarmo.</div>
   </div>
 </div>
 </div></section>
@@ -367,8 +384,8 @@ details[open] summary::after{content:"–"}
 <div class="sb">
   <div class="faq" style="margin-top:32px">
     <details><summary>Kedy a kam tipy prídu?</summary><p>Do súkromného kanála na Telegrame, pred výkopom. Večer príde vyhodnotenie dňa.</p></details>
-    <details><summary>Koľko tipov dostanem?</summary><p>Len tie, ktoré prejdú pravidlami modelu. Niektoré dni žiadny – kvalita pred kvantitou.</p></details>
-    <details><summary>Zaručujete výhru?</summary><p>Nie. Žiadny model nevie zaručiť výsledok zápasu. Rozhoduje dlhodobý výsledok, preto zverejňujem aj prehry. Ak členstvo skončí v mínuse, ďalší mesiac je zadarmo.</p></details>
+    <details><summary>Koľko tipov dostanem?</summary><p>Presne toľko, koľko si vyberiete – 30, 50 alebo 100. Posielam len tie, ktoré prejdú pravidlami modelu, niektoré dni žiadny – kvalita pred kvantitou. Členstvo preto nemá dátum konca, skončí posledným tipom.</p></details>
+    <details><summary>Zaručujete výhru?</summary><p>Nie. Žiadny model nevie zaručiť výsledok zápasu. Rozhoduje dlhodobý výsledok, preto zverejňujem aj prehry. Ak členstvo skončí v mínuse, dostanete 1 mesiac tipov zadarmo.</p></details>
     <details id="garancia-otazka"><summary>Ako funguje garancia?</summary><p>Spočítajú sa všetky tipy vášho členstva pri rovnakom vklade na každý tip (1 jednotka). Ak je súčet záporný, dostanete 1 mesiac zadarmo – tipy vám chodia ďalej do toho istého kanála. Na samotný mesiac zadarmo sa garancia už nevzťahuje, na ďalšie zaplatené členstvo áno.</p></details>
     <details><summary>Aký vklad odporúčate?</summary><p>Presný bank a&nbsp;vklad vám nastavím pri úvodnom hovore. Všeobecne: 2&nbsp;–&nbsp;3&nbsp;% banku na tip, nikdy nad 5&nbsp;%.</p></details>
 

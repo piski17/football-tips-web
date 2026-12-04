@@ -75,11 +75,17 @@ export function addActiveMonths(from: Date, months: number, days?: number): Date
 export const NO_EXPIRY_MONTHS = 1200;
 // Od 19. 11. 2026 (Michal: „mesačné členstvo“): jediné členstvo VIP Klub na 1 mesiac za 39 € – platí sa za mesiac, nie za tipy.
 // Člen dostane všetky tipy, ktoré za mesiac prejdú. Samo sa nepredlžuje. VIP Klub na tipy (p100, od 50 tipov) je odvtedy starý.
-export type SellableTerm = "mesiac";
-export type Term = SellableTerm | "p100" | "p30" | "p50" | "p75" | "p150" | "p200" | "p250" | "p300" | "t75" | "t150" | "t300" | "m1" | "m3" | "season";
-export const SELLABLE_TERMS: SellableTerm[] = ["mesiac"];
+// Od 4. 12. 2026 (Michal: „zmeň členstvo z mesačného na počet tipov, 30, 50 a 100 tipov“): 3 balíčky tipov bez časovej platnosti –
+// Štart b30 30 tipov 59 €, Klub b50 50 tipov 89 €, VIP b100 100 tipov 159 €. Mentoring a osobné stretnutia LEN pri VIP 100 tipov.
+// Mesačné členstvo „mesiac“ je odvtedy staré (ostáva kvôli starším záznamom).
+export type SellableTerm = "b30" | "b50" | "b100";
+export type Term = SellableTerm | "mesiac" | "p100" | "p30" | "p50" | "p75" | "p150" | "p200" | "p250" | "p300" | "t75" | "t150" | "t300" | "m1" | "m3" | "season";
+export const SELLABLE_TERMS: SellableTerm[] = ["b30", "b50", "b100"];
 const pk = (price: number, tips: number) => ({ price, name: `${tips} tipov`, tips, months: NO_EXPIRY_MONTHS });
 export const PAY_TERMS: Record<Term, { price: number; name: string; months?: number; days?: number; tips?: number }> = {
+  b30: pk(59, 30), // 4. 12. 2026: 1,97 € za tip
+  b50: pk(89, 50), // 1,78 € za tip
+  b100: pk(159, 100), // 1,59 € za tip
   mesiac: { price: 59, name: "1 mesiac", months: 1 }, // 25. 11. 2026 21:55 Michal: 59 € (19. – 25. 11. 39 €)
   p100: pk(98, 100), // 12. 11. 2026 Michal: 50 tipov za 49 € → 0,98 € za tip
   p30: pk(29, 30),
@@ -98,7 +104,10 @@ export const PAY_TERMS: Record<Term, { price: number; name: string; months?: num
 };
 /** Názov členstva: Štart / Gold / Platinum (staré balíčky a časové členstvá majú v názve „starý / staré“). */
 export const TIER_NAMES: Record<Term, string> = {
-  mesiac: "VIP Klub",
+  b30: "Štart",
+  b50: "Klub",
+  b100: "VIP",
+  mesiac: "VIP Klub (staré, mesačné)",
   p100: "VIP Klub (staré, na tipy)",
   p30: "Štart (staré, 30 tipov)",
   p50: "Štart (staré, 50 tipov)",
@@ -115,7 +124,7 @@ export const TIER_NAMES: Record<Term, string> = {
   season: "Platinum (6 mesiacov, staré)",
 };
 export function tierName(term: Term): string {
-  return TIER_NAMES[term] ?? TIER_NAMES.mesiac;
+  return TIER_NAMES[term] ?? TIER_NAMES.b30;
 }
 /** Názov členstva s počtom tipov, napríklad „Platinum · 200 tipov“. */
 export function termLabel(term: Term): string {
@@ -137,7 +146,7 @@ const REAL_ROI = 0.042;
 const BANK_MARGIN = 1.5;
 /** Mesačné členstvo: odhad počtu tipov za mesiac (19. 11. 2026: asi 25 – 30) – len pre výpočet odporúčaného banku. */
 export const MONTH_TIPS = 27;
-const BANK_MAX: Partial<Record<Term, number>> = { mesiac: 3000, p100: 3000, p30: 2500, p75: 2500, p150: 3000 };
+const BANK_MAX: Partial<Record<Term, number>> = { b30: 2500, b50: 3000, b100: 3000, mesiac: 3000, p100: 3000, p30: 2500, p75: 2500, p150: 3000 };
 export function memberBank(term: Term): number {
   const t = PAY_TERMS[term];
   const tips = t.tips || MONTH_TIPS;
@@ -146,21 +155,35 @@ export function memberBank(term: Term): number {
 export function memberBankMax(term: Term): number {
   return BANK_MAX[term] ?? memberBank(term) * 3;
 }
-/** Od 11. 11. 2026 je len jedno členstvo, s ničím sa neporovnáva (nič neušetrí). */
-export function memberSaving(_term: Term): number {
-  return 0;
+/** Koľko člen ušetrí oproti cene za tip v najmenšom balíčku (4. 12. 2026: 50 tipov ušetrí 9 €, 100 tipov 38 €). */
+export function memberSaving(term: Term): number {
+  const t = PAY_TERMS[term];
+  if (!t.tips || !isSellableTerm(term)) return 0;
+  const base = PAY_TERMS.b30.price / PAY_TERMS.b30.tips!;
+  return Math.max(0, Math.round(base * t.tips - t.price));
 }
 /** Od 11. 11. 2026 jediné členstvo VIP Klub (100 tipov). */
-export function termForTips(_tips: number): SellableTerm {
-  return "mesiac";
+export function termForTips(tips: number): SellableTerm {
+  return tips >= 100 ? "b100" : tips >= 50 ? "b50" : "b30";
 }
 /** Staré odkazy vedú na nové členstvá: Štart 75 / 50 dní → Štart, Štart 100 → Premium, Gold 250 / Onyx 500 / 300 tipov / 6 mesiacov → Platinum. */
 export function sellableTerm(v: unknown): SellableTerm | null {
   if (isSellableTerm(v)) return v;
   // Od 11. 11. 2026 vedú všetky staré odkazy (aj p30 / p100) na jediné členstvo VIP Klub.
   // Od 19. 11. 2026 vedú na mesačné členstvo.
-  if (isTerm(v)) return "mesiac";
+  // Od 4. 12. 2026 balíčky tipov: staré odkazy podľa počtu tipov (100+ → VIP, 50+ → Klub, inak Štart).
+  if (isTerm(v)) return termForTips(PAY_TERMS[v].tips ?? 30);
   return null;
+}
+
+/** Odkaz / plán záujemcu → balíček (4. 12. 2026): b30/b50/b100 priamo, c50 … c250 podľa počtu, staré VIP/Gold/Platinum → VIP 100, inak Štart 30. */
+export function planKeyTerm(k: string): SellableTerm {
+  if (isSellableTerm(k)) return k;
+  const m = /^c(\d+)$/.exec(k);
+  if (m) return termForTips(Number(m[1]));
+  if (["vip", "gold", "platinum", "onyx", "sampion"].includes(k)) return "b100";
+  if (["seria", "klub"].includes(k)) return "b50";
+  return "b30";
 }
 
 export function bankEnabled(): boolean {
