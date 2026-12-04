@@ -375,7 +375,6 @@ details[open] summary::after{content:"–"}
         <li>Úvodný hovor 1&nbsp;na&nbsp;1 – nastavíme bank a vklad</li>
         <li>Platba bankovým prevodom cez QR kód, bez poplatkov</li>
         <li data-vip="1"><span><b style="color:var(--cu2)">Mentoring</b> počas celého členstva a <b style="color:var(--cu2)">osobné stretnutia</b></span></li>
-        <li data-vip="0" class="off" hidden><span>Mentoring a osobné stretnutia – len v členstve VIP 100 tipov</span></li>
       </ul>
       <a class="btn" id="packBtn" href="https://t.me/im_mishko?text=Dobr%C3%BD%20de%C5%88%2C%20m%C3%A1m%20z%C3%A1ujem%20o%20%C4%8Dlenstvo%20TipRadar%20VIP%20%E2%80%93%20100%20tipov%20za%20135%20%E2%82%AC." target="_blank" rel="noopener">Chcem 100 tipov za 135 €</a>
     </div>
@@ -600,7 +599,7 @@ document.querySelectorAll('a[href^="mailto:"]').forEach(a => a.addEventListener(
     packs.forEach(function (p) { var on = p === el; p.classList.toggle("on", on); p.setAttribute("aria-checked", on ? "true" : "false"); });
     var t = el.dataset.tips, pr = el.dataset.price, vip = t === "100";
     pick.innerHTML = "Vybrané: <b>" + NAMES[t] + " · " + t + " tipov za " + pr + " €</b>";
-    document.querySelectorAll("#ponuka [data-vip]").forEach(function (li) { li.hidden = (li.dataset.vip === "1") !== vip; });
+    document.querySelectorAll("#ponuka [data-vip]").forEach(function (li) { li.hidden = !vip; });
     btn.textContent = "Chcem " + t + " tipov za " + pr + " €";
     btn.href = "https://t.me/im_mishko?text=" + encodeURIComponent("Dobrý deň, mám záujem o členstvo TipRadar " + NAMES[t] + " – " + t + " tipov za " + pr + " €.");
   }
