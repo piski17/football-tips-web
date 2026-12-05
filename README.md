@@ -1,17 +1,21 @@
 # TipRadar – história všetkých tipov
 
-Automatická záloha z tipradar.eu · naposledy aktualizované **4. 12. 2026 16:16:00**
+Automatická záloha z tipradar.eu · naposledy aktualizované **5. 12. 2026 16:53:03**
 
 | Tipov | Vyšlo | Nevyšlo | Vrátené | Úspešnosť | Zisk |
 |---|---|---|---|---|---|
-| 157 | 120 | 37 | 0 | 76 % | **+32,73 j.** |
+| 161 | 121 | 40 | 0 | 75 % | **+30,55 j.** |
 
 Zisk je v jednotkách (1 jednotka = vklad na jeden tip). Súbory: [tipy.csv](tipy.csv) (Excel) · [tipy.json](tipy.json)
 
-## december 2026 · 3 tipy · 2 vyšlo · +0,62 j.
+## december 2026 · 7 tipov · 3 vyšlo · -1,56 j.
 
 | Deň | Zápas | Tip | Kurz | Skóre | Výsledok | Zisk |
 |---|---|---|---|---|---|---|
+| 5. 12. 2026 | Chelsea – Liverpool | Fauly: Pod 25,5 | 1,59 | 3:0 | ❌ nevyšiel | -1,00 |
+| 4. 12. 2026 | FC Bologna – AS Rím | Handicap – rohy: FC Bologna +1,5 | 1,64 | 1:0 | ❌ nevyšiel | -1,00 |
+| 4. 12. 2026 | FC Toulouse – Paríž Saint-Germain | Fauly: Pod 21,5 | 1,82 | 0:2 | ✅ vyšiel | +0,82 |
+| 4. 12. 2026 | Deportivo Alavés – Espanyol Barcelona | Fauly: Nad 27,5 | 1,84 | 2:2 | ❌ nevyšiel | -1,00 |
 | 3. 12. 2026 | Tottenham – Fulham | Fauly: Pod 23,5 | 1,85 | 1:1 | ✅ vyšiel | +0,85 |
 | 2. 12. 2026 | FC Barcelona – Atlético Madrid | Handicap – rohy: FC Barcelona −1,5 | 1,64 | 2:1 | ❌ nevyšiel | -1,00 |
 | 1. 12. 2026 | Coventry – Ipswich | Fauly: Pod 24,5 | 1,77 | 2:0 | ✅ vyšiel | +0,77 |

@@ -1,11 +1,11 @@
 {
- "updated": "2026-12-04T15:16:00.272Z",
+ "updated": "2026-12-05T15:53:03.763Z",
  "summary": {
-  "tips": 157,
-  "won": 120,
-  "lost": 37,
+  "tips": 161,
+  "won": 121,
+  "lost": 40,
   "void": 0,
-  "profit": 32.73
+  "profit": 30.55
  },
  "tips": [
   {
@@ -1420,6 +1420,42 @@
    "score": "1:1",
    "status": "won",
    "profit": 0.85
+  },
+  {
+   "day": "2026-12-04",
+   "match": "Deportivo Alavés – Espanyol Barcelona",
+   "bet": "Fauly: Nad 27,5",
+   "odds": 1.84,
+   "score": "2:2",
+   "status": "lost",
+   "profit": -1
+  },
+  {
+   "day": "2026-12-04",
+   "match": "FC Toulouse – Paríž Saint-Germain",
+   "bet": "Fauly: Pod 21,5",
+   "odds": 1.82,
+   "score": "0:2",
+   "status": "won",
+   "profit": 0.82
+  },
+  {
+   "day": "2026-12-04",
+   "match": "FC Bologna – AS Rím",
+   "bet": "Handicap – rohy: FC Bologna +1,5",
+   "odds": 1.64,
+   "score": "1:0",
+   "status": "lost",
+   "profit": -1
+  },
+  {
+   "day": "2026-12-05",
+   "match": "Chelsea – Liverpool",
+   "bet": "Fauly: Pod 25,5",
+   "odds": 1.59,
+   "score": "3:0",
+   "status": "lost",
+   "profit": -1
   }
  ]
 }
