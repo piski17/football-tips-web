@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="theme-color" content="#0E0D0C" />
+  <meta name="theme-color" content="#0B0A08" />
   <meta name="color-scheme" content="dark" />
   <title>TipRadar</title>
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
@@ -13,8 +13,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&amp;family=Geist:wght@400;500;600;700&amp;display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
-<!-- PT SERIF (26. 11. 2026): Michal – rovnaké písmo ako web tipradar.eu, na celej appke -->
-<link href="https://fonts.googleapis.com/css2?family=PT+Serif:ital,wght@0,400;0,700;1,400&amp;display=swap" rel="stylesheet">
+<!-- GALA (5. 12. 2026): Michal – „uprav mi app.tipradar podľa webu“ – písmo a farby ako tipradar.eu (Newsreader + Schibsted Grotesk, teplá čierna + šampanské zlato). Návrat = vrátiť tento blok na PT Serif. -->
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,500;1,6..72,400&amp;family=Schibsted+Grotesk:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
 </head>
 <body>
   <!-- Privé (4. 11. 2026): gilošovaný radar v pozadí (kreslí ho CSS) -->
@@ -341,6 +341,34 @@
 
   <script src="/team-names-sk.js"></script>
   <script src="app.js"></script>
-<style>/* PT SERIF – musí byť posledné, prebije všetky staršie písma */ html body *:not(#_), html body *:not(#_)::before, html body *:not(#_)::after { font-family: "PT Serif", Georgia, serif !important; }</style>
+<style>/* GALA – musí byť posledné, prebije staršie písma a farby (5. 12. 2026) */
+:root{--bg:#0B0A08;--bg2:#100E0C;--panel:#14120F;--panel2:#1C1915;--section:#14120F;--card:#1C1915;
+  --line:rgba(229,205,155,.12);--line2:rgba(229,205,155,.30);--gold:#E5CD9B;--gold-hi:#F3E5C3;--gold-lo:#B99A62;--acc:#E5CD9B;--wine:#E5CD9B;--plat:#E5CD9B;
+  --text:#ECE5D8;--muted:#9F968A;--faint:#857C70;--win:#74C79A;--loss:#E0705C;--good:#74C79A;--bad:#E0705C;
+  --tb-line:rgba(229,205,155,.12);--tb-line2:rgba(229,205,155,.30);--tb-grad:#E5CD9B;--tb-num:#ECE5D8;--glass:rgba(11,10,8,.8);
+  --sans:"Schibsted Grotesk",system-ui,sans-serif;--display:"Newsreader",Georgia,serif;--serif:"Newsreader",Georgia,serif;--mono:"Schibsted Grotesk",system-ui,sans-serif}
+html body *:not(#_),html body *:not(#_)::before,html body *:not(#_)::after{font-family:"Schibsted Grotesk",system-ui,sans-serif !important;font-variant-numeric:lining-nums proportional-nums}
+html body :is(h1,h2,h3.sh,.modal h3,.dn-big,.splash-word,.logo,.lx-logo span,.kpi b,.dn-stat b,.an-kpis b,.per b,.sb-date b,.sb-count b,.sb-cell b,.hero b,.stats b,.tl header b):not(#_),
+html body :is(h1,h2,h3.sh,.modal h3,.dn-big,.splash-word,.logo,.lx-logo span,.hero b) *:not(#_){font-family:"Newsreader",Georgia,serif !important;font-weight:400 !important;letter-spacing:-.015em !important}
+html body :is(h1,h2,.dn-big,.lx-logo span,.logo) em:not(#_){font-style:italic !important;color:#E5CD9B !important;-webkit-text-fill-color:currentColor !important;background:none !important}
+html body .lx-logo span small:not(#_){font-family:"Schibsted Grotesk",system-ui,sans-serif !important;letter-spacing:.02em !important}
+html, html body{background:#0B0A08 !important}
+html body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(900px 600px at 85% -10%,rgba(229,205,155,.09),transparent 60%),radial-gradient(700px 500px at -10% 40%,rgba(229,205,155,.04),transparent 60%)}
+html body .lights,html body .lights::before,html body .lights::after,html body .splash{background:transparent !important}
+html body .splash{background:#0B0A08 !important}
+html body .side{background:rgba(20,18,15,.6) !important}
+html body .top{background:rgba(11,10,8,.8) !important}
+html body .nav a.on,html body .tabbar a.on,html body .chip.on,html body .tabs button.on,html body .btn:not(.ghost),html body .tk-lbl{background:linear-gradient(180deg,#F3E5C3,#E5CD9B) !important;color:#1F170A !important}
+html body .nav a.on svg,html body .tabbar a.on svg{color:#1F170A !important}
+html body .btn:not(.ghost):hover{background:#F3E5C3 !important}
+html body .btn.ghost{color:#F3E5C3 !important}
+@media (max-width:900px){html body .tabbar{background:rgba(11,10,8,.85) !important}}
+html body :is(.card,.tip,.dtip,.tool,.kpi,.gar-card,.intro-card,.adv,.league-group,.fold-tile,.dt-promo,.dn-ticket,.tl,.dn-stat,.sb,.sb-strip,.panel,.per,.hero,.stats div){background:linear-gradient(180deg,rgba(255,255,255,.022),rgba(255,255,255,0)),#14120F !important;border:1px solid rgba(229,205,155,.12) !important}
+html body :is(.card,.dtip,.dn-ticket,.tool,.fold-tile):hover{border-color:rgba(229,205,155,.3) !important}
+html body .modal{background:#1C1915 !important;border:1px solid rgba(229,205,155,.12) !important}
+html body input:not([type=checkbox]):not([type=radio]),html body select,html body textarea{background:#1C1915;border-color:rgba(229,205,155,.12)}
+::selection{background:#E5CD9B;color:#1F170A}
+:focus-visible{outline-color:#E5CD9B !important}
+</style>
 </body>
 </html>
