@@ -96,7 +96,7 @@ function writeFile(d: Record<Bucket, Record<string, TiprexPick>>): void {
 }
 /** 18. 11. 2026 23:30 (Michal): ženské súťaže (ženská Liga majstrov) do TIPREXU nepatria – tipy sa nezapisujú ani nerátajú (v databáze ostávajú). */
 /** Minimálny počet odohraných zápasov v sezóne pri oboch tímoch (TipRadar má 3 / 5). */
-const TIPREX_MIN_GAMES = 8;
+const TIPREX_MIN_GAMES = 10; // 5. 12. 2026 (Michal): 10 zápasov (predtým 8)
 const isWomenLeague = (league: string) => /women|ženy|\(ž\.\)/i.test(league || "");
 async function listPicks(b: Bucket): Promise<TiprexPick[]> {
   // 19. 11. 2026 22:36 (Michal): tipy spred nových pravidiel, ktoré by podľa nich neprešli, sa vymažú zo zoznamu aj štatistík
