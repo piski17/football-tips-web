@@ -4340,7 +4340,7 @@ const subMonthsInput = document.getElementById("subMonths");
 const SELL_TERMS = ["b30", "b50", "b100"];
 const termForTips = (tips) => (tips >= 100 ? "b100" : tips >= 50 ? "b50" : "b30");
 const memberPriceFor = (tips) => MEMBER_PRICES[termForTips(tips)];
-const subMonthsValue = () => { const n = Math.round(Number(subMonthsInput.value) || 30); return n >= 100 ? 100 : n >= 50 ? 50 : 30; };
+const subMonthsValue = () => 50; // 6. 12. 2026 (Michal): v Nástrojoch len členstvo 50 tipov
 const subPriceInput = document.getElementById("subPrice");
 const subStartInput = document.getElementById("subStart");
 
@@ -4567,8 +4567,8 @@ function renderSubscribersList(subs) {
   const byTerm = (t) => active.filter((s) => s.length === t).length;
   document.getElementById("subscribersSummary").innerHTML = `
     <div class="kpi"><small>Aktívni</small><b>${active.length}</b></div>
-    <div class="kpi"><small>30 / 50 / 100 tipov</small><b>${byTerm("b30")} / ${byTerm("b50")} / ${byTerm("b100")}</b></div>
-    <div class="kpi"><small>Staré členstvá</small><b>${active.length - byTerm("b30") - byTerm("b50") - byTerm("b100")}</b></div>
+    <div class="kpi"><small>50 tipov</small><b>${byTerm("b50")}</b></div>
+    <div class="kpi"><small>Staré členstvá</small><b>${active.length - byTerm("b50")}</b></div>
         <div class="kpi"><small>Zaplatené</small><b>${income}${NB}€</b><span>aktívni členovia</span></div>
     <div class="kpi${ending ? " warn" : ""}"><small>Čoskoro končí</small><b>${ending}</b><span>do 7 dní</span></div>`;
   document.querySelectorAll("#memberFilter [data-f]").forEach((b) => b.classList.toggle("on", b.dataset.f === memberFilter));
@@ -4632,10 +4632,7 @@ subscribersListEl.addEventListener("click", async (e) => {
     // 19. 11. 2026: mesačné členstvo – ďalší mesiac (alebo viac) nadviaže na koniec, ak ešte beží; inak začína dnes.
     const term = nextTerm(sub.length || "m1");
     // 4. 12. 2026: ďalší balíček tipov (30 / 50 / 100) – začína dnes, tipy idú najprv do starého členstva, kým sa neminú.
-    const pick = window.prompt(`Ďalšie členstvo pre ${sub.name}. Koľko tipov? (30 / 50 / 100)`, String(MEMBER_TIPS[term] || 30));
-    if (pick === null) return;
-    const nTips = Math.round(Number(pick.replace(",", ".")));
-    if (![30, 50, 100].includes(nTips)) { showToast("Zadaj 30, 50 alebo 100 tipov."); return; }
+    const nTips = 50; // 6. 12. 2026: len členstvo 50 tipov
     const nTerm = termForTips(nTips);
     const priceIn = window.prompt(`Cena za ${nTips} tipov (€):`, String(memberPriceFor(nTips)));
     if (priceIn === null) return;
@@ -4719,7 +4716,7 @@ document.getElementById("addSubscriberBtn").addEventListener("click", async (e) 
     await postJson("/api/subscribers", subscriber);
     ["subName", "subContact", "subTelegramChatId", "subNote"].forEach((id) => { document.getElementById(id).value = ""; });
     subStartInput.value = todayIso();
-    subMonthsInput.value = 30;
+    subMonthsInput.value = 50;
     subBankInput.value = 1000;
     syncMemberPrice();
     memberFilter = "active";
@@ -4817,7 +4814,7 @@ document.getElementById("coopList").addEventListener("click", async (e) => {
   else if (b.dataset.coopUse) {
     // Predvyplní plán aj klienta – stačí doplniť bank a kliknúť na „Uložiť spoluprácu“.
     coopUsing = l.token;
-    subMonthsInput.value = 30;
+    subMonthsInput.value = 50;
     syncMemberPrice();
     document.getElementById("subName").value = l.name;
     if (l.choice.contact) document.getElementById("subContact").value = l.choice.contact;
