@@ -3,13 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>TIPREX – skúška</title>
+<title>TIPRION – skúška</title>
+<link rel="icon" href="/tiprion-znak.png" type="image/png">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400..700&amp;family=Figtree:wght@400..800&amp;display=swap" rel="stylesheet">
 <style>
-/* TIPREX (18. 11. 2026) – samostatný model pre zahraničie, skúška. Farby Kameň ako app.tipradar.eu. */
+/* TIPRION (18. 11. 2026) – samostatný model pre zahraničie, skúška. Farby Kameň ako app.tipradar.eu. */
 :root {
   --bg: #0E0D0C; --section: #1C1B19; --card: #252320; --line: rgba(207,196,180,.24); --line2: rgba(207,196,180,.12);
   --gold: #CFC4B4; --gold-hi: #FFFFFF; --text: #F2EFEA; --muted: #A39E96; --faint: #6E6A64; --good: #7FC8A0; --bad: #E0897A;
@@ -25,6 +26,8 @@ h1, h2 { font-family: var(--display); letter-spacing: -0.01em; margin: 0; font-w
 .brand { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; margin: 14px 0 4px; }
 .brand h1 { font-size: 40px; letter-spacing: .08em; }
 .brand h1 b { color: var(--good); font-weight: 600; }
+.brand .mark { width: 44px; height: 44px; align-self: center; } /* 6. 12. 2026: znak TIPRION – tri hviezdy Orionovho pásu */
+.brand h1 .gold { background: linear-gradient(90deg,#C9A24A,#F6DFA0); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .brand em { font-family: var(--display); font-style: italic; color: var(--gold); font-size: 18px; }
 h2 { font-size: 21px; margin-bottom: 10px; }
 .lead { color: var(--muted); margin: 6px 0 22px; max-width: 76ch; }
@@ -60,10 +63,10 @@ td.num, th.num { text-align: right; }
 <body>
 <div class="wrap">
   <a class="back" href="/">← Späť do appky</a>
-  <div class="brand"><h1>TIPREX<b>.</b></h1><em>The king of tips.</em></div>
+  <div class="brand"><svg class="mark" viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="tpg" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#C9A24A"/><stop offset="1" stop-color="#F6DFA0"/></linearGradient></defs><path d="M22 92 L58 62 L96 26" stroke="url(#tpg)" stroke-width="3.2" stroke-linecap="round" fill="none" opacity=".55"/><path d="M22 79 C23.7 89.1 24.9 90.3 35 92 C24.9 93.7 23.7 94.9 22 105 C20.3 94.9 19.1 93.7 9 92 C19.1 90.3 20.3 89.1 22 79Z" fill="url(#tpg)"/><path d="M58 45 C60.2 58.3 61.7 59.8 75 62 C61.7 64.2 60.2 65.7 58 79 C55.8 65.7 54.3 64.2 41 62 C54.3 59.8 55.8 58.3 58 45Z" fill="url(#tpg)"/><path d="M96 3 C99.0 20.9 101.1 23.0 119 26 C101.1 29.0 99.0 31.1 96 49 C93.0 31.1 90.9 29.0 73 26 C90.9 23.0 93.0 20.9 96 3Z" fill="url(#tpg)"/></svg><h1>TIP<span class="gold">RION</span></h1><em>Hunting value.</em></div>
   <p class="lead">Nový samostatný model pre zahraničný trh (skúška od 18. 11. 2026). S tipmi TipRadaru nesúvisí. Tipy sa vyberajú, ukladajú a vyhodnocujú úplne samé, nikomu sa neposielajú. Tu sleduješ, či model zarába.</p>
 
-  <section class="panel" id="bankPanel"><iframe id="bankFrame" src="/bank?src=tiprex&amp;embed=1" title="Virtuálny bank TIPREX" style="width:100%;border:0;display:block;min-height:420px;background:transparent"></iframe></section>
+  <section class="panel" id="bankPanel"><iframe id="bankFrame" src="/bank?src=tiprex&amp;embed=1" title="Virtuálny bank TIPRION" style="width:100%;border:0;display:block;min-height:420px;background:transparent"></iframe></section>
   <script>window.addEventListener("message", (e) => { if (e.origin === location.origin && e.data && e.data.bankHeight) document.getElementById("bankFrame").style.height = e.data.bankHeight + "px"; });</script>
   <section class="panel"><h2>Zápasy dnes</h2><p class="muted small" style="margin:-4px 0 10px">Dnešné zápasy, ktoré ešte nezačali a majú kurzy (obnovuje sa každú hodinu). Analýza prebehne sama asi hodinu pred výkopom.</p><div class="scroll"><table id="fixtures"></table></div></section>
   <section class="panel">
@@ -86,7 +89,7 @@ td.num, th.num { text-align: right; }
     <section class="panel"><h2>Podľa trhu</h2><div class="scroll"><table id="markets"></table></div></section>
   </div>
 
-  <section class="panel"><h2>Súťaže dnes</h2><p class="muted small" style="margin:-4px 0 10px">16 súťaží TipRadaru a 17 ďalších len pre TIPREX (Európska a Konferenčná liga, Ligue 2, Primeira Liga, Serie B, League One, Rakúsko, Švajčiarsko, Grécko, Poľsko, Česko, Chorvátsko, MLS, Brazília, Argentína, Mexiko, Saudská Arábia, Japonsko). Pri každej, ktorá dnes hrá, koľko známych zahraničných stávkoviek dnes ponúka kurzy (z posledného prehľadania). Tipy idú len zo zápasov, kde ich je aspoň 2 (a Pinnacle).</p><div class="scroll"><table id="leagues"></table></div></section>
+  <section class="panel"><h2>Súťaže dnes</h2><p class="muted small" style="margin:-4px 0 10px">16 súťaží TipRadaru a 17 ďalších len pre TIPRION (Európska a Konferenčná liga, Ligue 2, Primeira Liga, Serie B, League One, Rakúsko, Švajčiarsko, Grécko, Poľsko, Česko, Chorvátsko, MLS, Brazília, Argentína, Mexiko, Saudská Arábia, Japonsko). Pri každej, ktorá dnes hrá, koľko známych zahraničných stávkoviek dnes ponúka kurzy (z posledného prehľadania). Tipy idú len zo zápasov, kde ich je aspoň 2 (a Pinnacle).</p><div class="scroll"><table id="leagues"></table></div></section>
   <section class="panel"><h2>Po dňoch</h2><div class="scroll"><table id="days"></table></div></section>
   <section class="panel"><h2>Tipy</h2><p class="muted small" style="margin:-4px 0 10px">Čakajúce aj vyhodnotené, najnovšie hore. Vklad 1 jednotka na každý tip.</p><div class="scroll"><table id="picks"></table></div></section>
 </div>
@@ -135,12 +138,12 @@ async function load() {
         const st = f.analyzedAt
           ? (f.picks > 0 ? tipsOf(f) : `<span class="muted">bez tipu${f.note ? " – " + esc(f.note) : ""}</span>`)
           : f.books < 2 ? `<span class="muted">málo stávkoviek – tip nebude</span>` : `<span class="muted">analýza o ${tm(f.analyzeAt)}</span>`;
-        return `<tr><td>${tm(f.date)}</td><td>${esc(f.home)} – ${esc(f.away)}</td><td>${esc(f.league)} <span class="muted small">· ${esc(f.country)}${f.extra ? " · len TIPREX" : ""}</span></td><td class="num ${f.books >= 2 ? "pos" : "neg"}">${f.books}</td><td>${st}</td></tr>`;
+        return `<tr><td>${tm(f.date)}</td><td>${esc(f.home)} – ${esc(f.away)}</td><td>${esc(f.league)} <span class="muted small">· ${esc(f.country)}${f.extra ? " · len TIPRION" : ""}</span></td><td class="num ${f.books >= 2 ? "pos" : "neg"}">${f.books}</td><td>${st}</td></tr>`;
       }).join("")
     : `<tr><td class="muted">Dnes sa už nehrá alebo ešte neprebehlo prehľadanie kurzov (každú hodinu).</td></tr>`;
   document.getElementById("leagues").innerHTML = (d.leagues || []).length
     ? `<tr><th>Súťaž</th><th class="num">Zápasy dnes</th><th class="num">Zahraničné stávkovky</th><th>Ktoré</th></tr>` +
-      d.leagues.map((l) => `<tr><td>${esc(l.league)} <span class="muted small">· ${esc(l.country)}${l.extra ? " · len TIPREX" : ""}</span></td><td class="num">${l.fixtures}</td><td class="num ${l.books.length >= 2 ? "pos" : "neg"}">${l.books.length}</td><td class="muted small" style="white-space:normal">${esc(l.books.join(", "))}</td></tr>`).join("")
+      d.leagues.map((l) => `<tr><td>${esc(l.league)} <span class="muted small">· ${esc(l.country)}${l.extra ? " · len TIPRION" : ""}</span></td><td class="num">${l.fixtures}</td><td class="num ${l.books.length >= 2 ? "pos" : "neg"}">${l.books.length}</td><td class="muted small" style="white-space:normal">${esc(l.books.join(", "))}</td></tr>`).join("")
     : `<tr><td class="muted">Dnes sa nehrá alebo ešte neprebehlo prehľadanie kurzov (každú hodinu).</td></tr>`;
   document.getElementById("picks").innerHTML = d.picks.length
     ? `<tr><th></th><th>Zápas</th><th>Tip</th><th class="num">Kurz</th><th>Stávkovka</th><th class="num">Model</th><th class="num">Pinnacle</th><th class="num">Zisk</th></tr>` +

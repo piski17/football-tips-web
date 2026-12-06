@@ -161,15 +161,15 @@ label.f { color: var(--gold-hi); } .hero small, .stats small { color: var(--fain
 </div>
 
 <script>
-// 25. 11. 2026: ?src=tiprex = bank pre tipy TIPREXU, ?embed=1 = vložené navrch stránky TIPREX (bez odkazu späť, výška pre rodiča).
+// 25. 11. 2026: ?src=tiprex = bank pre tipy TIPRIONU, ?embed=1 = vložené navrch stránky TIPRION (bez odkazu späť, výška pre rodiča).
 const QS = new URLSearchParams(location.search);
 const SRC = QS.get("src") === "tiprex" ? "tiprex" : "";
 const EMBED = QS.get("embed") === "1";
 const API = "/api/virtual-bank";
 const srcQ = (q) => (SRC ? (q ? q + "&" : "?") + "src=" + SRC : q);
 if (SRC) {
-  document.title = "TIPREX – virtuálny bank";
-  document.getElementById("lead").textContent = "Na každý tip TIPREXU appka sama „vsadí“ zadané percento z počiatočného banku (vklad je stále rovnaký, zisk sa do vkladu nepridáva) a po vyhodnotení bank prepočíta. Nič sa nestavia naozaj.";
+  document.title = "TIPRION – virtuálny bank";
+  document.getElementById("lead").textContent = "Na každý tip TIPRIONU appka sama „vsadí“ zadané percento z počiatočného banku (vklad je stále rovnaký, zisk sa do vkladu nepridáva) a po vyhodnotení bank prepočíta. Nič sa nestavia naozaj.";
 }
 if (EMBED) {
   document.documentElement.classList.add("embed");
@@ -264,7 +264,7 @@ function render(d) {
   const todayPending = d.todayTips.filter((t) => t.status === "pending" && !t.noOdds);
   const todayHtml = d.todayTips.length
     ? d.todayTips.map((t) => tipRow(t, true)).join("")
-    : `<p class="empty">${SRC ? "Na dnes zatiaľ žiadny tip TIPREXU. Keď ho model vyberie, objaví sa tu aj so sumou." : "Na dnes zatiaľ žiadny tip pre klientov. Keď ho uložíte, objaví sa tu aj so sumou."}</p>`;
+    : `<p class="empty">${SRC ? "Na dnes zatiaľ žiadny tip TIPRIONU. Keď ho model vyberie, objaví sa tu aj so sumou." : "Na dnes zatiaľ žiadny tip pre klientov. Keď ho uložíte, objaví sa tu aj so sumou."}</p>`;
   const daysHtml = d.days.filter((x) => x.day !== d.today).map((x) => {
     const res = x.won + x.lost + x.voided;
     const sub = `${plural(x.tips.length, "tip", "tipy", "tipov")} · vklad ${eur(x.stake, 0)}${res ? ` · ${x.won} z ${x.won + x.lost} vyšlo` : ""}${x.pending ? ` · ${x.pending} čaká` : ""}`;
@@ -293,7 +293,7 @@ function render(d) {
     <section class="panel">
       <h2>Po dňoch <small>ťuknite na deň pre tipy</small></h2>
       ${daysHtml || `<p class="empty">Zatiaľ žiadny odohraný deň od ${shortDay(s.from)}${s.from.slice(0, 4)}.</p>`}
-      <p class="note">Vklad je pevný pri každom tipe: ${num(s.pct, s.pct % 1 ? 1 : 0)}${NB}% z počiatočného banku ${eur(s.start, 0)}, zaokrúhlené na celé eurá – zisk sa do vkladu nepridáva. Ak by bank klesol pod vklad, vsadí sa len to, čo ostalo. ${SRC ? "Rátajú sa všetky tipy TIPREXU s kurzom, ktorý je pri tipe uložený." : "Rátajú sa len tipy pre klientov (bez sledovaných a vyradených súťaží), s kurzom, ktorý je pri tipe uložený."}${d.noOdds ? ` ${plural(d.noOdds, "tip bez kurzu sa nerátal", "tipy bez kurzu sa nerátali", "tipov bez kurzu sa nerátalo")}.` : ""}</p>
+      <p class="note">Vklad je pevný pri každom tipe: ${num(s.pct, s.pct % 1 ? 1 : 0)}${NB}% z počiatočného banku ${eur(s.start, 0)}, zaokrúhlené na celé eurá – zisk sa do vkladu nepridáva. Ak by bank klesol pod vklad, vsadí sa len to, čo ostalo. ${SRC ? "Rátajú sa všetky tipy TIPRIONU s kurzom, ktorý je pri tipe uložený." : "Rátajú sa len tipy pre klientov (bez sledovaných a vyradených súťaží), s kurzom, ktorý je pri tipe uložený."}${d.noOdds ? ` ${plural(d.noOdds, "tip bez kurzu sa nerátal", "tipy bez kurzu sa nerátali", "tipov bez kurzu sa nerátalo")}.` : ""}</p>
     </section>`;
   const tipEl = $("chartTip");
   const svg = document.querySelector(".chart svg");

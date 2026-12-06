@@ -370,7 +370,7 @@ app.post("/api/tiprex-public/waitlist", express.json({ limit: "5kb" }), async (r
     if (isNew) {
       const n = await tiprexWaitlistCount().catch(() => 0);
       const esc = (v: string) => v.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-      void notifyAdmin(`👑 <b>TIPREX – nový záujemca</b>\n${esc(email)}${b.telegram ? `\nTelegram: ${esc(String(b.telegram).slice(0, 64))}` : ""}${b.country ? `\nKrajina: ${esc(String(b.country).slice(0, 64))}` : ""}\n\nV poradovníku spolu: ${n}`).catch(() => {});
+      void notifyAdmin(`⭐ <b>TIPRION – nový záujemca</b>\n${esc(email)}${b.telegram ? `\nTelegram: ${esc(String(b.telegram).slice(0, 64))}` : ""}${b.country ? `\nKrajina: ${esc(String(b.country).slice(0, 64))}` : ""}\n\nV poradovníku spolu: ${n}`).catch(() => {});
     }
     res.json({ ok: true, already: !isNew });
   } catch {
@@ -2643,7 +2643,7 @@ app.get(["/instagram", "/instagram/"], (_req, res) => {
 });
 
 // ---- TIPREX (/tiprex) – samostatný model pre zahraničie, skúška od 18. 11. 2026 (src/tiprex.ts) ----
-app.get(["/tiprex", "/tiprex/", "/verdiq", "/verdiq/"], (_req, res) => {
+app.get(["/tiprion", "/tiprion/", "/tiprex", "/tiprex/", "/verdiq", "/verdiq/"], (_req, res) => {
   res.set("Cache-Control", "no-cache");
   res.sendFile(path.join(__dirname, "..", "public", "tiprex.html"));
 });

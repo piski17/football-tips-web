@@ -5938,7 +5938,7 @@ function renderTopPicks(t, cfg) {
 }
 
 // =====================================================================
-// 23. 11. 2026 (Michal): tri nové tiché skúšky – pohyb kurzov, učiaci sa model, Pinnacle ako v TIPREXE.
+// 23. 11. 2026 (Michal): tri nové tiché skúšky – pohyb kurzov, učiaci sa model, Pinnacle ako v TIPRIONE.
 // Všetky stoja na tipoch, ktoré model vyberie podľa pravidiel pre klientov (ako v Tipoch dňa) asi hodinu
 // pred výkopom – aj keď ich Michal klientom neuloží. Klientom nejde nič, do štatistík sa neráta.
 // =====================================================================
@@ -5992,14 +5992,14 @@ function renderSmartTests(d) {
         <div class="table-wrap"><table class="bt-table"><thead><tr><th>Súťaž</th><th>Predpovede</th><th>Oprava</th></tr></thead><tbody>${lg || '<tr><td colspan="3" class="faint">Zatiaľ bez dát</td></tr>'}</tbody></table></div>
       </details>`;
   }
-  // 3. Ako TIPREX
+  // 3. Ako TIPRION
   const px = document.getElementById("pinResult");
   if (px) {
     groupTestSum("akotiprex", d.tx, "Tiché sledovanie od 23. 11.");
-    px.innerHTML = `<p class="muted small">Ako v TIPREXE: tip musí potvrdiť aj Pinnacle – jeho férová šanca (bez marže) sa od šance modelu nesmie líšiť o viac ako 12 bodov a aj podľa Pinnacle musí mať tip hodnotu aspoň +1${NB}%. ${SMART_INTRO}</p>
-      <h4>Tipy s pravidlami TIPREXU (kurz od 1,60)</h4>
-      <p class="faint small">Súťaže a druhy stávok TipRadaru, ale výber ako v TIPREXE: šanca = polovica model + polovica Pinnacle, rozdiel najviac 12 bodov, kurz z API aspoň 1,60 (bez hornej hranice), hodnota podľa modelu aspoň +5${NB}%, podľa Pinnacle aspoň +1${NB}%, spolu +3 až +20${NB}%, zo zápasu 1 tip z druhu.</p>
-      ${d.tx && d.tx.n ? groupTestTable(d.tx, [["Tipy ako v TIPREXE", d.tx, true]]) + groupTestRecent(d.tx.recent, (x) => `<span class="faint small">model ${x.orig != null ? probTxt(x.orig) + NB + "%" : "–"} · Pinnacle ${x.pin != null ? probTxt(x.pin) + NB + "%" : "–"}</span>`) : empty}
+    px.innerHTML = `<p class="muted small">Ako v TIPRIONE: tip musí potvrdiť aj Pinnacle – jeho férová šanca (bez marže) sa od šance modelu nesmie líšiť o viac ako 12 bodov a aj podľa Pinnacle musí mať tip hodnotu aspoň +1${NB}%. ${SMART_INTRO}</p>
+      <h4>Tipy s pravidlami TIPRIONU (kurz od 1,60)</h4>
+      <p class="faint small">Súťaže a druhy stávok TipRadaru, ale výber ako v TIPRIONE: šanca = polovica model + polovica Pinnacle, rozdiel najviac 12 bodov, kurz z API aspoň 1,60 (bez hornej hranice), hodnota podľa modelu aspoň +5${NB}%, podľa Pinnacle aspoň +1${NB}%, spolu +3 až +20${NB}%, zo zápasu 1 tip z druhu.</p>
+      ${d.tx && d.tx.n ? groupTestTable(d.tx, [["Tipy ako v TIPRIONE", d.tx, true]]) + groupTestRecent(d.tx.recent, (x) => `<span class="faint small">model ${x.orig != null ? probTxt(x.orig) + NB + "%" : "–"} · Pinnacle ${x.pin != null ? probTxt(x.pin) + NB + "%" : "–"}</span>`) : empty}
       <h4>Tipy TipRadaru (od 1,50), ktoré potvrdí Pinnacle</h4>
       ${r && r.n ? groupTestTable(r, [["Pinnacle potvrdil", g["pin:ok"]], ["Pinnacle nepotvrdil", g["pin:out"]], ["Pinnacle tip neponúka", g["pin:none"]], ["Všetky tipy podľa pravidiel", r, true]]) + groupTestRecent(r.recent, (x) => `<span class="small">${x.pin != null ? "Pinnacle " + probTxt(x.pin) + NB + "%" : '<span class="faint">bez Pinnacle</span>'}</span>`) : empty}`;
   }
@@ -6015,7 +6015,7 @@ async function renderAllMarkets() {
   renderTopPicks(d.oct, OCT_TEXT); // 19. 11. 2026: skúška „Ako v októbri“
   // 23. 11. 2026 (Michal): skúška „Kurz od 1,60“ len od 69,6 % (68 – 80 % zrušené) – prepočet zo zoznamu tipov.
   renderTopPicks(filterTopStats(d.k160a, 69.6), K160B_TEXT);
-  renderSmartTests(d); // 23. 11. 2026: pohyb kurzov, učiaci sa model, ako TIPREX
+  renderSmartTests(d); // 23. 11. 2026: pohyb kurzov, učiaci sa model, ako TIPRION
   void renderOctoberRetro();
   const rows = Object.entries(d.markets || {}).map(([market, m]) => ({ market, ...m, pct: m.n ? (m.won / m.n) * 100 : null, exp: m.n ? m.sumP / m.n : null }))
     .sort((a, b) => b.n - a.n || a.market.localeCompare(b.market));
