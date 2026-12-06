@@ -1,8 +1,0 @@
-# 6. 12. 2026: verejný web TIPRION (tiprion.com) na Netlify – len statický priečinok landing-tiprion/.
-# Render má na bezplatnom pláne len 2 vlastné domény (tipradar.eu, app.tipradar.eu).
-[build]
-  base = "landing-tiprion"
-  publish = "."
-  command = "echo TIPRION"
-  # nový build len keď sa zmení web TIPRION (nie pri každej zmene TipRadaru)
-  ignore = "git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- ."
