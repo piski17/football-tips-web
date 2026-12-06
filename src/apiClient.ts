@@ -1121,6 +1121,19 @@ export async function getFixtureCornersAndCards(
         secondYellows = [...sy.values()].reduce((a, b) => a + b, 0);
         if (cardsByTeam) cardsByTeam = cardsByTeam.map((x) => ({ team: x.team, value: x.value + (sy.get(x.team) ?? 0) }));
       }
+      // 6. 12. 2026 (Michal): karty mimo ihriska (tréner, lavička, náhradník pred striedaním) sa v stávkach nerátajú.
+      // Odpočítajú sa len vtedy, keď ich API naozaj zarátalo do štatistiky „Yellow Cards“ tímu.
+      const off = await getFixtureOffPitchYellows(fixtureId);
+      if (off && cardsByTeam) {
+        cardsByTeam = cardsByTeam.map((x) => {
+          const o = off.get(x.team);
+          if (!o || !o.offPitch) return x;
+          const statYellow = x.value - (sy?.get(x.team) ?? 0);
+          const included = Math.max(0, Math.min(o.offPitch, statYellow - (o.allYellow - o.offPitch)));
+          if (included) totals.cardsYellow = Math.max(0, (totals.cardsYellow ?? 0) - included);
+          return { team: x.team, value: Math.max(0, x.value - included) };
+        });
+      }
     }
     return {
       cardsByTeam,
@@ -1180,6 +1193,53 @@ export async function getFixtureSecondYellows(fixtureId: number): Promise<Map<st
       if (String(e?.type).toLowerCase() !== "card" || !/^second yellow/i.test(String(e?.detail ?? "").trim())) continue;
       const team = String(e?.team?.name ?? "");
       if (team) out.set(team, (out.get(team) ?? 0) + 1);
+    }
+    return out;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * 6. 12. 2026 (Michal: „karty mimo ihriska sa nerátajú“): žlté karty z udalostí podľa tímu – všetky a tie, ktoré dostal
+ * niekto mimo ihriska (tréner / človek mimo zostavy, náhradník, ktorý ešte nešiel na ihrisko). null = chýbajú udalosti alebo zostavy.
+ */
+export async function getFixtureOffPitchYellows(fixtureId: number): Promise<Map<string, { allYellow: number; offPitch: number }> | null> {
+  try {
+    const [evRes, luRes] = await Promise.all([
+      client().get("/fixtures/events", { params: { fixture: fixtureId } }),
+      client().get("/fixtures/lineups", { params: { fixture: fixtureId } }),
+    ]);
+    checkApiErrors(evRes.data);
+    checkApiErrors(luRes.data);
+    const events: any[] = evRes.data?.response ?? [];
+    const lineups: any[] = luRes.data?.response ?? [];
+    if (!events.length || lineups.length !== 2) return null;
+    const starters = new Set<number>();
+    const subs = new Set<number>();
+    for (const l of lineups) {
+      for (const p of l.startXI ?? []) if (typeof p?.player?.id === "number") starters.add(p.player.id);
+      for (const p of l.substitutes ?? []) if (typeof p?.player?.id === "number") subs.add(p.player.id);
+    }
+    if (!starters.size) return null;
+    const minute = (e: any) => Number(e?.time?.elapsed ?? 0) + Number(e?.time?.extra ?? 0) / 100;
+    // náhradník je na ihrisku od svojho striedania (API v udalosti „subst“ uvádza oboch hráčov – player aj assist)
+    const cameOn = new Map<number, number>();
+    for (const e of events) {
+      if (String(e?.type).toLowerCase() !== "subst") continue;
+      for (const id of [e?.player?.id, e?.assist?.id]) if (typeof id === "number" && subs.has(id) && !cameOn.has(id)) cameOn.set(id, minute(e));
+    }
+    const out = new Map<string, { allYellow: number; offPitch: number }>();
+    for (const e of events) {
+      if (String(e?.type).toLowerCase() !== "card" || !/^yellow card$/i.test(String(e?.detail ?? "").trim())) continue;
+      const team = String(e?.team?.name ?? "");
+      if (!team) continue;
+      const id = e?.player?.id;
+      const onPitch = typeof id === "number" && (starters.has(id) || (subs.has(id) && cameOn.has(id) && cameOn.get(id)! <= minute(e)));
+      const cur = out.get(team) ?? { allYellow: 0, offPitch: 0 };
+      cur.allYellow++;
+      if (!onPitch) cur.offPitch++;
+      out.set(team, cur);
     }
     return out;
   } catch {
