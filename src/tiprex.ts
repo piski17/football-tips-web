@@ -668,6 +668,10 @@ export async function tiprexPublicStats() {
     series,
     total: { n: t.n, won: t.won, lost: t.lost, void: t.void, profit: t.profit, hit: t.hit, avgOdds: t.avgOdds, clvPlus: t.clvPlus, clvN: t.clvN },
     byMonth: [...byMonth].map(([k, a]) => ({ key: k, ...fin(a) })).sort((x, y) => y.key.localeCompare(x.key)).map((r) => ({ key: r.key, n: r.n, won: r.won, profit: r.profit })),
+    // 6. 12. 2026: „nočná obloha“ na tiprion.com – každý vyhodnotený tip je hviezda (od najstaršieho)
+    stars: done.slice(0, 600).reverse().map((p) => ({
+      date: p.matchDate, league: p.league, home: p.homeTeam, away: p.awayTeam, market: marketEn(p.market), selection: selectionEn(p.selection, p.homeTeam, p.awayTeam), odds: p.odds, status: p.status,
+    })),
     recent: done.slice(0, 30).map((p) => ({
       date: p.matchDate, league: p.league, home: p.homeTeam, away: p.awayTeam, market: marketEn(p.market), selection: selectionEn(p.selection, p.homeTeam, p.awayTeam), odds: p.odds, status: p.status,
     })),
