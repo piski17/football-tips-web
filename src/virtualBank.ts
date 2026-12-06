@@ -121,11 +121,13 @@ export function computeVirtualBank(
       if (!odds) {
         noOdds++;
       } else if (t.status === "won") {
-        p = stake * (odds - 1);
-        d.won++; won++; units += odds - 1;
+        const k = t.half ? 0.5 : 1; // 6. 12. 2026: polovičná výhra (štvrtinová hranica handicapu)
+        p = stake * (odds - 1) * k;
+        d.won++; won++; units += (odds - 1) * k;
       } else if (t.status === "lost") {
-        p = -stake;
-        d.lost++; lost++; units -= 1;
+        const k = t.half ? 0.5 : 1; // polovičná prehra – polovica vkladu sa vráti
+        p = -stake * k;
+        d.lost++; lost++; units -= k;
       } else if (t.status === "void") {
         p = 0;
         d.voided++; voided++;

@@ -308,6 +308,8 @@ export interface SavedTip {
   /** Uzatvárací kurz – kurz toho istého tipu tesne pred výkopom (null = nepodarilo sa zistiť). */
   closingOdds?: number | null;
   closingOddsAt?: string;
+  /** 6. 12. 2026: štvrtinová hranica handicapu (−0,75…) – výsledok je polovičná výhra / prehra (zisk polovičný). */
+  half?: boolean;
   /**
    * Meranie (20. 10. 2026) – všetko nepovinné, staršie tipy tieto polia nemajú:
    *  - modelVersion: verzia modelu v čase uloženia (MODEL_VERSION z predictor.ts),

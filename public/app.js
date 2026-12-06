@@ -160,6 +160,13 @@ function impliedOdds(probability) {
   return probability > 0 ? (100 / probability).toFixed(2) : "-";
 }
 /** Kurz v slovenskom zápise (1,72). */
+/** Zisk tipu v jednotkách – výhra kurz − 1, prehra −1; 6. 12. 2026: polovičná výhra / prehra (štvrtinový handicap) polovica. */
+function tipUnits(t) {
+  const k = t && t.half ? 0.5 : 1;
+  if (t.status === "won") return typeof t.odds === "number" && t.odds > 1 ? (t.odds - 1) * k : 0;
+  if (t.status === "lost") return -k;
+  return 0;
+}
 function fmtOdds(n) {
   return Number(n).toFixed(2).replace(".", ",");
 }
@@ -1532,11 +1539,19 @@ function hcpHomeProb(r, market, L) {
     if (!hm || !am) return null;
     ph = hcpPmf(hm.mean, hm.varRatio, 30); pa = hcpPmf(am.mean, am.varRatio, 30);
   }
-  let w = 0;
-  for (let h = 0; h < ph.length; h++) for (let a = 0; a < pa.length; a++) if (h - a + L > 0) w += ph[h] * pa[a];
+  const joint = (x) => { let w = 0; for (let h = 0; h < ph.length; h++) for (let a = 0; a < pa.length; a++) if (h - a + x > 0) w += ph[h] * pa[a]; return w; };
+  let w = joint(L);
+  // 6. 12. 2026 (Michal): štvrtinové hranice (−0,75 = polovica na −0,5 a polovica na −1) – šanca bez vrátenej polovice
+  // vkladu (rovnako ako predictor.ts quarterJoint); domáci + hostia = 100 %.
+  if (isQuarterHcp(L)) {
+    const lo = L - 0.25, hi = L + 0.25, whole = Number.isInteger(lo) ? lo : hi;
+    const push = joint(whole + 0.5) - joint(whole);
+    w = (joint(lo) + joint(hi)) / 2 / (1 - push / 2);
+  }
   const k = HCP_CAL[market] ?? 1;
   return 50 + k * (w * 100 - 50);
 }
+const isQuarterHcp = (L) => Math.abs(((Math.abs(L) * 4) % 2) - 1) < 1e-6;
 function betHcpHomeLine(bet) {
   const m = String(bet.selection || "").match(/^(.*) ([+−-])(\d+(?:\.\d+)?)$/);
   if (!m) return "";
@@ -1550,7 +1565,7 @@ function hcpLineSelect(sel, market) {
   const max = market === "Handicap" ? 3.5 : 5.5;
   const want = String(sel || "").replace(",", ".").replace("−", "-");
   let o = `<option value="">–</option>`;
-  for (let L = -max; L <= max + 1e-9; L += 0.5) { // 22. 11. 17:15 (Michal): aj celé hranice
+  for (let L = -max; L <= max + 1e-9; L += 0.25) { // 22. 11. 17:15 (Michal): aj celé hranice; 6. 12. 2026: aj štvrtinové (−0,75…)
     if (Math.abs(L) < 1e-9) continue;
     const v = String(L), txt = (L > 0 ? "+" : L < 0 ? "−" : "") + String(Math.abs(L)).replace(".", ",");
     o += `<option value="${v}"${want && Math.abs(parseFloat(want) - L) < 1e-9 ? " selected" : ""}>${txt}</option>`;
@@ -1642,7 +1657,7 @@ function passLinesHtml(r, market) {
 function bookLineRows(r, market, line, overOdds, underOdds) {
   const lineTxt = String(line).replace(".", ",");
   if (HCP_BOOK.test(market)) {
-    if (!Number.isFinite(line) || Math.abs((Math.abs(line) * 2) % 1) > 1e-9) return "Vyber handicap domácich, napr. −1 alebo −1,5.";
+    if (!Number.isFinite(line) || Math.abs((Math.abs(line) * 4) % 1) > 1e-9) return "Vyber handicap domácich, napr. −0,75, −1 alebo −1,5.";
     // celá hranica: presne na hranici = prehra (ako európsky handicap v Tipsporte)
     const pH = hcpHomeProb(r, market, line);
     if (pH == null) return "Model pre tento zápas nemá výpočet handicapu.";
@@ -2500,7 +2515,7 @@ const CALIBRATION_GAP = 10;
 function marketStats(list) {
   const won = list.filter((t) => t.status === "won").length;
   const withOdds = list.filter((t) => typeof t.odds === "number" && t.odds > 1);
-  const profit = withOdds.reduce((sum, t) => sum + (t.status === "won" ? t.odds - 1 : -1), 0);
+  const profit = withOdds.reduce((sum, t) => sum + tipUnits(t), 0);
   const probs = list.filter((t) => typeof t.probability === "number");
   return {
     won,
@@ -2685,7 +2700,7 @@ function renderOverrideLine(tips) {
   const decided = ov.filter((t) => t.status === "won" || t.status === "lost");
   const won = decided.filter((t) => t.status === "won").length;
   const withOdds = decided.filter((t) => typeof t.odds === "number" && t.odds > 1);
-  const profit = withOdds.reduce((sum, t) => sum + (t.status === "won" ? t.odds - 1 : -1), 0);
+  const profit = withOdds.reduce((sum, t) => sum + tipUnits(t), 0);
   el.innerHTML = `<span title="Tipy vyradené kontrolou kurzu, ktoré si pridal ručne">⚠️ Mimo filtra: <b>${won} z ${decided.length}</b>${
     withOdds.length > 0 ? ` · zisk <b>${signed(profit, 1)}${NB}j.</b>` : ""
   }${ov.length > decided.length ? ` · čaká ${ov.length - decided.length}` : ""}</span>`;
@@ -2748,7 +2763,7 @@ function renderBankrollSimulation(tips) {
     const stake = bankroll * (bankrollPct / 100);
     // Skutočný kurz, ak bol pri tipe uložený – inak „fér“ kurz z pravdepodobnosti modelu.
     const odds = typeof t.odds === "number" && t.odds > 1 ? t.odds : 100 / t.probability;
-    bankroll += t.status === "won" ? stake * (odds - 1) : -stake;
+    bankroll += t.status === "won" ? stake * (odds - 1) * (t.half ? 0.5 : 1) : -stake * (t.half ? 0.5 : 1);
     history.push(bankroll);
   }
   const totalReturn = ((bankroll - startingBankroll) / startingBankroll) * 100;
@@ -2826,7 +2841,7 @@ function autoStats(list) {
   const settled = list.filter((t) => t.status === "won" || t.status === "lost");
   const won = settled.filter((t) => t.status === "won").length;
   const withOdds = settled.filter((t) => typeof t.odds === "number" && t.odds > 1);
-  const profit = withOdds.reduce((a, t) => a + (t.status === "won" ? t.odds - 1 : -1), 0);
+  const profit = withOdds.reduce((a, t) => a + tipUnits(t), 0);
   return {
     total: list.length,
     settled: settled.length,
@@ -3000,7 +3015,7 @@ function watchListHtml(list, empty) {
   const resolved = list.filter((t) => t.status === "won" || t.status === "lost");
   const won = resolved.filter((t) => t.status === "won").length;
   const withOdds = resolved.filter((t) => typeof t.odds === "number" && t.odds > 1);
-  const profit = withOdds.reduce((a, t) => a + (t.status === "won" ? t.odds - 1 : -1), 0);
+  const profit = withOdds.reduce((a, t) => a + tipUnits(t), 0);
   const avgProb = resolved.length ? resolved.reduce((a, t) => a + Number(t.probability || 0), 0) / resolved.length : null;
   const pending = list.filter((t) => t.status === "pending").length;
   const res = { won: `<b class="g">vyšiel</b>`, lost: `<b class="l">nevyšiel</b>`, void: "vrátený", pending: `<span class="faint">čaká</span>` };
@@ -3022,7 +3037,7 @@ function watchGroupRow(label, list) {
   const settled = list.filter((t) => t.status === "won" || t.status === "lost");
   const won = settled.filter((t) => t.status === "won").length;
   const withOdds = settled.filter((t) => typeof t.odds === "number" && t.odds > 1);
-  const profit = withOdds.reduce((a, t) => a + (t.status === "won" ? t.odds - 1 : -1), 0);
+  const profit = withOdds.reduce((a, t) => a + tipUnits(t), 0);
   const probs = settled.filter((t) => typeof t.probability === "number");
   return {
     label,
@@ -3225,7 +3240,7 @@ function renderValueReport(tips) {
       return v >= b.min && v < b.max;
     });
     const won = list.filter((t) => t.status === "won").length;
-    const profit = list.reduce((a, t) => a + (t.status === "won" ? t.odds - 1 : -1), 0);
+    const profit = list.reduce((a, t) => a + tipUnits(t), 0);
     const avgOdds = list.length ? list.reduce((a, t) => a + t.odds, 0) / list.length : null;
     // Porovnanie s uzatváracím kurzom: kladné číslo = dostali sme lepší kurz, než bol pred výkopom.
     const clvList = list.filter((t) => typeof t.closingOdds === "number" && t.closingOdds > 1);
@@ -3255,7 +3270,7 @@ function renderLeagueReport(tips) {
   const rows = Object.entries(byLeague)
     .map(([league, list]) => {
       const won = list.filter((t) => t.status === "won").length;
-      const profit = list.reduce((a, t) => a + (t.status === "won" ? t.odds - 1 : -1), 0);
+      const profit = list.reduce((a, t) => a + tipUnits(t), 0);
       const avgProb = list.reduce((a, t) => a + Number(t.probability || 0), 0) / list.length;
       return { league, count: list.length, won, profit, roi: (profit / list.length) * 100, avgProb };
     });
@@ -3308,6 +3323,7 @@ function tipBadges(t) {
   if (t.lateAdd) b += t.lateFromAnalysis
     ? ` <span class="tag" title="Doplnené po výkope priamo z analýzy zápasu (pred výkopom server nič nezapísal). Klientom nešiel.">⏱ doplnené po výkope</span>`
     : ` <span class="tag" title="Doplnené po výkope zo Všetkých zápasov – automaticky (dôvera a kurz zapísané asi hodinu pred výkopom). Klientom nešiel.">⏱ doplnené po výkope</span>`;
+  if (t.half && (t.status === "won" || t.status === "lost")) b += ` <span class="tag" title="Štvrtinová hranica handicapu: polovica vkladu vyšla (alebo prehrala) a druhá polovica sa vrátila – zisk je polovičný.">½ ${t.status === "won" ? "polovičná výhra" : "polovičná prehra"}</span>`; // 6. 12. 2026
   if (t.edited) b += ` <span class="tag" title="Výsledok alebo kurz bol ručne opravený">✎ upravené</span>`;
   if (t.strongOfDay) b += ` <span class="tag gold" title="Silný tip dňa">⭐ silný tip dňa</span>`;
   if (t.archived) b += ` <span class="tag" title="Skrytý tip – v štatistikách aj na prezentácii ostáva">skrytý</span>`;
@@ -5602,7 +5618,7 @@ async function renderDnes() {
     if (all.length) currentHistoryTips = all; // pre „Poslať tipy dňa“
     const client = all.filter((t) => !t.watchOnly && !t.removedLeague); // 18. 11. 2026: bez tipov z vyradených súťaží
     const stat = client.filter((t) => !isExcludedMarketTip(t) && !t.removedLeague);
-    const units = (l) => l.filter((t) => (t.status === "won" || t.status === "lost") && typeof t.odds === "number" && t.odds > 1).reduce((s, t) => s + (t.status === "won" ? t.odds - 1 : -1), 0);
+    const units = (l) => l.filter((t) => (t.status === "won" || t.status === "lost") && typeof t.odds === "number" && t.odds > 1).reduce((s, t) => s + tipUnits(t), 0);
     const sumUp = (l) => { const won = l.filter((t) => t.status === "won").length, lost = l.filter((t) => t.status === "lost").length; return { won, lost, done: won + lost, profit: units(l) }; };
     const byTime = (a, b) => new Date(a.matchDate) - new Date(b.matchDate);
     const todayTips = client.filter((t) => tipDayKey(t.matchDate) === today).sort(byTime);
@@ -5798,7 +5814,7 @@ function renderConf72(statTips) {
     const done = list.filter((t) => t.status === "won" || t.status === "lost");
     const won = done.filter((t) => t.status === "won").length;
     const withOdds = done.filter((t) => typeof t.odds === "number" && t.odds > 1);
-    const profit = withOdds.reduce((a, t) => a + (t.status === "won" ? t.odds - 1 : -1), 0);
+    const profit = withOdds.reduce((a, t) => a + tipUnits(t), 0);
     const avgOdds = withOdds.length ? withOdds.reduce((a, t) => a + t.odds, 0) / withOdds.length : null;
     return { n: done.length, won, profit, avgOdds, pending: list.filter((t) => t.status === "pending").length };
   };
@@ -5820,7 +5836,7 @@ function renderEv10(statTips) {
   const grp = (list) => {
     const done = list.filter((t) => t.status === "won" || t.status === "lost");
     const won = done.filter((t) => t.status === "won").length;
-    const profit = done.reduce((a, t) => a + (t.status === "won" ? t.odds - 1 : -1), 0);
+    const profit = done.reduce((a, t) => a + tipUnits(t), 0);
     return { n: done.length, won, profit, pending: list.filter((t) => t.status === "pending").length };
   };
   const hi = grp(all.filter((t) => (t.probability / 100) * t.odds >= 1.1));
@@ -5900,7 +5916,7 @@ function filterTopStats(t, minP) {
   const out = { since: t.since, n: 0, won: 0, lost: 0, void: 0, sumP: 0, profit: 0, leagues: {}, recent };
   for (const x of recent) {
     if (x.status === "void") { out.void++; continue; }
-    const gain = x.status === "won" ? x.odds - 1 : -1;
+    const gain = tipUnits(x);
     out.n++; out.sumP += x.probability; out.profit += gain;
     if (x.status === "won") out.won++; else out.lost++;
     const lg = (out.leagues[x.league || "?"] ??= { n: 0, won: 0, profit: 0 });

@@ -25,7 +25,7 @@ interface EvaluatableBet {
  * skutočný počet rohov/kariet (ak nie sú k dispozícii, vráti "void" - nedá
  * sa vyhodnotiť).
  */
-export function evaluateTip(
+function evaluateTipCore(
   tip: EvaluatableBet,
   homeGoals: number,
   awayGoals: number,
@@ -38,7 +38,7 @@ export function evaluateTip(
   actualPossession: { team: string; value: number }[] | null = null,
   actualCornersByTeam: { team: string; value: number }[] | null = null,
   actualTeamStats: ExtraActuals | null = null
-): "won" | "lost" | "void" {
+): "won" | "lost" | "void" | "half_won" | "half_lost" {
   const overUnder = (actual: number | null): "won" | "lost" | "void" => {
     if (actual === null) return "void";
     const line = extractLine(tip.selection);
@@ -218,6 +218,7 @@ export function evaluateTip(
       const list = tip.market.endsWith("rohy") ? actualCornersByTeam : tip.market.endsWith("karty") ? actualTeamStats?.cards : actualTeamStats?.shots;
       const h = teamValue(list, "home"), a = teamValue(list, "away");
       if (h == null || a == null) return "void";
+      if (isQuarterLine(line)) return settleQuarter(isHome ? h - a : a - h, line);
       const diff = (isHome ? h - a : a - h) + line;
       // 22. 11. 2026 (Michal): v TipRadare aj celé hranice – presne na hranici = prehra; ázijský (TIPREX) = vrátené.
       if (diff === 0) return tip.market.startsWith("Ázijský") ? "void" : "lost";
@@ -233,6 +234,7 @@ export function evaluateTip(
       const line = (m[2] === "+" ? 1 : -1) * parseFloat(m[3]);
       const isHome = m[1] === tip.homeTeam;
       if (!isHome && m[1] !== tip.awayTeam) return "void";
+      if (!draw && isQuarterLine(line)) return settleQuarter(isHome ? homeGoals - awayGoals : awayGoals - homeGoals, line);
       const diff = (isHome ? homeGoals - awayGoals : awayGoals - homeGoals) + line;
       if (draw) return diff === 0 ? "won" : "lost";
       if (diff === 0) return tip.market === "Ázijský handicap" ? "void" : "lost";
@@ -274,6 +276,48 @@ export function evaluateTip(
   }
 }
 
+// ---------- Štvrtinové (ázijské) hranice handicapu – 6. 12. 2026 (Michal: −0,25, −0,75, −1,25, −1,75) ----------
+// Hranica −0,75 = polovica vkladu na −0,5 a polovica na −1. Napr. výhra o 1 gól: polovica vyhrá, polovica sa vráti
+// („polovičná výhra“). Pri −0,25 a remíze: polovica prehrá, polovica sa vráti („polovičná prehra“).
+/** Hranica končí na ,25 alebo ,75. */
+export function isQuarterLine(line: number): boolean {
+  return Math.abs(((Math.abs(line) * 4) % 2) - 1) < 1e-6;
+}
+/** Vyhodnotí štvrtinovú hranicu z rozdielu skóre (z pohľadu tipovaného tímu). */
+function settleQuarter(diff: number, line: number): "won" | "lost" | "void" | "half_won" | "half_lost" {
+  const one = (L: number) => (diff + L > 1e-9 ? "won" : diff + L < -1e-9 ? "lost" : "void");
+  const a = one(line - 0.25), b = one(line + 0.25);
+  if (a === b) return a;
+  if (a === "won" || b === "won") return "half_won";
+  return "half_lost";
+}
+
+/**
+ * Porovná uložený tip so skutočným výsledkom (pozri evaluateTipCore). „Polovičná výhra“ je „won“
+ * a „polovičná prehra“ „lost“ – polovicu udáva evaluateTipDetailed (pole half pri uloženom tipe).
+ */
+export function evaluateTip(...args: Parameters<typeof evaluateTipCore>): "won" | "lost" | "void" {
+  return evaluateTipDetailed(...args).status;
+}
+/** Vyhodnotenie aj s príznakom polovice (štvrtinové hranice handicapu). */
+export function evaluateTipDetailed(...args: Parameters<typeof evaluateTipCore>): { status: "won" | "lost" | "void"; half: boolean } {
+  const r = evaluateTipCore(...args);
+  if (r === "half_won") return { status: "won", half: true };
+  if (r === "half_lost") return { status: "lost", half: true };
+  return { status: r, half: false };
+}
+
+/**
+ * Zisk tipu v jednotkách (vklad 1): výhra = kurz − 1, prehra = −1, vrátené = 0;
+ * polovičná výhra = (kurz − 1) / 2, polovičná prehra = −0,5.
+ */
+export function tipUnits(t: { status?: string; odds?: number | null; half?: boolean }): number {
+  const k = t.half ? 0.5 : 1;
+  if (t.status === "won") return typeof t.odds === "number" && t.odds > 1 ? (t.odds - 1) * k : 0;
+  if (t.status === "lost") return -k;
+  return 0;
+}
+
 function extractLine(selection: string): number | null {
   const match = selection.match(/(\d+(\.\d+)?)/);
   return match ? parseFloat(match[1]) : null;
@@ -307,6 +351,8 @@ const halftimeOf = (r: { htHome?: number | null; htAway?: number | null }) =>
 
 export interface SettledBet {
   status: "won" | "lost" | "void";
+  /** Polovičná výhra / prehra (štvrtinová hranica handicapu). */
+  half?: boolean;
   homeGoals: number | null;
   awayGoals: number | null;
 }
@@ -371,7 +417,7 @@ export async function settleBet(
     scorerIds = await getFixtureGoalscorerIds(bet.fixtureId);
   }
 
-  const status = evaluateTip(
+  const { status, half } = evaluateTipDetailed(
     bet,
     result.homeGoals,
     result.awayGoals,
@@ -389,7 +435,7 @@ export async function settleBet(
   // zlyhá. Kým od výkopu neuplynú 2 dni, chýbajúce štatistiky nie sú dôvod tip vrátiť – skúsi sa to znova
   // (2. 11. 2026 kontrola: predtým sa taký tip natrvalo vyhodnotil ako „vrátený“).
   if (status === "void" && statsMissingTooEarly(bet.market, wentToExtraTime, bet.matchDate)) return null;
-  return { status, homeGoals: result.homeGoals, awayGoals: result.awayGoals };
+  return { status, half, homeGoals: result.homeGoals, awayGoals: result.awayGoals };
 }
 
 const STATS_RETRY_MS = 2 * 24 * 60 * 60 * 1000;
@@ -452,13 +498,14 @@ export function buildTipEdit(tip: SavedTip, edit: TipEdit): Partial<SavedTip> {
     patch.status = computeTicketStatus(legs);
   } else if (edit.status && EDIT_STATUSES.includes(edit.status)) {
     patch.status = edit.status;
+    if (edit.status !== tip.status) patch.half = false; // ručná zmena výsledku = celá výhra / prehra
   }
   if (!(tip.legs && tip.legs.length) && typeof edit.line === "string" && edit.line.trim()) {
     const sel = selectionWithLine(tip.selection, edit.line);
     if (sel && sel !== tip.selection) {
       patch.selection = sel;
       // nová hranica → vyhodnotiť znova (ak Michal výsledok sám nezmenil)
-      if (!edit.status || edit.status === tip.status) patch.status = "pending";
+      if (!edit.status || edit.status === tip.status) { patch.status = "pending"; patch.half = false; }
     }
   }
   if (edit.odds === null) patch.odds = null;

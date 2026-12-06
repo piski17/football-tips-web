@@ -49,7 +49,7 @@ import { newModelInputs } from "./newModel";
 import { computeMarketHealth, marketChangesText, clvOf, CLV_TIE } from "./marketHealth";
 import { LeaguePreset, SavedTip } from "./types";
 import { saveTip, listTips, updateTip, deleteTip, clearAllTips, splitMarketText, restoreBelow160AndBand70Once, moveLateAddsOnce, restoreLateMovedOnce, returnStrictFailedOnce, moveStrictFailedBackOnce, moveSameTypeOnce, SAME_TYPE_KEY_1123, moveOldFoulTipsOnce, moveFoulPossWatchOnce, deleteAutoFoulPossOnce, moveLmFoulsToWatchOnce, restoreLmFoulsOnce, retroApplyRules1121Once, deleteFoulWatchOnce, deleteAllFoulWatchOnce, deleteConferenceTipsOnce, restoreHcpTypeOnce, deleteWatch1122Once, syncBand65Trial, restoreDeletedWatchOnce } from "./tipsStore";
-import { computeTicketStatus, settleBet, settleFixtureBets, tipHasStartedMatch, MATCH_STARTED_MESSAGE, buildTipEdit } from "./tipEvaluator";
+import { tipUnits as evalTipUnits, computeTicketStatus, settleBet, settleFixtureBets, tipHasStartedMatch, MATCH_STARTED_MESSAGE, buildTipEdit } from "./tipEvaluator";
 import {
   sendTipToTelegram,
   deleteTelegramMessages,
@@ -182,7 +182,7 @@ function summarizeTips(list: SavedTip[]) {
   const resolved = list.filter((t) => t.status === "won" || t.status === "lost");
   const won = resolved.filter((t) => t.status === "won").length;
   const withOdds = resolved.filter((t) => typeof t.odds === "number" && t.odds > 1);
-  const profit = withOdds.reduce((sum, t) => sum + (t.status === "won" ? t.odds! - 1 : -1), 0);
+  const profit = withOdds.reduce((sum, t) => sum + tipUnits(t), 0);
   return {
     totalResolved: resolved.length,
     won,
@@ -1834,6 +1834,7 @@ app.get("/api/public/track-record", async (_req, res) => {
             : `${t.market}: ${translateNamesInText(t.selection, t.homeTeam, t.awayTeam)}`,
           odds: typeof t.odds === "number" && t.odds > 1 ? Math.round(t.odds * 100) / 100 : null,
           status: t.status,
+          half: !isTicket && t.half ? true : undefined,
           slip: slipIds.has(t.id) ? t.id : null,
           // úvod (3D ihrisko): súťaž, dôvera a skóre vyhodnoteného tipu
           league: isTicket ? null : t.leagueName ?? null,
@@ -2310,7 +2311,7 @@ app.post("/api/telegram/weekly-report", async (req, res) => {
 
     // Zisk v jednotkách (1 jednotka na tip) - len z tipov, pri ktorých poznáme skutočný kurz.
     const withOdds = resolvedWeek.filter((t) => typeof t.odds === "number" && t.odds > 1);
-    const profitWeek = withOdds.reduce((sum, t) => sum + (t.status === "won" ? t.odds! - 1 : -1), 0);
+    const profitWeek = withOdds.reduce((sum, t) => sum + tipUnits(t), 0);
     const roiWeek = withOdds.length > 0 ? (profitWeek / withOdds.length) * 100 : null;
 
     const wonAll = resolvedAll.filter((t) => t.status === "won").length;
@@ -2386,7 +2387,7 @@ function buildMonthlyReport(tips: SavedTip[], month: string) {
   const pending = all.filter((t) => t.status === "pending").length;
   const rate = resolved.length > 0 ? (won / resolved.length) * 100 : null;
   const withOdds = resolved.filter((t) => typeof t.odds === "number" && t.odds > 1);
-  const profit = withOdds.reduce((sum, t) => sum + (t.status === "won" ? t.odds! - 1 : -1), 0);
+  const profit = withOdds.reduce((sum, t) => sum + tipUnits(t), 0);
   const roi = withOdds.length > 0 ? (profit / withOdds.length) * 100 : null;
   const avgOdds = withOdds.length > 0 ? withOdds.reduce((s, t) => s + t.odds!, 0) / withOdds.length : null;
 
@@ -2415,7 +2416,7 @@ function buildMonthlyReport(tips: SavedTip[], month: string) {
   for (const t of withOdds) {
     const day = tipDayKey(t);
     if (!day) continue;
-    byDay[day] = (byDay[day] ?? 0) + (t.status === "won" ? t.odds! - 1 : -1);
+    byDay[day] = (byDay[day] ?? 0) + tipUnits(t);
   }
   const days = Object.entries(byDay).sort((a, b) => b[1] - a[1]);
   const fmtDay = (iso: string) => `${Number(iso.slice(8, 10))}. ${Number(iso.slice(5, 7))}.`;
@@ -3208,7 +3209,7 @@ function shadowBreakdown(all: ShadowEntry[], keyOf: (e: ShadowEntry) => string, 
       const settled = list.filter((e) => e.status === "won" || e.status === "lost");
       const won = settled.filter((e) => e.status === "won").length;
       const withOdds = settled.filter((e) => typeof e.odds === "number" && e.odds! > 1);
-      const profit = withOdds.reduce((sum, e) => sum + (e.status === "won" ? e.odds! - 1 : -1), 0);
+      const profit = withOdds.reduce((sum, e) => sum + evalTipUnits(e), 0);
       return {
         key,
         count: list.length,
@@ -3297,7 +3298,7 @@ app.get("/api/shadow/summary", async (_req, res) => {
       return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null;
     };
     const withOdds = settled.filter((e) => typeof e.odds === "number" && e.odds! > 1);
-    const profit = withOdds.reduce((sum, e) => sum + (e.status === "won" ? e.odds! - 1 : -1), 0);
+    const profit = withOdds.reduce((sum, e) => sum + evalTipUnits(e), 0);
     res.json({
       total: conflict.length,
       pending: conflict.filter((e) => e.status === "pending").length,
@@ -3823,6 +3824,7 @@ async function settlePendingTips(): Promise<void> {
       if (!settled) continue; // zápas sa ešte neskončil
       await updateTip(tip.id, {
         status: settled.status,
+        half: !!settled.half,
         actualHomeGoals: settled.homeGoals,
         actualAwayGoals: settled.awayGoals,
       });
@@ -4648,7 +4650,7 @@ async function auditTips() {
         const settled = await settleBet(t as any);
         if (!settled) { failed++; continue; }
         checked++;
-        if (settled.status === t.status) continue;
+        if (settled.status === t.status && !!settled.half === !!t.half) continue;
         const parts: string[] = [];
         if (settled.homeGoals != null) parts.push(`Skóre ${settled.homeGoals}:${settled.awayGoals}`);
         if (/Rohy|Karty|Fauly|Strely|držanie|Ofsajdy/i.test(t.market)) {
