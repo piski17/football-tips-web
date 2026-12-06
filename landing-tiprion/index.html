@@ -498,9 +498,8 @@ footer .age { display: inline-grid; place-items: center; width: 34px; height: 34
     // obloha z tipov
     var ST = d.stars || [];
     if (ST.length >= 20) {
-      document.getElementById("heroEye").textContent = W640() ? "Odds 1.70+ · all results public" : "Football tips · odds 1.70+ · all results public";
-      document.getElementById("heroH").innerHTML = "Every star <span class=\"g\">is a real tip.</span>";
-      document.getElementById("heroLead").textContent = "The gold ones won. The faint ones lost. Nothing deleted, nothing hidden – this sky is our track record. TIPRION finds football tips at odds 1.70+ where our model and the sharpest market agree.";
+      document.getElementById("heroEye").textContent = W640() ? "Every star is a real tip" : "Every star in this sky is a real tip";
+      document.getElementById("heroLead").textContent = "The gold ones won, the faint ones lost. Nothing deleted, nothing hidden. A few tips a day at odds 1.70+, only when our model and the sharpest market agree.";
       document.getElementById("hint").textContent = touch ? "Tap a star to see the tip" : "Hover a star to see the tip";
       document.getElementById("legend").hidden = false;
       var hn = document.getElementById("hN"), hw = document.getElementById("hW"), last = -1;
