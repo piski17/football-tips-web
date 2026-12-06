@@ -9,6 +9,8 @@
     var m = location.pathname.replace(/\/+$/, "").split("/").pop();
     var q = new URLSearchParams(location.search).get("stranka");
     var to = { vysledky: "vysledky", clenstvo: "vysledky", otazky: "o-mne", formular: "zapis", "o-mne": "o-mne" }[q || m];
+    // 6. 12. 2026 (Michal): tipradar.eu/vysledky = samostatná stránka LEN s výsledkami (odkaz z Instagramu).
+    if ((q || m) === "vysledky") { document.documentElement.setAttribute("data-page", "vysledky"); return; }
     document.documentElement.setAttribute("data-page", "home");
     if (to && !location.hash) { try { history.replaceState(null, "", "/#" + to); } catch (e) {} }
   })();
@@ -286,6 +288,11 @@ footer nav a{padding:6px 10px;font-size:13.5px;text-decoration:none;color:var(--
 .rv{opacity:0;transform:translateY(18px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.7,.2,1)}
 .rv.in{opacity:1;transform:none}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.rv{opacity:1;transform:none;transition:none}.ticket .tb{transition:opacity .2s}.ticket .tb.out,.ticket .tb.pre{transform:none}.ticket .tb.pop .res{animation:none}}
+/* tipradar.eu/vysledky – len výsledky */
+html[data-page=vysledky] main>section:not(#vysledky),html[data-page=vysledky] .top nav,html[data-page=vysledky] .menu-btn,html[data-page=vysledky] .top .bar>.btn:not(.vys-only){display:none!important}
+html[data-page=vysledky] #vysledky .kick i{display:none}
+html[data-page=vysledky] #vysledky{padding-top:clamp(120px,14vw,170px)}
+html[data-page=vysledky] .vys-only{display:inline-flex!important;margin-left:auto}
 </style>
 </head>
 <body>
@@ -294,6 +301,7 @@ footer nav a{padding:6px 10px;font-size:13.5px;text-decoration:none;color:var(--
   <button class="menu-btn" type="button" id="menuBtn" aria-label="Menu" aria-expanded="false"><span></span></button>
   <nav aria-label="Hlavná navigácia"><a href="#uvod">Úvod</a><a href="#ako">Ako to funguje</a><a href="#vysledky">Výsledky</a><a href="#o-mne">O mne</a><a href="#zapis">Kontakt</a></nav>
   <a class="btn sm" href="#vysledky">Výsledky</a>
+  <a class="btn sm ghost vys-only" href="/" style="display:none">Celý web</a>
 </div></div></header>
 
 <main>
