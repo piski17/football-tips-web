@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>TIPRION – Football tips that hunt value</title>
+<meta name="description" content="Data-driven football tips at odds 1.70+. A few tips a day, an hour before kick-off. Every result shown in public.">
+<meta property="og:title" content="TIPRION – Football tips that hunt value">
+<meta property="og:description" content="Our model and the sharpest market must agree. Football tips at odds 1.70+, every result tracked in public.">
+<meta property="og:image" content="https://tiprion.com/og-image.png">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#0A0A0B">
+<link rel="icon" href="favicon-64.png" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* TIPRION (6. 12. 2026) – verejný anglický web tiprion.com. Farby a písmo podľa loga: čierna, biela, zlato; Sora + Figtree. Motív: hviezdy Orionovho pásu. */
+:root {
+  --bg: #0A0A0B; --bg2: #101012; --card: #141416; --card2: #1A1A1D; --line: rgba(232,205,140,.10); --line2: rgba(232,205,140,.22);
+  --text: #F5F3EE; --muted: #A6A39B; --faint: #6E6B64;
+  --gold: #E3C27A; --gold-lo: #C9A24A; --gold-hi: #F6DFA0; --gold-dim: rgba(227,194,122,.10);
+  --green: #4ADE9B; --red: #FF7A6B;
+  --display: "Sora", system-ui, sans-serif; --body: "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
+  color-scheme: dark;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; color: var(--text); font: 17px/1.6 var(--body); font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased;
+  background: radial-gradient(1100px 560px at 50% -12%, #1C1810 0%, transparent 70%), var(--bg); }
+a { color: inherit; }
+.wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+@media (max-width: 640px) { .wrap { padding: 0 16px; } body { font-size: 16px; } }
+h1, h2, h3 { font-family: var(--display); letter-spacing: -0.03em; margin: 0; line-height: 1.08; }
+.g { background: linear-gradient(95deg, var(--gold-lo), var(--gold-hi)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.eyebrow { font: 600 13px var(--body); letter-spacing: .2em; text-transform: uppercase; color: var(--gold); margin-bottom: 16px; display: flex; justify-content: center; align-items: center; gap: 10px; }
+.eyebrow svg { width: 16px; height: 16px; }
+
+/* stars in the sky */
+.sky { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.sky i { position: absolute; width: 2px; height: 2px; border-radius: 50%; background: #F6E7C0; opacity: .5; }
+
+/* nav */
+nav { position: sticky; top: 0; z-index: 20; background: rgba(10,10,11,.82); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-bottom: 1px solid var(--line); }
+nav .wrap { display: flex; align-items: center; justify-content: space-between; height: 68px; gap: 16px; }
+.brand { display: flex; align-items: center; gap: 8px; text-decoration: none; font: 800 22px var(--display); letter-spacing: -.03em; }
+.brand svg { width: 36px; height: 36px; margin-top: -4px; }
+.links { display: flex; gap: 26px; align-items: center; }
+.links a { text-decoration: none; color: var(--muted); font-weight: 500; font-size: 15px; }
+.links a:hover { color: var(--text); }
+@media (max-width: 640px) { .links a.hide-m { display: none; } }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; font: 700 15px var(--body); color: #1A1406; border: 0; border-radius: 999px; padding: 13px 24px; cursor: pointer; text-decoration: none;
+  background: linear-gradient(135deg, var(--gold-hi) 0%, var(--gold) 50%, var(--gold-lo) 100%); }
+.btn:hover { background: linear-gradient(135deg, #FAEBC6 0%, #EBCB86 50%, #D2AE5E 100%); }
+.links a.btn, .links a.btn:hover { color: #1A1406; }
+.btn.sm { padding: 9px 18px; font-size: 14px; }
+.btn:focus-visible, input:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+
+/* hero */
+.hero { position: relative; padding: 100px 0 84px; text-align: center; }
+.hero .wrap { position: relative; display: grid; justify-items: center; gap: 52px; }
+.hero h1 { font-size: clamp(42px, 6.4vw, 74px); font-weight: 800; max-width: 14ch; margin: 0 auto; }
+.hero p.lead { color: var(--muted); font-size: 20px; max-width: 40ch; margin: 22px auto 32px; }
+.facts { display: flex; justify-content: center; margin-top: 38px; color: var(--muted); font-size: 14.5px; }
+.facts > div { padding: 0 26px; border-left: 1px solid var(--line2); }
+.facts > div:first-child { border-left: 0; }
+.facts b { display: block; font: 700 22px var(--display); color: var(--text); letter-spacing: -.02em; }
+@media (max-width: 640px) { .hero { padding: 60px 0 56px; } .hero p.lead { font-size: 17px; } .facts > div { padding: 0 14px; } }
+
+/* example tip */
+.ticket { width: 100%; max-width: 430px; text-align: left; background: linear-gradient(180deg, var(--card2), var(--card)); border: 1px solid var(--line2); border-radius: 22px; padding: 22px; position: relative; }
+.ticket .tag { position: absolute; top: -12px; left: 22px; background: var(--bg); border: 1px solid var(--line2); border-radius: 999px; padding: 3px 12px; font-size: 12px; color: var(--gold); letter-spacing: .1em; text-transform: uppercase; }
+.t-head { display: flex; justify-content: space-between; color: var(--muted); font-size: 13.5px; margin: 6px 0 14px; }
+.t-match { font: 700 21px var(--display); letter-spacing: -.02em; }
+.t-pick { margin: 16px 0 12px; padding: 16px; border-radius: 14px; background: var(--gold-dim); border: 1px solid rgba(227,194,122,.32); display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.t-pick small { display: block; color: var(--muted); font-size: 12.5px; text-transform: uppercase; letter-spacing: .08em; }
+.t-pick b { font: 700 19px var(--display); }
+.t-odds { font: 800 34px var(--display); letter-spacing: -.03em; }
+.checks { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.ck { background: var(--bg2); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; font-size: 13px; color: var(--muted); }
+.ck b { display: flex; align-items: center; gap: 6px; color: var(--text); font-size: 14px; }
+.ck b::before { content: "✓"; color: #1A1406; background: var(--gold); border-radius: 50%; width: 17px; height: 17px; display: inline-grid; place-items: center; font-size: 10.5px; font-weight: 800; }
+.t-foot { display: flex; justify-content: space-between; margin-top: 14px; font-size: 13px; color: var(--faint); }
+
+/* sections */
+section.s { padding: 92px 0; border-top: 1px solid var(--line); text-align: center; }
+@media (max-width: 640px) { section.s { padding: 64px 0; } }
+.s h2 { font-size: clamp(32px, 4.4vw, 50px); font-weight: 800; max-width: 20ch; margin: 0 auto; }
+.s .sub { color: var(--muted); font-size: 18px; max-width: 56ch; margin: 18px auto 0; }
+
+/* steps */
+.steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 48px; }
+@media (max-width: 860px) { .steps { grid-template-columns: 1fr; } }
+.step { background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 32px 26px; }
+.step .n { display: inline-grid; place-items: center; width: 48px; height: 48px; margin-bottom: 16px; }
+.step .n svg { width: 100%; height: 100%; }
+.step h3 { font-size: 21px; margin-bottom: 10px; }
+.step p { color: var(--muted); margin: 0; font-size: 16px; }
+
+/* results */
+.kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 44px; }
+@media (max-width: 860px) { .kpis { grid-template-columns: 1fr 1fr; } }
+.kpi { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 22px; }
+.kpi small { color: var(--muted); font-size: 12.5px; text-transform: uppercase; letter-spacing: .12em; font-weight: 600; }
+.kpi b { display: block; font: 800 36px/1.1 var(--display); letter-spacing: -.03em; margin-top: 8px; }
+.kpi span { color: var(--faint); font-size: 14px; }
+.pos { color: var(--green) !important; } .neg { color: var(--red) !important; }
+.table-wrap { margin-top: 24px; overflow-x: auto; border: 1px solid var(--line); border-radius: 18px; background: var(--card); text-align: left; }
+table { width: 100%; border-collapse: collapse; font-size: 15px; min-width: 640px; }
+table:has(td:only-child) { min-width: 0; } table td:only-child { white-space: normal; text-align: center; }
+th, td { text-align: left; padding: 13px 18px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+tr:last-child td { border-bottom: 0; }
+th { color: var(--faint); font-size: 12px; text-transform: uppercase; letter-spacing: .1em; font-weight: 600; }
+td.num, th.num { text-align: right; }
+.res { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 8px; font-weight: 800; font-size: 13px; }
+.res.won { background: rgba(74,222,155,.12); color: var(--green); }
+.res.lost { background: rgba(255,122,107,.12); color: var(--red); }
+.res.void { background: var(--card2); color: var(--muted); }
+.muted { color: var(--muted); }
+
+/* join */
+.join { max-width: 560px; margin: 0 auto; border-radius: 28px; padding: 48px 40px; background: linear-gradient(180deg, var(--card2), var(--card)); border: 1px solid rgba(227,194,122,.35); }
+.join form { display: grid; gap: 12px; text-align: left; margin-top: 28px; }
+label { font-size: 13.5px; color: var(--muted); font-weight: 600; }
+input { width: 100%; font: 500 16px var(--body); color: var(--text); background: var(--bg); border: 1px solid var(--line2); border-radius: 12px; padding: 14px 16px; }
+input::placeholder { color: var(--faint); }
+.form-msg { font-size: 15px; min-height: 22px; }
+.small { font-size: 13px; color: var(--faint); }
+@media (max-width: 640px) { .join { padding: 32px 20px; } }
+
+footer { border-top: 1px solid var(--line); padding: 40px 0 56px; color: var(--faint); font-size: 14px; }
+footer .wrap { display: flex; justify-content: space-between; gap: 24px; flex-wrap: wrap; }
+footer .age { display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; border: 2px solid var(--faint); font-weight: 800; font-size: 12px; color: var(--muted); margin-right: 10px; vertical-align: middle; }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="tg" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#C9A24A"/><stop offset="1" stop-color="#F6DFA0"/></linearGradient>
+    <path id="st" d="M0 -1 C0.13 -0.22 0.22 -0.13 1 0 C0.22 0.13 0.13 0.22 0 1 C-0.13 0.22 -0.22 0.13 -1 0 C-0.22 -0.13 -0.13 -0.22 0 -1Z"/>
+    <symbol id="mark" viewBox="0 0 120 120">
+      <path d="M22 92 L58 62 L96 26" stroke="url(#tg)" stroke-width="3.2" stroke-linecap="round" fill="none" opacity=".55"/>
+      <use href="#st" fill="url(#tg)" transform="translate(22 92) scale(13)"/>
+      <use href="#st" fill="url(#tg)" transform="translate(58 62) scale(17)"/>
+      <use href="#st" fill="url(#tg)" transform="translate(96 26) scale(23)"/>
+    </symbol>
+    <symbol id="star" viewBox="-1 -1 2 2"><use href="#st" fill="url(#tg)"/></symbol>
+  </defs>
+</svg>
+
+<nav>
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="TIPRION home">
+      <svg aria-hidden="true"><use href="#mark"/></svg>
+      <span>TIP<span class="g">RION</span></span>
+    </a>
+    <div class="links">
+      <a class="hide-m" href="#how">How it works</a>
+      <a class="hide-m" href="#results">Results</a>
+      <a class="btn sm" href="#join">Get early access</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <div class="sky" id="sky"></div>
+  <div class="wrap">
+    <div>
+      <div class="eyebrow"><svg aria-hidden="true"><use href="#star"/></svg>Football tips · odds 1.70+</div>
+      <h1>Football tips that <span class="g">hunt value.</span></h1>
+      <p class="lead">A few tips a day, an hour before kick-off. Only when our model and the sharpest market in the world both agree the odds are too high.</p>
+      <a class="btn" href="#join">Get early access</a>
+      <div class="facts">
+        <div><b>1.70+</b>odds</div>
+        <div><b>34</b>leagues</div>
+        <div><b>100 %</b>results public</div>
+      </div>
+    </div>
+    <aside class="ticket" aria-label="Example of a TIPRION tip">
+      <span class="tag">Example tip</span>
+      <div class="t-head"><span>Premier League</span><span>Kick-off 16:00</span></div>
+      <div class="t-match">Brighton – Brentford</div>
+      <div class="t-pick">
+        <div><small>Total goals</small><b>Over 2.5</b></div>
+        <div class="t-odds g">1.90</div>
+      </div>
+      <div class="checks">
+        <div class="ck"><b>Model</b>value +8 %</div>
+        <div class="ck"><b>Market</b>Pinnacle agrees</div>
+      </div>
+      <div class="t-foot"><span>Stake: 1–2 % of bankroll</span><span>3 bookmakers checked</span></div>
+    </aside>
+  </div>
+</header>
+
+<section class="s" id="how">
+  <div class="wrap">
+    <div class="eyebrow"><svg aria-hidden="true"><use href="#star"/></svg>How it works</div>
+    <h2>Three stars <span class="g">must line up.</span></h2>
+    <p class="sub">Like the three stars of Orion’s belt. If one is missing, there is no tip.</p>
+    <div class="steps">
+      <div class="step"><span class="n"><svg><use href="#star"/></svg></span><h3>The numbers</h3><p>Our model checks hundreds of matches a day: goals, corners, cards, form and head-to-head.</p></div>
+      <div class="step"><span class="n"><svg><use href="#star"/></svg></span><h3>The market</h3><p>Pinnacle, the sharpest bookmaker in the world, must agree. Plus two more big bookmakers.</p></div>
+      <div class="step"><span class="n"><svg><use href="#star"/></svg></span><h3>The tip</h3><p>You get it an hour before kick-off, with the odds and the stake. Place it in two minutes.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="s" id="results">
+  <div class="wrap">
+    <div class="eyebrow"><svg aria-hidden="true"><use href="#star"/></svg>Results</div>
+    <h2>Every tip. <span class="g">Wins and losses.</span></h2>
+    <p class="sub">Nothing deleted, nothing hidden. Updated automatically after every match.</p>
+    <div class="kpis">
+      <div class="kpi"><small>Tips</small><b id="kN">–</b><span>since 18 Nov 2026</span></div>
+      <div class="kpi"><small>Won</small><b id="kW">–</b><span id="kWs">&nbsp;</span></div>
+      <div class="kpi"><small>Profit</small><b id="kP">–</b><span>1 unit per tip</span></div>
+      <div class="kpi"><small>Average odds</small><b id="kO">–</b><span id="kC">&nbsp;</span></div>
+    </div>
+    <div class="table-wrap"><table id="recent"><tr><td class="muted">Loading the latest results…</td></tr></table></div>
+  </div>
+</section>
+
+<section class="s" id="join">
+  <div class="wrap">
+    <div class="join">
+      <div class="eyebrow"><svg aria-hidden="true"><use href="#star"/></svg>Early access</div>
+      <h2>Want the tips? <span class="g">Join the list.</span></h2>
+      <p class="sub">People on the list get in first, at a lower price.</p>
+      <form id="wl" novalidate>
+        <div><label for="email">E-mail</label><input id="email" name="email" type="email" placeholder="you@example.com" autocomplete="email" required></div>
+        <div><label for="tg">Telegram (optional)</label><input id="tg" name="telegram" type="text" placeholder="@username" autocomplete="off"></div>
+        <input type="hidden" name="country" value="">
+        <button class="btn" type="submit" id="wlBtn">Get early access</button>
+        <div class="form-msg" id="wlMsg" role="status" aria-live="polite"></div>
+        <div class="small">18+ only. One e-mail when we open. No spam.</div>
+      </form>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div><span class="age">18+</span>Betting involves risk. Only bet what you can afford to lose. Need help? <a href="https://www.begambleaware.org" target="_blank" rel="noopener">BeGambleAware.org</a></div>
+    <div>© 2026 TIPRION · Hunting value</div>
+  </div>
+</footer>
+
+<script>
+(function () {
+  // tiny stars in the hero sky
+  var sky = document.getElementById("sky"), seed = 7;
+  var rnd = function () { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; };
+  for (var i = 0; i < 46; i++) { var s = document.createElement("i"); s.style.left = (rnd() * 100) + "%"; s.style.top = (rnd() * 100) + "%"; s.style.opacity = (0.15 + rnd() * 0.45).toFixed(2); if (rnd() > 0.85) { s.style.width = s.style.height = "3px"; } sky.appendChild(s); }
+
+  var fmt = function (n, d) { return Number(n).toFixed(d == null ? 2 : d); };
+  var units = function (n) { return (n > 0 ? "+" : n < 0 ? "−" : "") + fmt(Math.abs(n)) + "u"; };
+  var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
+  var dt = function (iso) { try { return new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short" }); } catch (e) { return ""; } };
+  var MARK = { won: "✓", lost: "✕", void: "↺" };
+  fetch("/api/tiprex-public/stats", { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (d) {
+    var t = d.total || {};
+    document.getElementById("kN").textContent = t.n || 0;
+    document.getElementById("kW").textContent = t.n ? t.won + " / " + t.n : "–";
+    document.getElementById("kWs").textContent = t.n ? Math.round(t.won / t.n * 100) + " % hit rate" : "first results soon";
+    var p = document.getElementById("kP");
+    p.textContent = t.n ? units(t.profit) : "–";
+    if (t.n) p.className = t.profit > 0 ? "pos" : t.profit < 0 ? "neg" : "";
+    document.getElementById("kO").textContent = t.avgOdds ? fmt(t.avgOdds) : "–";
+    if (t.clvN) document.getElementById("kC").textContent = "beat the closing price " + t.clvPlus + " % of the time";
+    var rows = d.recent || [];
+    document.getElementById("recent").innerHTML = rows.length
+      ? "<tr><th></th><th>Date</th><th>Match</th><th>Tip</th><th class=\"num\">Odds</th><th class=\"num\">Result</th></tr>" + rows.map(function (r) {
+          var g = r.status === "won" ? r.odds - 1 : r.status === "lost" ? -1 : 0;
+          return "<tr><td><span class=\"res " + r.status + "\">" + (MARK[r.status] || "") + "</span></td><td class=\"muted\">" + dt(r.date) + "</td><td>" + esc(r.home) + " – " + esc(r.away) + "<br><span class=\"muted\" style=\"font-size:13px\">" + esc(r.league) + "</span></td><td>" + esc(r.market) + ": <b>" + esc(r.selection) + "</b></td><td class=\"num\"><b>" + fmt(r.odds) + "</b></td><td class=\"num " + (g > 0 ? "pos" : g < 0 ? "neg" : "muted") + "\">" + (r.status === "void" ? "void" : units(g)) + "</td></tr>";
+        }).join("")
+      : "<tr><td class=\"muted\">The first settled tips will appear here after the next matchday.</td></tr>";
+  }).catch(function () {
+    document.getElementById("recent").innerHTML = "<tr><td class=\"muted\">Results are temporarily unavailable.</td></tr>";
+  });
+
+  var form = document.getElementById("wl"), msg = document.getElementById("wlMsg"), btn = document.getElementById("wlBtn");
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var email = form.email.value.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(email)) { msg.textContent = "Please enter a valid e-mail address."; msg.className = "form-msg neg"; return; }
+    btn.disabled = true; msg.textContent = ""; msg.className = "form-msg";
+    fetch("/api/tiprex-public/waitlist", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: email, telegram: form.telegram.value, country: form.country.value }) })
+      .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
+      .then(function (x) {
+        if (!x.ok) throw new Error(x.j && x.j.error || "error");
+        msg.textContent = x.j.already ? "You are already on the list. We will be in touch." : "You are on the list. We will e-mail you when we open.";
+        msg.className = "form-msg pos"; form.reset();
+      })
+      .catch(function (err) { msg.textContent = err.message && err.message !== "error" ? err.message : "Something went wrong. Please try again."; msg.className = "form-msg neg"; })
+      .then(function () { btn.disabled = false; });
+  });
+})();
+</script>
+</body>
+</html>

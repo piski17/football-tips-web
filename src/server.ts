@@ -377,6 +377,23 @@ app.post("/api/tiprex-public/waitlist", express.json({ limit: "5kb" }), async (r
     res.status(500).json({ error: "Something went wrong. Please try again later." });
   }
 });
+// 6. 12. 2026 (Michal): nový názov TIPRION – verejný web tiprion.com (a www) ukazuje landing-tiprion/; náhľad app.tipradar.eu/tiprion-web/.
+// Starý tiprex.eu presmeruje na tiprion.com. API (stats, waitlist) ostáva pod /api/tiprex-public/.
+const TIPRION_HOSTS = (process.env.TIPRION_HOSTS || "tiprion.com,www.tiprion.com").split(",").map((h) => h.trim().toLowerCase()).filter(Boolean);
+const TIPRION_LANDING = path.join(__dirname, "..", "landing-tiprion");
+app.use((req, res, next) => {
+  const host = (req.hostname || "").toLowerCase();
+  if (TIPREX_HOSTS.includes(host) && !req.path.startsWith("/api/tiprex-public/")) { res.redirect(301, "https://tiprion.com/"); return; }
+  if (!TIPRION_HOSTS.includes(host)) { next(); return; }
+  if (req.path.startsWith("/api/tiprex-public/")) { next(); return; }
+  if (req.method !== "GET" && req.method !== "HEAD") { res.status(404).end(); return; }
+  if (req.path === "/" || req.path === "/index.html") {
+    res.set("Cache-Control", "no-cache"); res.sendFile(path.join(TIPRION_LANDING, "index.html"));
+    return;
+  }
+  express.static(TIPRION_LANDING, { maxAge: "7d", index: false })(req, res, () => res.redirect(302, "/"));
+});
+app.use("/tiprion-web", express.static(TIPRION_LANDING, { maxAge: "1h", setHeaders: (res, fp) => { if (fp.endsWith(".html")) res.setHeader("Cache-Control", "no-cache"); } }));
 app.use((req, res, next) => {
   if (!TIPREX_HOSTS.includes((req.hostname || "").toLowerCase())) { next(); return; }
   if (req.path.startsWith("/api/tiprex-public/")) { next(); return; }
