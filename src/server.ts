@@ -379,11 +379,13 @@ app.post("/api/tiprex-public/waitlist", express.json({ limit: "5kb" }), async (r
 });
 // 6. 12. 2026 (Michal): nový názov TIPRION – verejný web tiprion.com (a www) ukazuje landing-tiprion/; náhľad app.tipradar.eu/tiprion-web/.
 // Starý tiprex.eu presmeruje na tiprion.com. API (stats, waitlist) ostáva pod /api/tiprex-public/.
-const TIPRION_HOSTS = (process.env.TIPRION_HOSTS || "tiprion.com,www.tiprion.com").split(",").map((h) => h.trim().toLowerCase()).filter(Boolean);
+const TIPRION_HOSTS = (process.env.TIPRION_HOSTS || "tiprion.com,www.tiprion.com,app.tiprion.com").split(",").map((h) => h.trim().toLowerCase()).filter(Boolean);
 const TIPRION_LANDING = path.join(__dirname, "..", "landing-tiprion");
 app.use((req, res, next) => {
   const host = (req.hostname || "").toLowerCase();
   if (TIPREX_HOSTS.includes(host) && !req.path.startsWith("/api/tiprex-public/")) { res.redirect(301, "https://tiprion.com/"); return; }
+  // 6. 12. 2026: app.tiprion.com = appka TIPRION (ako app.tipradar.eu), úvodná stránka = /app
+  if (host === "app.tiprion.com" && (req.path === "/" || req.path === "/index.html")) { req.url = "/app"; }
   if (!TIPRION_HOSTS.includes(host)) { next(); return; }
   if (req.path.startsWith("/api/tiprex-public/")) { next(); return; }
   // 6. 12. 2026 (Michal): vlastná appka TIPRION na tiprion.com/app (heslo ako app.tipradar.eu) – len stránka TIPRION, jej bank a API.
