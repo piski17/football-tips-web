@@ -260,7 +260,9 @@ footer .age { display: inline-grid; place-items: center; width: 34px; height: 34
   var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
   var dt = function (iso) { try { return new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short" }); } catch (e) { return ""; } };
   var MARK = { won: "✓", lost: "✕", void: "↺" };
-  fetch("/api/tiprex-public/stats", { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (d) {
+  // 6. 12. 2026: web beží na Netlify, údaje berie zo servera TipRadaru
+  var API = /(^|\.)tipradar\.eu$|onrender\.com$|^localhost$|^127\./.test(location.hostname) ? "" : "https://app.tipradar.eu";
+  fetch(API + "/api/tiprex-public/stats", { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (d) {
     var t = d.total || {};
     document.getElementById("kN").textContent = t.n || 0;
     document.getElementById("kW").textContent = t.n ? t.won + " / " + t.n : "–";
@@ -287,7 +289,7 @@ footer .age { display: inline-grid; place-items: center; width: 34px; height: 34
     var email = form.email.value.trim();
     if (!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(email)) { msg.textContent = "Please enter a valid e-mail address."; msg.className = "form-msg neg"; return; }
     btn.disabled = true; msg.textContent = ""; msg.className = "form-msg";
-    fetch("/api/tiprex-public/waitlist", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: email, telegram: form.telegram.value, country: form.country.value }) })
+    fetch(API + "/api/tiprex-public/waitlist", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: email, telegram: form.telegram.value, country: form.country.value }) })
       .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
       .then(function (x) {
         if (!x.ok) throw new Error(x.j && x.j.error || "error");

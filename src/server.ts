@@ -357,6 +357,17 @@ app.use((req, res, next) => {
 // Doména tiprex.eu (a www) ukazuje len landing-tiprex/; náhľad pred prepojením domény: app.tipradar.eu/tiprex-web.
 const TIPREX_HOSTS = (process.env.TIPREX_HOSTS || "tiprex.eu,www.tiprex.eu").split(",").map((h) => h.trim().toLowerCase()).filter(Boolean);
 const TIPREX_LANDING = path.join(__dirname, "..", "landing-tiprex");
+// 6. 12. 2026: web tiprion.com beží na Netlify (Render má len 2 vlastné domény) – výsledky a zápis berie odtiaľto, preto CORS.
+const TIPRION_ORIGINS = ["https://tiprion.com", "https://www.tiprion.com"];
+app.use("/api/tiprex-public", (req, res, next) => {
+  const origin = String(req.headers.origin || "");
+  if (TIPRION_ORIGINS.includes(origin) || /^https:\/\/[a-z0-9-]+\.netlify\.app$/.test(origin)) {
+    res.set("Access-Control-Allow-Origin", origin); res.set("Vary", "Origin");
+    res.set("Access-Control-Allow-Methods", "GET, POST, OPTIONS"); res.set("Access-Control-Allow-Headers", "Content-Type");
+  }
+  if (req.method === "OPTIONS") { res.status(204).end(); return; }
+  next();
+});
 app.get("/api/tiprex-public/stats", async (_req, res) => {
   try { res.set("Cache-Control", "public, max-age=300"); res.json(await tiprexPublicStats()); }
   catch { res.status(500).json({ error: "Stats are temporarily unavailable." }); }
