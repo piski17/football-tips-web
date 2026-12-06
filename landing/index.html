@@ -8,7 +8,7 @@
   (function () {
     var m = location.pathname.replace(/\/+$/, "").split("/").pop();
     var q = new URLSearchParams(location.search).get("stranka");
-    var to = { vysledky: "vysledky", clenstvo: "ponuka", otazky: "otazky", formular: "zapis", "o-mne": "kto-za-tym-je" }[q || m];
+    var to = { vysledky: "vysledky", clenstvo: "vysledky", otazky: "o-mne", formular: "zapis", "o-mne": "o-mne" }[q || m];
     document.documentElement.setAttribute("data-page", "home");
     if (to && !location.hash) { try { history.replaceState(null, "", "/#" + to); } catch (e) {} }
   })();
@@ -16,8 +16,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="dark" />
 <meta name="theme-color" content="#0B0A08" />
-<title>TipRadar – futbalové tipy podložené štatistickým modelom</title>
-<meta name="description" content="Futbalové tipy podložené štatistickým modelom. Tip odporučíme iba vtedy, keď kurz nedoceňuje reálnu šancu výsledku. Všetky vyhodnotené tipy zverejňujeme transparentne, výhry aj prehry." />
+<title>TipRadar – môj futbalový model a jeho výsledky</title>
+<meta name="description" content="TipRadar je môj prvý projekt – vlastný štatistický model na futbal. Verejne tu zapisujem každý jeho tip, výhry aj prehry." />
 <meta property="og:type" content="website" />
 <meta property="og:url" content="https://tipradar.eu/" />
 <meta property="og:site_name" content="TipRadar" />
@@ -292,18 +292,18 @@ footer nav a{padding:6px 10px;font-size:13.5px;text-decoration:none;color:var(--
 <header class="top" id="top"><div class="wrap"><div class="bar">
   <a class="logo" href="/" aria-label="TipRadar – úvod"><svg class="mark" viewBox="0 0 200 200" aria-hidden="true"><defs><linearGradient id="lgRm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#EDE6DC"/><stop offset=".5" stop-color="#CFC4B4"/><stop offset="1" stop-color="#D9D0C3"/></linearGradient></defs><circle cx="100" cy="100" r="92" fill="#121110"/><path d="M100 100 L100 12 A88 88 0 0 1 162.2 37.8 Z" fill="#CFC4B4" fill-opacity=".32"/><line x1="100" y1="100" x2="162.2" y2="37.8" stroke="url(#lgRm)" stroke-width="7" stroke-linecap="round"/><circle cx="100" cy="100" r="92" fill="none" stroke="url(#lgRm)" stroke-width="8"/><circle cx="100" cy="100" r="58" fill="none" stroke="#CFC4B4" stroke-opacity=".5" stroke-width="4"/><circle cx="100" cy="100" r="9" fill="#F2EFEA"/></svg>TipRadar</a>
   <button class="menu-btn" type="button" id="menuBtn" aria-label="Menu" aria-expanded="false"><span></span></button>
-  <nav aria-label="Hlavná navigácia"><a href="#uvod">Úvod</a><a href="#ako">Ako to funguje</a><a href="#vysledky">Výsledky</a><a href="#ponuka">Členstvo</a><a href="#otazky">Otázky</a><a href="#zapis">Kontakt</a><a href="/kurz">Kurz</a></nav>
-  <a class="btn sm" href="https://t.me/im_mishko" target="_blank" rel="noopener">Napísať na Telegram</a>
+  <nav aria-label="Hlavná navigácia"><a href="#uvod">Úvod</a><a href="#ako">Ako to funguje</a><a href="#vysledky">Výsledky</a><a href="#o-mne">O mne</a><a href="#zapis">Kontakt</a></nav>
+  <a class="btn sm" href="#vysledky">Výsledky</a>
 </div></div></header>
 
 <main>
 <section id="uvod"><div class="wrap hero">
 <div class="htop">
   <div class="htxt">
-    <span class="kick">Futbalové tipy podľa čísel</span>
+    <span class="kick">Môj futbalový model</span>
     <h1><span>Tipy podľa čísel,</span> <em>nie podľa pocitu.</em></h1>
-    <p class="lead">Štatistický model každý deň prepočíta zápasy. Tip pošlem len vtedy, keď sa podľa čísel oplatí. Výhry aj prehry sú verejné.</p>
-    <div class="cta"><a class="btn" href="#ponuka">Chcem tipy <span class="ar">→</span></a><a class="btn ghost" href="#vysledky">Pozrieť výsledky</a></div>
+    <p class="lead">Postavil som si vlastný štatistický model. Každý deň prepočíta zápasy a tip si zapíšem len vtedy, keď sa podľa čísel oplatí. Výhry aj prehry sú tu verejne.</p>
+    <div class="cta"><a class="btn" href="#vysledky">Pozrieť výsledky <span class="ar">→</span></a><a class="btn ghost" href="#o-mne">Kto za tým je</a></div>
     <div class="trust"><span>15 súťaží</span><span>šanca 72 – 80 %</span><span>kurz od 1,50</span></div>
   </div>
   <div class="stage">
@@ -339,7 +339,7 @@ footer nav a{padding:6px 10px;font-size:13.5px;text-decoration:none;color:var(--
   </div>
   <div class="steps">
     <div class="panel step rv"><span class="n">01</span><b>Model prepočíta zápasy</b><p>Každý deň prejde zápasy v 15 súťažiach a porovná svoju šancu s kurzom stávkovej kancelárie.</p></div>
-    <div class="panel step rv"><span class="n">02</span><b>Tip pošlem, len keď sa oplatí</b><p>Na Telegram, pred zápasom. Keď nič neprejde pravidlami, v ten deň nepošlem nič.</p></div>
+    <div class="panel step rv"><span class="n">02</span><b>Tip, len keď sa oplatí</b><p>Zapíšem ho pred zápasom. Keď nič neprejde pravidlami, v ten deň nie je žiadny tip.</p></div>
     <div class="panel step rv"><span class="n">03</span><b>Výsledok sa sám zverejní</b><p>Po zápase sa tip vyhodnotí a pribudne do výsledkov. Nič sa nemaže.</p></div>
   </div>
   <div class="rules rv"><span>šanca 72 – 80 %</span><span>kurz od 1,50</span><span>stávkovka platí viac, než by mala</span><span>potvrdené zostavami</span></div>
@@ -365,52 +365,24 @@ footer nav a{padding:6px 10px;font-size:13.5px;text-decoration:none;color:var(--
   </div>
 </div></section>
 
-<section class="sec" id="ponuka"><div class="wrap">
+<section class="sec" id="o-mne"><div class="wrap">
   <div class="shead rv">
-    <div><span class="kick"><i>04</i> Členstvo</span><h2>Platíte za tipy, <em>nie za čas.</em></h2></div>
-    <p class="intro">Vyberiete si počet tipov. Členstvo platí, kým ich nedostanete všetky – bez viazanosti, samo sa nepredlžuje.</p>
+    <div><span class="kick"><i>04</i> O mne</span><h2>Nie som programátor. <em>A predsa som ho postavil.</em></h2></div>
+    <p class="intro">Volám sa Michal a TipRadar je môj prvý projekt. Som naň hrdý – funguje a každý deň sa z neho učím.</p>
   </div>
-  <div class="packs rv" role="radiogroup" aria-label="Vyberte členstvo">
-    <button type="button" class="pack" role="radio" aria-checked="false" data-tips="30" data-price="49"><small>Štart</small><span class="n">30<span>tipov</span></span><span class="pr">49 €</span><span class="per">1,63 € za tip</span></button>
-    <button type="button" class="pack" role="radio" aria-checked="false" data-tips="50" data-price="75"><small>Klub</small><span class="n">50<span>tipov</span></span><span class="pr">75 €</span><span class="per">1,50 € za tip</span></button>
-    <button type="button" class="pack on" role="radio" aria-checked="true" data-tips="100" data-price="135"><span class="tag">Najvýhodnejšie</span><small>VIP</small><span class="n">100<span>tipov</span></span><span class="pr">135 €</span><span class="per">1,35 € za tip</span><span class="per plus">+ mentoring a osobné stretnutia</span></button>
-  </div>
-  <div class="panel deal rv">
-    <div class="body">
-      <p class="pick" id="packPick">Vybrané: <b>VIP · 100 tipov za 135 €</b></p>
-      <ul class="ok">
-        <li>Tipy do súkromného kanála na Telegrame, kým sa neminie váš počet</li>
-        <li>Úvodný hovor 1&nbsp;na&nbsp;1 – nastavíme bank a vklad</li>
-        <li>Platba bankovým prevodom cez QR kód, bez poplatkov</li>
-        <li data-vip="1"><span><b style="color:var(--cu2)">Mentoring</b> počas celého členstva a <b style="color:var(--cu2)">osobné stretnutia</b></span></li>
-      </ul>
-    </div>
-    <div class="go">
-      <a class="btn" id="packBtn" href="https://t.me/im_mishko?text=Dobr%C3%BD%20de%C5%88%2C%20m%C3%A1m%20z%C3%A1ujem%20o%20%C4%8Dlenstvo%20TipRadar%20VIP%20%E2%80%93%20100%20tipov%20za%20135%20%E2%82%AC." target="_blank" rel="noopener">Chcem 100 tipov za 135 €</a>
-      <p class="guar" id="garancia"><b>Garancia:</b> ak vaše členstvo skončí v mínuse, dostanete 1 mesiac tipov zadarmo.</p>
-    </div>
-  </div>
-</div></section>
-
-<section class="sec" id="otazky"><div class="wrap">
-  <div class="shead rv">
-    <div><span class="kick"><i>05</i> Otázky</span><h2>Čo sa ľudia <em>pýtajú.</em></h2></div>
-  </div>
-  <div class="faq rv">
-    <details><summary>Kedy a kam tipy prídu?</summary><p>Do súkromného kanála na Telegrame, pred výkopom. Večer príde vyhodnotenie dňa.</p></details>
-    <details><summary>Koľko tipov dostanem?</summary><p>Presne toľko, koľko si vyberiete – 30, 50 alebo 100. Posielam len tie, ktoré prejdú pravidlami modelu, niektoré dni žiadny – kvalita pred kvantitou. Členstvo preto nemá dátum konca, skončí posledným tipom.</p></details>
-    <details><summary>Zaručujete výhru?</summary><p>Nie. Žiadny model nevie zaručiť výsledok zápasu. Rozhoduje dlhodobý výsledok, preto zverejňujem aj prehry. Ak členstvo skončí v mínuse, dostanete 1 mesiac tipov zadarmo.</p></details>
-    <details id="garancia-otazka"><summary>Ako funguje garancia?</summary><p>Spočítajú sa všetky tipy vášho členstva pri rovnakom vklade na každý tip (1 jednotka). Ak je súčet záporný, dostanete 1 mesiac zadarmo – tipy vám chodia ďalej do toho istého kanála. Na samotný mesiac zadarmo sa garancia už nevzťahuje, na ďalšie zaplatené členstvo áno.</p></details>
-    <details><summary>Aký vklad odporúčate?</summary><p>Presný bank a&nbsp;vklad vám nastavím pri úvodnom hovore. Všeobecne: 2&nbsp;–&nbsp;3&nbsp;% banku na tip, nikdy nad 5&nbsp;%.</p></details>
+  <div class="steps">
+    <div class="panel step rv"><span class="n">01</span><b>Prvý vlastný projekt</b><p>Model som začal stavať na jeseň 2026. Od nápadu cez čísla až po túto stránku – všetko som poskladal sám.</p></div>
+    <div class="panel step rv"><span class="n">02</span><b>Čísla namiesto pocitu</b><p>Model porovná svoju šancu s kurzom stávkovej kancelárie. Rozhodujú pravidlá, nie sympatie k tímu.</p></div>
+    <div class="panel step rv"><span class="n">03</span><b>Všetko verejne</b><p>Každý tip sa po zápase sám vyhodnotí a zapíše. Výhry aj prehry – nič sa nemaže ani neprepisuje.</p></div>
   </div>
 </div></section>
 
 <section class="sec" id="zapis"><div class="wrap">
   <div class="panel contact rv">
     <div>
-      <span class="kick"><i>06</i> Kontakt</span>
+      <span class="kick"><i>05</i> Kontakt</span>
       <h2>Napíšte <em>mi.</em></h2>
-      <p class="intro">Odpovedám osobne, väčšinou ešte v ten deň.</p>
+      <p class="intro">Zaujíma vás model alebo projekt? Odpovedám osobne, väčšinou ešte v ten deň.</p>
       <div class="cta" style="margin-top:28px"><a class="btn" href="https://t.me/im_mishko" target="_blank" rel="noopener">Napísať na Telegram <span class="ar">→</span></a></div>
     </div>
     <div>
@@ -424,7 +396,7 @@ footer nav a{padding:6px 10px;font-size:13.5px;text-decoration:none;color:var(--
           <div class="fields">
             <label class="field"><span>Meno</span><input type="text" name="name" autocomplete="name" maxlength="80" required /></label>
             <label class="field"><span>E-mail</span><input type="email" name="email" autocomplete="email" inputmode="email" maxlength="120" required /></label>
-            <label class="field wide"><span>Čo vás zaujíma</span><select name="plan"><option value="otazka" selected>Všeobecná otázka</option><option value="clenstvo">Členstvo</option><option value="kurz">Kurz stávkovania (99 €)</option></select></label>
+            <input type="hidden" name="plan" value="otazka" />
             <label class="field wide"><span>Vaša otázka</span><textarea name="note" rows="4" maxlength="500" required></textarea></label>
             <label class="hp" aria-hidden="true">Web <input type="text" name="web" tabindex="-1" autocomplete="off" /></label>
           </div>
@@ -439,7 +411,7 @@ footer nav a{padding:6px 10px;font-size:13.5px;text-decoration:none;color:var(--
 </main>
 <footer><div class="wrap">
   <div class="resp"><i>18+</i><p>Len pre plnoletých. Hrajte zodpovedne a len za peniaze, ktorých stratu si môžete dovoliť. Pomoc nájdete na <a href="https://www.urhh.sk" target="_blank" rel="noopener" style="color:var(--cu2)">urhh.sk</a>.</p></div>
-  <nav aria-label="Päta"><a href="/kurz">Kurz</a><a href="/ochrana-udajov">Ochrana údajov</a><a href="mailto:info@tipradar.eu">info@tipradar.eu</a></nav>
+  <nav aria-label="Päta"><a href="/ochrana-udajov">Ochrana údajov</a><a href="mailto:info@tipradar.eu">info@tipradar.eu</a></nav>
 </div></footer>
 <script>
 {
@@ -621,23 +593,6 @@ document.querySelectorAll('a[href^="mailto:"]').forEach(a => a.addEventListener(
     else if (/^mailto:/.test(h)) c = "email";
     if (c) send({ c: c });
   }, true);
-})();
-</script>
-<script>
-/* 4. 12. 2026 (Michal): prepínanie medzi členstvami 30 / 50 / 100 tipov; mentoring len pri 100 (pri 30 a 50 vôbec nesvieti) */
-(function () {
-  var NAMES = { 30: "Štart", 50: "Klub", 100: "VIP" };
-  var packs = document.querySelectorAll("#ponuka .pack"), btn = document.getElementById("packBtn"), pick = document.getElementById("packPick");
-  if (!btn || !pick) return;
-  function sel(el) {
-    packs.forEach(function (p) { var on = p === el; p.classList.toggle("on", on); p.setAttribute("aria-checked", on ? "true" : "false"); });
-    var t = el.dataset.tips, pr = el.dataset.price, vip = t === "100";
-    pick.innerHTML = "Vybrané: <b>" + NAMES[t] + " · " + t + " tipov za " + pr + " €</b>";
-    document.querySelectorAll("#ponuka [data-vip]").forEach(function (li) { li.hidden = !vip; });
-    btn.textContent = "Chcem " + t + " tipov za " + pr + " €";
-    btn.href = "https://t.me/im_mishko?text=" + encodeURIComponent("Dobrý deň, mám záujem o členstvo TipRadar " + NAMES[t] + " – " + t + " tipov za " + pr + " €.");
-  }
-  packs.forEach(function (p) { p.addEventListener("click", function () { sel(p); }); });
 })();
 </script>
 </body>
