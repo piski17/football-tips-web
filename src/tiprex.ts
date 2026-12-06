@@ -76,6 +76,8 @@ export interface TiprexPick {
   recheck?: { pass: boolean; odds?: number; reason?: string; at: string };
   status: "pending" | "won" | "lost" | "void";
   settledAt?: string;
+  /** 6. 12. 2026: kedy Michal poslal tip do Telegram kanála TIPRION (tlačidlo v app.tiprion.com). */
+  sentAt?: string;
 }
 
 async function redis(command: (string | number)[]): Promise<any> {
@@ -680,7 +682,51 @@ export function selectionEn(sel: string, home: string, away: string): string {
   if (sel === "Áno") return "Yes";
   if (sel === "Nie") return "No";
   if (sel.startsWith("Výhra ")) return `${sel.slice(6)} to win`;
-  return sel.replace(/−/g, "-");
+  return sel.replace(/−/g, "-").replace(/^Viac ako /, "Over ").replace(/^Menej ako /, "Under ").replace(/(\d),(\d)/g, "$1.$2");
+}
+
+// ---------- 6. 12. 2026 (Michal): posielanie tipov TIPRION do Telegramu z app.tiprion.com ----------
+/** Nájde tip podľa id (čakajúce aj vyhodnotené). */
+async function findPick(id: string): Promise<{ b: Bucket; p: TiprexPick } | null> {
+  for (const b of ["pending", "done"] as Bucket[]) {
+    const p = (await listPicksRaw(b)).find((x) => x.id === id);
+    if (p) return { b, p };
+  }
+  return null;
+}
+/** Anglická správa pre Telegram – kurz presne ako ho TIPRION vyhodnocuje (priemer Pinnacle + 2 stávkovky). */
+export function tiprexTelegramText(p: TiprexPick): string {
+  const e = (x: string) => String(x ?? "").replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c] as string));
+  const ko = new Date(p.matchDate).toLocaleTimeString("en-GB", { timeZone: "Europe/Bratislava", hour: "2-digit", minute: "2-digit" });
+  return [
+    "⭐ <b>TIPRION TIP</b>",
+    "",
+    `⚽ <b>${e(p.homeTeam)} – ${e(p.awayTeam)}</b>`,
+    `🏆 ${e(p.league)}${p.country ? ` (${e(p.country)})` : ""} · kick-off ${ko} CET`,
+    "",
+    `🎯 ${e(marketEn(p.market))}: <b>${e(selectionEn(p.selection, p.homeTeam, p.awayTeam))}</b>`,
+    `💰 Odds: <b>${p.odds.toFixed(2)}</b>`,
+    "📊 Stake: 1–2 % of your bankroll",
+    "",
+    "<i>18+ · Bet responsibly.</i>",
+  ].join("\n");
+}
+/** Pošle tip do kanála TIPRION (TIPRION_TELEGRAM_CHAT_ID) a zapíše, kedy bol poslaný. */
+export async function sendTiprexPick(id: string): Promise<TiprexPick> {
+  const token = process.env.TELEGRAM_BOT_TOKEN;
+  const chat = process.env.TIPRION_TELEGRAM_CHAT_ID;
+  if (!token) throw new Error("Na serveri chýba TELEGRAM_BOT_TOKEN.");
+  if (!chat) throw new Error("Telegram kanál TIPRION ešte nie je nastavený (v Renderi chýba TIPRION_TELEGRAM_CHAT_ID).");
+  const f = await findPick(id);
+  if (!f) throw new Error("Tip sa nenašiel.");
+  try {
+    await axios.post(`https://api.telegram.org/bot${token}/sendMessage`, { chat_id: chat, text: tiprexTelegramText(f.p), parse_mode: "HTML", disable_web_page_preview: true }, { timeout: 15000 });
+  } catch (err: any) {
+    throw new Error("Telegram správu neprijal: " + (err?.response?.data?.description || err?.message || "neznáma chyba"));
+  }
+  f.p.sentAt = new Date().toISOString();
+  await savePicks(f.b, [f.p]);
+  return f.p;
 }
 
 const WAITLIST_KEY = "tiprex_waitlist";

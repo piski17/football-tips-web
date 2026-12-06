@@ -58,14 +58,32 @@ td.num, th.num { text-align: right; }
 .note { color: var(--muted); font-size: 13.5px; margin: 10px 0 0; }
 .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
 @media (max-width: 860px) { .grid2 { grid-template-columns: 1fr; } }
+/* 6. 12. 2026 (Michal): menu „Dnes“ – tipy dňa s tlačidlom Poslať do Telegramu */
+.daytabs { display: flex; gap: 8px; margin: 0 0 14px; flex-wrap: wrap; }
+.daytabs button, .send { font: 600 14px var(--body, inherit); border-radius: 999px; padding: 8px 16px; cursor: pointer; border: 1px solid var(--line); background: transparent; color: var(--text); }
+.daytabs button.on { background: var(--gold); color: #14110C; border-color: var(--gold); }
+.daytabs button.on .muted { color: #4A443B !important; }
+.match { border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; margin-bottom: 10px; }
+.match .mh { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 8px; }
+.match .mh b { font-size: 17px; }
+.tiprow { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); flex-wrap: wrap; }
+.tiprow:first-of-type { border-top: 0; }
+.send { background: linear-gradient(135deg, #F6DFA0, #C9A24A); color: #1A1406; border: 0; }
+.send.done { background: transparent; color: var(--good); border: 1px solid rgba(127,200,160,.4); }
+.send:disabled { opacity: .6; cursor: default; }
 </style>
 </head>
 <body>
 <div class="wrap">
   <a class="back" href="https://app.tipradar.eu/">← TipRadar</a>
   <div class="brand"><svg class="mark" viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="tpg" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#C9A24A"/><stop offset="1" stop-color="#F6DFA0"/></linearGradient></defs><path d="M22 92 L58 62 L96 26" stroke="url(#tpg)" stroke-width="3.2" stroke-linecap="round" fill="none" opacity=".55"/><path d="M22 79 C23.7 89.1 24.9 90.3 35 92 C24.9 93.7 23.7 94.9 22 105 C20.3 94.9 19.1 93.7 9 92 C19.1 90.3 20.3 89.1 22 79Z" fill="url(#tpg)"/><path d="M58 45 C60.2 58.3 61.7 59.8 75 62 C61.7 64.2 60.2 65.7 58 79 C55.8 65.7 54.3 64.2 41 62 C54.3 59.8 55.8 58.3 58 45Z" fill="url(#tpg)"/><path d="M96 3 C99.0 20.9 101.1 23.0 119 26 C101.1 29.0 99.0 31.1 96 49 C93.0 31.1 90.9 29.0 73 26 C90.9 23.0 93.0 20.9 96 3Z" fill="url(#tpg)"/></svg><h1>TIP<span class="gold">RION</span></h1><em>Hunting value.</em></div>
-  <p class="lead">Nový samostatný model pre zahraničný trh (skúška od 18. 11. 2026). S tipmi TipRadaru nesúvisí. Tipy sa vyberajú, ukladajú a vyhodnocujú úplne samé, nikomu sa neposielajú. Tu sleduješ, či model zarába.</p>
+  <p class="lead">Nový samostatný model pre zahraničný trh (skúška od 18. 11. 2026). S tipmi TipRadaru nesúvisí. Tipy sa vyberajú, ukladajú a vyhodnocujú úplne samé. Klientom ich posielaš ty – tlačidlom v časti Dnes. Tu sleduješ, či model zarába.</p>
 
+  <section class="panel" id="todayPanel"><h2>Dnes – tipy na poslanie</h2>
+    <p class="muted small" style="margin:-4px 0 12px">Tipy TIPRION vybrané pre klientov (asi hodinu pred výkopom). Kliknutím na „Poslať do Telegramu“ ho pošleš do kanála TIPRION – v angličtine, s kurzom presne ako ho TIPRION vyhodnocuje.</p>
+    <div class="daytabs" id="dayTabs"></div>
+    <div id="todayList"><p class="muted">Načítavam…</p></div>
+  </section>
   <section class="panel" id="bankPanel"><iframe id="bankFrame" src="/bank?src=tiprex&amp;embed=1" title="Virtuálny bank TIPRION" style="width:100%;border:0;display:block;min-height:420px;background:transparent"></iframe></section>
   <script>window.addEventListener("message", (e) => { if (e.origin === location.origin && e.data && e.data.bankHeight) document.getElementById("bankFrame").style.height = e.data.bankHeight + "px"; });</script>
   <section class="panel"><h2>Zápasy dnes</h2><p class="muted small" style="margin:-4px 0 10px">Dnešné zápasy, ktoré ešte nezačali a majú kurzy (obnovuje sa každú hodinu). Analýza prebehne sama asi hodinu pred výkopom.</p><div class="scroll"><table id="fixtures"></table></div></section>
@@ -108,9 +126,53 @@ function aggRows(list, label) {
     list.map((r) => `<tr><td>${esc(r.key)}</td><td class="num">${r.n}</td><td class="num">${r.won}${r.n ? ` <span class="muted small">(${Math.round(r.won / r.n * 10)} z 10)</span>` : ""}</td><td class="num">${nf(r.avgOdds)}</td><td class="num ${cls(r.profit)}">${r.n ? units(r.profit) : "–"}</td></tr>`).join("");
 }
 
+
+// 6. 12. 2026 (Michal): menu „Dnes“ – zápasy dňa s tipmi TIPRION a tlačidlo Poslať do Telegramu
+let LAST = null, DAY = 0;
+const skKey = (dt0) => dt0.toLocaleDateString("sv-SE", { timeZone: "Europe/Bratislava" });
+function renderToday() {
+  const d = LAST; if (!d) return;
+  const base = new Date();
+  const keys = [-1, 0, 1].map((o) => skKey(new Date(base.getTime() + o * 86400000)));
+  const names = ["Včera", "Dnes", "Zajtra"];
+  document.getElementById("dayTabs").innerHTML = keys.map((k, i) => `<button class="${i - 1 === DAY ? "on" : ""}" data-o="${i - 1}">${names[i]} <span class="muted small">${day(k)}</span></button>`).join("");
+  document.querySelectorAll("#dayTabs button").forEach((b) => b.onclick = () => { DAY = +b.dataset.o; renderToday(); });
+  const key = keys[DAY + 1];
+  const tm = (iso) => new Date(iso).toLocaleTimeString("sk-SK", { timeZone: "Europe/Bratislava", hour: "2-digit", minute: "2-digit" });
+  const list = d.picks.filter((p) => skKey(new Date(p.matchDate)) === key).sort((a, b) => a.matchDate.localeCompare(b.matchDate));
+  const groups = new Map();
+  for (const p of list) { if (!groups.has(p.fixtureId)) groups.set(p.fixtureId, []); groups.get(p.fixtureId).push(p); }
+  const waiting = DAY === 0 ? (d.fixtures || []).filter((f) => !f.analyzedAt && f.books >= 2).length : 0;
+  let html = [...groups.values()].map((g) => {
+    const f = g[0];
+    return `<div class="match"><div class="mh"><div><b>${esc(f.homeTeam)} – ${esc(f.awayTeam)}</b><br><span class="muted small">${esc(f.league)} · ${esc(f.country || "")}</span></div><div class="muted">výkop ${tm(f.matchDate)}</div></div>` +
+      g.map((p) => {
+        const res = p.status === "pending" ? "" : ` <span class="st ${p.status}">${ST[p.status]}</span>`;
+        const btn = p.sentAt
+          ? `<button class="send done" data-id="${esc(p.id)}" title="Klikni pre opätovné poslanie">✓ Poslané ${tm(p.sentAt)}</button>`
+          : `<button class="send" data-id="${esc(p.id)}">Poslať do Telegramu</button>`;
+        return `<div class="tiprow"><div>${esc(p.market)}: <b>${esc(p.selection)}</b> <span class="muted small">kurz</span> <b>${nf(p.odds)}</b> <span class="muted small">· šanca ${Math.round(p.p)} %</span>${res}</div>${btn}</div>`;
+      }).join("") + `</div>`;
+  }).join("");
+  if (!html) html = `<p class="muted">${DAY === 0 ? "Dnes zatiaľ žiadny tip. Tipy pribúdajú asi hodinu pred výkopom." : DAY > 0 ? "Na zajtra ešte nie sú tipy – vyberajú sa asi hodinu pred výkopom." : "Včera nebol žiadny tip."}</p>`;
+  if (waiting) html += `<p class="muted small">Ešte ${waiting} ${waiting === 1 ? "dnešný zápas čaká" : waiting < 5 ? "dnešné zápasy čakajú" : "dnešných zápasov čaká"} na analýzu – stránka sa obnovuje sama každé 2 minúty.</p>`;
+  document.getElementById("todayList").innerHTML = html;
+  document.querySelectorAll("#todayList .send").forEach((b) => b.onclick = async () => {
+    if (b.classList.contains("done") && !confirm("Tento tip už bol poslaný. Poslať ho znova?")) return;
+    b.disabled = true; const old = b.textContent; b.textContent = "Posielam…";
+    try {
+      const r = await fetch("/api/tiprex/send", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: b.dataset.id }) });
+      const j = await r.json();
+      if (!r.ok) throw new Error(j.error || "Chyba");
+      const p = LAST.picks.find((x) => x.id === b.dataset.id); if (p) p.sentAt = j.sentAt;
+      renderToday();
+    } catch (err) { alert(err.message); b.disabled = false; b.textContent = old; }
+  });
+}
 async function load() {
   const res = await fetch("/api/tiprex", { cache: "no-store" });
   const d = await res.json();
+  LAST = d; renderToday();
   const t = d.total;
   const eur = t.profit * 10;
   document.getElementById("kpis").innerHTML = `
@@ -160,6 +222,7 @@ async function load() {
       }).join("")
     : `<tr><td class="muted">Zatiaľ žiadne tipy. Prvé pribudnú hodinu pred výkopom najbližších zápasov.</td></tr>`;
 }
+setInterval(() => load().catch(() => {}), 120000);
 load().catch(() => { document.getElementById("kpis").innerHTML = '<div class="kpi"><small>Nepodarilo sa načítať</small></div>'; });
 </script>
 </body>
