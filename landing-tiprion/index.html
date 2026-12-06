@@ -44,8 +44,8 @@ h1, h2, h3 { font-family: var(--display); letter-spacing: -0.03em; margin: 0; li
 /* nav */
 nav { position: sticky; top: 0; z-index: 20; background: rgba(10,10,11,.82); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-bottom: 1px solid var(--line); }
 nav .wrap { display: flex; align-items: center; justify-content: space-between; height: 68px; gap: 16px; }
-.brand { display: flex; align-items: center; gap: 0; text-decoration: none; font: 800 22px var(--display); letter-spacing: .04em; line-height: 1; } /* 6. 12. 2026: logo v2 – „O“ = zameriavač s hviezdou */
-.brand svg.o { width: .84em; height: .84em; margin: 0 .1em 0 .12em; }
+.brand { display: flex; align-items: center; gap: 8px; text-decoration: none; font: 800 22px var(--display); letter-spacing: -.03em; }
+.brand svg { width: 36px; height: 36px; margin-top: -4px; }
 .links { display: flex; gap: 26px; align-items: center; }
 .links a { text-decoration: none; color: var(--muted); font-weight: 500; font-size: 15px; }
 .links a:hover { color: var(--text); }
@@ -140,8 +140,12 @@ footer .age { display: inline-grid; place-items: center; width: 34px; height: 34
   <defs>
     <linearGradient id="tg" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#C9A24A"/><stop offset="1" stop-color="#F6DFA0"/></linearGradient>
     <path id="st" d="M0 -1 C0.13 -0.22 0.22 -0.13 1 0 C0.22 0.13 0.13 0.22 0 1 C-0.13 0.22 -0.22 0.13 -1 0 C-0.22 -0.13 -0.13 -0.22 0 -1Z"/>
-    <linearGradient id="tg2" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#B8903F"/><stop offset=".55" stop-color="#F7E2A6"/><stop offset="1" stop-color="#B8903F"/></linearGradient>
-    <symbol id="mark" viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="none" stroke="url(#tg2)" stroke-width="11"/><path d="M50 0 V12 M50 88 V100 M0 50 H12 M88 50 H100" stroke="url(#tg2)" stroke-width="7" stroke-linecap="round"/><path d="M50 28 Q53.6 46.4 72 50 Q53.6 53.6 50 72 Q46.4 53.6 28 50 Q46.4 46.4 50 28Z" fill="url(#tg2)"/></symbol>
+    <symbol id="mark" viewBox="0 0 120 120">
+      <path d="M22 92 L58 62 L96 26" stroke="url(#tg)" stroke-width="3.2" stroke-linecap="round" fill="none" opacity=".55"/>
+      <use href="#st" fill="url(#tg)" transform="translate(22 92) scale(13)"/>
+      <use href="#st" fill="url(#tg)" transform="translate(58 62) scale(17)"/>
+      <use href="#st" fill="url(#tg)" transform="translate(96 26) scale(23)"/>
+    </symbol>
     <symbol id="star" viewBox="-1 -1 2 2"><use href="#st" fill="url(#tg)"/></symbol>
   </defs>
 </svg>
@@ -149,7 +153,8 @@ footer .age { display: inline-grid; place-items: center; width: 34px; height: 34
 <nav>
   <div class="wrap">
     <a class="brand" href="#top" aria-label="TIPRION home">
-      <span>TIPRI</span><svg class="o" aria-hidden="true"><use href="#mark"/></svg><span>N</span>
+      <svg aria-hidden="true"><use href="#mark"/></svg>
+      <span>TIP<span class="g">RION</span></span>
     </a>
     <div class="links">
       <a class="hide-m" href="#how">How it works</a>
