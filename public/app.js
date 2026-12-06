@@ -442,8 +442,11 @@ function confirmHighValue(bet, odd) {
   return window.confirm(`Skontroluj kurz – je oveľa vyšší ako u ostatných stávkoviek.\n\nPri kurze ${fmtOdds(odd)} a dôvere ${fmtNum(bet.probability, 0)}${NB}% vychádza hodnota +${pct}${NB}%. Nie je to preklep alebo iný trh?\n\nUložiť tip aj tak?`);
 }
 
+const TIPS_TO_TELEGRAM_OFF = true;
 /** Výber Telegram kanála: "premium", "free", alebo null = neposielať. */
 function askTelegramTarget() {
+  // 6. 12. 2026 (Michal): tipy sa do Telegramu už neposielajú – kanál je len na výsledky a tie posiela server sám.
+  if (TIPS_TO_TELEGRAM_OFF) return Promise.resolve(null);
   return new Promise((resolve) => {
     const m = openModal(`
       <h3>Odoslať do Telegramu?</h3>
@@ -2211,7 +2214,6 @@ function renderDayTipsViewMain() {
     ${rows ? `<div class="dt-bulk">
       <p class="small muted">Zadaj kurzy zo svojej stávkovky priamo do riadkov (Enter skočí na ďalší) a ulož všetky naraz. Tipy pod minimálnym kurzom sa neuložia.</p>
       <div class="dt-bulk-row">
-        <label class="small">Telegram <select id="dtBulkTg"><option value="premium">◆ Členský kanál</option><option value="free">★ FREE kanál</option><option value="">Neposielať</option></select></label>
         <button type="button" class="btn" id="dtBulkSave" disabled>Uložiť všetky s kurzom</button>
       </div>
     </div>${rows}` : `<div class="empty-card">${dayTips.time ? `Pri zápasoch o ${escapeHtml(dayTips.time)}` : "V tento deň"} nie je žiadny tip, ktorý by prešiel pravidlami (${WATCH_BELOW_LABEL} – 80${NB}% a kontrola kurzu).</div>`}`;
@@ -2399,7 +2401,7 @@ function renderDayTipsViewMain() {
   });
   const bulk = document.getElementById("dtBulkSave");
   if (bulk) bulk.onclick = async () => {
-    const target = document.getElementById("dtBulkTg").value;
+    const target = ""; // 6. 12. 2026: tipy sa do Telegramu neposielajú
     const todo = dayTips.items.map((_, i) => i).filter((i) => !dayTipSaved.has(i) && oddsState(i).ok && !matchHasStarted(dayTips.items[i].r.fixture));
     if (!todo.length) return;
     const high = todo.filter((i) => highValuePct(dayTips.items[i].bet, oddsState(i).odd) != null);
@@ -3344,8 +3346,8 @@ function historyRowHtml(t) {
     : "";
   const btn = (attr, icon, title, extra = "") => `<button type="button" class="ib${extra}" ${attr}="${escapeHtml(t.id)}" title="${title}" aria-label="${title}">${icon}</button>`;
   const buttons = [btn("data-edit-id", ICON.edit, "Upraviť výsledok alebo kurz")];
-  if (t.lateAdd) {
-    // doplnené po výkope – klientom nešiel, do Telegramu sa neposiela
+  if (t.lateAdd || TIPS_TO_TELEGRAM_OFF) {
+    // doplnené po výkope alebo tipy do Telegramu vypnuté (6. 12. 2026) – bez tlačidiel Telegramu
   } else if (t.status === "pending") {
     buttons.push(btn("data-send-id", ICON.send, "Poslať do kanála na Telegrame"));
   } else {
@@ -3968,7 +3970,7 @@ function openSendDayTips() {
   );
   render();
 }
-document.getElementById("sendDayTipsBtn").addEventListener("click", () => openSendDayTips());
+document.getElementById("sendDayTipsBtn")?.addEventListener("click", () => openSendDayTips());
 
 // ---- Mesačný report (tipy daného mesiaca, s odoslaním do Telegramu) ----
 function shiftMonth(month, delta) {

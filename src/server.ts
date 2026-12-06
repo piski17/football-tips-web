@@ -61,7 +61,7 @@ import {
   setTelegramWebhook,
   notifyAdminExpiringSubscribers,
   sendCustomMessage,
-  sendTipResultToTelegram, notifyAdmin, buildDailyResultsText, translateTeamName, translateNamesInText, refreshTelegramWebhookSecret, redeemPayment, sendSalesOpenToWaitlist, confirmBankPaymentAndInvite, sendMemberMessage, isMemberChannel, memberChannelConfigured, sendPackageLowReminder, freeChannelConfigured, createFreeInviteLink, sendFreeResult, sendFreeDaySummary, buildFreeDaySummaryText, freeBalanceLine, sendFreeHistoryMessage, deleteTelegramMessages as deleteTgMessages, setTelegramChannelsOn, telegramChannelsOn, setTelegramFreeOn, telegramFreeOn, tipUnits, minOddsFor, FreeBalance, normalizeTelegramUrl, setAskRadarHandler, AskRadarAnswer } from "./telegram";
+  sendTipResultToTelegram, notifyAdmin, buildDailyResultsText, translateTeamName, translateNamesInText, refreshTelegramWebhookSecret, redeemPayment, sendSalesOpenToWaitlist, confirmBankPaymentAndInvite, sendMemberMessage, isMemberChannel, memberChannelConfigured, sendPackageLowReminder, freeChannelConfigured, sendFreeResult, sendFreeDaySummary, buildFreeDaySummaryText, freeBalanceLine, deleteTelegramMessages as deleteTgMessages, tipUnits, minOddsFor, FreeBalance, normalizeTelegramUrl, setAskRadarHandler, AskRadarAnswer } from "./telegram";
 import { paymentsEnabled, bankEnabled, isTerm, planKeyTerm, sellableTerm, SellableTerm, SELLABLE_TERMS, PAY_TERMS, BANK, bankNote, createBankPayment, getPayment, listPayments, cancelPayment, deletePayment, Payment, termLabel, tierName, addActiveMonths, SUMMER_PAUSE } from "./payments";
 import { payBySquareString } from "./payBySquare";
 import QRCode from "qrcode";
@@ -459,20 +459,6 @@ async function termSeats(): Promise<TermSeats> {
   }
   const row = (n: number) => ({ occupied: n, total: null, left: null });
   return Object.fromEntries(SELLABLE_TERMS.map((t) => [t, row(count[t])])) as TermSeats;
-}
-/** Riadok pod tipom v bezplatnom kanáli (členstvá sú bez obmedzenia miest). */
-/** Riadok štatistiky pod tipom vo FREE kanáli: výherné a prehrané tipy od 1. 11. (rovnaké tipy ako na webe). */
-async function freeStatsLine(all: SavedTip[]): Promise<string> {
-  const list = freeShownTips(statsTips(all).filter((t) => (tipDayKey(t) ?? "") >= FREE_RESULTS_FROM));
-  return freeBalanceLine({
-    won: list.filter((t) => t.status === "won").length,
-    lost: list.filter((t) => t.status === "lost").length,
-    units: 0,
-    from: FREE_RESULTS_FROM,
-  });
-}
-async function freeSeatsLine(): Promise<string | undefined> {
-  return `🎯 Členstvo: 30 tipov 49 € · 50 tipov 75 € · 100 tipov 135 € · 🛡 v mínuse = mesiac zadarmo`; // 4. 12. 2026 Michal: členstvo na počet tipov
 }
 /** Vracanie peňazí po prvých 20 tipoch (zrušené 2. 11. 2026). */
 const REFUND_ON = false;
@@ -1429,7 +1415,7 @@ app.post("/api/tips", async (req, res) => {
     await saveTip(tip);
     // Odohraný zápas sa vyhodnotí hneď (inak do 15 minút sám).
     if (lateFromAnalysis) await checkPendingResults().catch(() => {});
-    res.json({ ok: true, telegramAvailable: isTelegramEnabled() && telegramFreeOn() && !lateFromAnalysis, watchOnly: tip.watchOnly === true, sameTypeMoved: tip.sameTypeMoved === true, lateAdd: lateFromAnalysis });
+    res.json({ ok: true, telegramAvailable: false, watchOnly: tip.watchOnly === true, sameTypeMoved: tip.sameTypeMoved === true, lateAdd: lateFromAnalysis });
   } catch (err: any) {
     res.status(502).json({ error: errText(err) });
   }
@@ -1465,7 +1451,7 @@ app.post("/api/tips/:id/telegram", async (req, res) => {
       res.status(400).json({ error: "Telegram nie je na serveri nastavený." });
       return;
     }
-    if (!telegramChannelsOn() && !(telegramFreeOn() && req.body?.target === "free")) {
+    if (TIPS_TO_CHANNELS_OFF) {
       res.status(400).json({ error: CHANNELS_OFF_ERROR });
       return;
     }
@@ -1481,209 +1467,10 @@ function parseTarget(v: unknown): TelegramTarget {
   return v === "premium" || v === "vip" || v === "both" || v === "free" ? v : "premium";
 }
 
-// ---- Hlavný vypínač Telegram kanálov (15. 11. 2026, Michal: vypnúť, kým nebude 100 tipov) ----
-const CHANNELS_ON_META = "telegramChannelsOn";
-const CHANNELS_OFF_ERROR = "Posielanie do Telegram kanálov je vypnuté (Nástroje → Telegram kanály).";
-void getMeta(CHANNELS_ON_META)
-  .then((v) => setTelegramChannelsOn(v === "1"))
-  .catch((err) => console.error("Nastavenie Telegram kanálov sa nenačítalo (ostáva vypnuté):", err));
-
-// Kanál zadarmo (15. 11. 2026, Michal: „od dnes posielať tipy do FREE“): vlastný vypínač, bez nastavenia = zapnutý.
-// Zapnutý = tipy pred zápasom (postFreeTips) aj výsledky a ranné vyhodnotenie (postFreeResults).
-const FREE_ON_META = "telegramFreeOn";
-const FREE_DEFAULT_RESUMED_AT = Date.parse("2026-11-15T12:00:00Z");
-const freeIsOn = (v: string | null) => v !== "0";
-void getMeta(FREE_ON_META)
-  .then((v) => setTelegramFreeOn(freeIsOn(v)))
-  .catch((err) => console.error("Nastavenie kanála zadarmo sa nenačítalo (ostáva vypnutý):", err));
-
-app.get("/api/telegram/channels", async (_req, res) => {
-  try {
-    const on = (await getMeta(CHANNELS_ON_META)) === "1";
-    const free = freeIsOn(await getMeta(FREE_ON_META));
-    setTelegramChannelsOn(on);
-    setTelegramFreeOn(free);
-    res.json({ on, free });
-  } catch (err: any) {
-    res.status(502).json({ error: errText(err) });
-  }
-});
-
-app.post("/api/telegram/channels", async (req, res) => {
-  try {
-    const wasFree = telegramFreeOn();
-    if (typeof req.body?.free === "boolean") {
-      await setMeta(FREE_ON_META, req.body.free ? "1" : "0");
-      setTelegramFreeOn(req.body.free);
-    }
-    if (typeof req.body?.on === "boolean") {
-      await setMeta(CHANNELS_ON_META, req.body.on ? "1" : "0");
-      setTelegramChannelsOn(req.body.on);
-    }
-    if (telegramFreeOn() && !wasFree) await setMeta(CHANNELS_RESUMED_META, new Date().toISOString());
-    const on = telegramChannelsOn();
-    const free = freeIsOn(await getMeta(FREE_ON_META));
-    res.json({ on, free });
-  } catch (err: any) {
-    res.status(502).json({ error: errText(err) });
-  }
-});
-
-// ---- Pozývacie odkazy do kanála zadarmo podľa zdroja (23. 11. 2026, Michal) ----
-// Instagram (bio), Web (tlačidlá na tipradar.eu), Reklama (Meta). Počty pridaných ukazuje Telegram pri každom odkaze.
-const FREE_INVITE_META = "freeInviteLinks";
-const FREE_INVITE_SOURCES: { key: string; name: string }[] = [
-  { key: "instagram", name: "Instagram" },
-  { key: "web", name: "Web" },
-  { key: "reklama", name: "Reklama" },
-];
-let freeLinksCache: { at: number; v: Record<string, string> } | null = null;
-async function readFreeInviteLinks(): Promise<Record<string, string>> {
-  if (freeLinksCache && Date.now() - freeLinksCache.at < 10 * 60_000) return { ...freeLinksCache.v };
-  try {
-    const raw = JSON.parse((await getMeta(FREE_INVITE_META)) ?? "{}");
-    const v = raw && typeof raw === "object" ? raw : {};
-    freeLinksCache = { at: Date.now(), v };
-    return { ...v };
-  } catch { return {}; }
-}
-app.get("/api/telegram/free-links", async (_req, res) => {
-  try {
-    const links = await readFreeInviteLinks();
-    res.json({ configured: freeChannelConfigured(), sources: FREE_INVITE_SOURCES.map((s) => ({ ...s, url: links[s.key] ?? null })) });
-  } catch (err: any) {
-    res.status(502).json({ error: errText(err) });
-  }
-});
-// Vytvorí chýbajúce odkazy (existujúce nemení, aby staré odkazy v bio a reklame platili ďalej).
-app.post("/api/telegram/free-links", async (_req, res) => {
-  try {
-    const links = await readFreeInviteLinks();
-    for (const s of FREE_INVITE_SOURCES) {
-      if (links[s.key]) continue;
-      links[s.key] = await createFreeInviteLink(s.name);
-      await setMeta(FREE_INVITE_META, JSON.stringify(links)); // hneď uložiť, aby sa pri chybe ďalšieho nestratil
-      freeLinksCache = null;
-    }
-    res.json({ configured: true, sources: FREE_INVITE_SOURCES.map((s) => ({ ...s, url: links[s.key] ?? null })) });
-  } catch (err: any) {
-    res.status(502).json({ error: errText(err) });
-  }
-});
-
-// ---- Doplnenie histórie do kanála zadarmo (15. 11. 2026, Michal: „pridať do FREE tipy od 1. 11.“) ----
-// Jedna správa za každý dohraný deň (ako ranné vyhodnotenie) s priebežnou bilanciou. Posiela sa len ručne
-// z Nástrojov (náhľad → Odoslať), aj keď je hlavný vypínač kanálov vypnutý. Správy sa dajú zase zmazať.
-const FREE_HISTORY_META = "freeHistoryMessages";
-/**
- * 16. 11. 2026 (Michal): vo vyhodnotení dňa vo FREE kanáli nie všetky tipy, len 2 – 3 za deň (silnejšie sú pre VIP).
- * Výber: najprv tip, ktorý už vo FREE bol (denný tip zadarmo), potom tipy s najnižšou šancou modelu.
- * Deň s 1 – 2 tipmi ukáže všetky, s 3 tipmi 2, so 4 a viac 3. Bilancia „Naše tipy od 1. 11.“ ráta stále všetky tipy.
- */
-/**
- * 17. 11. 2026 (Michal): bilancia vo FREE ráta len tipy zverejnené v kanáli – za dohraný deň výber freeDayPick
- * (2 – 3 tipy), za deň, ktorý sa ešte hrá, len dohraný denný tip zadarmo.
- */
-function freeShownTips(list: SavedTip[]): SavedTip[] {
-  const done = (t: SavedTip) => t.status === "won" || t.status === "lost" || t.status === "void";
-  const days = [...new Set(list.map((t) => tipDayKey(t) ?? ""))];
-  const out: SavedTip[] = [];
-  for (const day of days) {
-    const dayTips = list.filter((t) => (tipDayKey(t) ?? "") === day);
-    if (dayTips.every(done)) out.push(...freeDayPick(dayTips));
-    else out.push(...dayTips.filter((t) => wasFreeTip(t) && done(t)));
-  }
-  return out;
-}
-function wasFreeTip(t: SavedTip): boolean {
-  return !!t.sentFree || (t.telegramMessages ?? []).some((m) => isFreeChat(m.chatId));
-}
-function freeDayPick(dayTips: SavedTip[]): SavedTip[] {
-  const n = dayTips.length <= 2 ? dayTips.length : dayTips.length === 3 ? 2 : 3;
-  const wasFree = wasFreeTip;
-  const picked = [...dayTips]
-    .sort((a, b) => Number(wasFree(b)) - Number(wasFree(a)) || (a.probability ?? 0) - (b.probability ?? 0))
-    .slice(0, n);
-  return dayTips.filter((t) => picked.includes(t));
-}
-async function freeHistoryDays(): Promise<{ day: string; text: string; tips: number; posted: boolean }[]> {
-  const today = dayKeySk(new Date());
-  const counted = statsTips(await listTips())
-    .filter((t) => (tipDayKey(t) ?? "") >= FREE_RESULTS_FROM)
-    .sort((a, b) => new Date(a.matchDate).getTime() - new Date(b.matchDate).getTime());
-  const done = (t: SavedTip) => t.status === "won" || t.status === "lost" || t.status === "void";
-  const days = [...new Set(counted.map((t) => tipDayKey(t)!).filter(Boolean))].filter((d) => d < today).sort();
-  const out: { day: string; text: string; tips: number; posted: boolean }[] = [];
-  for (const day of days) {
-    const dayTips = counted.filter((t) => tipDayKey(t) === day);
-    if (!dayTips.every(done)) continue;
-    const upTo = freeShownTips(counted.filter((t) => (tipDayKey(t) ?? "") <= day));
-    const balance: FreeBalance = {
-      won: upTo.filter((t) => t.status === "won").length,
-      lost: upTo.filter((t) => t.status === "lost").length,
-      units: upTo.reduce((sum, t) => sum + tipUnits(t), 0),
-      from: FREE_RESULTS_FROM,
-    };
-    out.push({ day, text: buildFreeDaySummaryText(freeDayPick(dayTips), day, balance), tips: freeDayPick(dayTips).length, posted: !!(await getMeta(`freeDaySummary:${day}`)) });
-  }
-  return out;
-}
-
-app.get("/api/telegram/free-history", async (_req, res) => {
-  try {
-    let sentBefore: unknown[] = [];
-    try { sentBefore = JSON.parse((await getMeta(FREE_HISTORY_META)) ?? "[]"); } catch { sentBefore = []; }
-    res.json({ configured: freeChannelConfigured(), days: await freeHistoryDays(), sentMessages: sentBefore.length });
-  } catch (err: any) {
-    res.status(502).json({ error: errText(err) });
-  }
-});
-
-let freeHistoryRunning = false;
-app.post("/api/telegram/free-history", async (req, res) => {
-  if (freeHistoryRunning) {
-    res.status(409).json({ error: "Odosielanie už beží." });
-    return;
-  }
-  freeHistoryRunning = true;
-  try {
-    if (!freeChannelConfigured()) {
-      res.status(400).json({ error: "Kanál zadarmo nie je na serveri nastavený." });
-      return;
-    }
-    const wanted: string[] = Array.isArray(req.body?.days) ? req.body.days.map(String) : [];
-    const days = (await freeHistoryDays()).filter((d) => wanted.includes(d.day));
-    let stored: { chatId: string; messageId: number }[] = [];
-    try { stored = JSON.parse((await getMeta(FREE_HISTORY_META)) ?? "[]"); } catch { stored = []; }
-    let sent = 0;
-    for (const d of days) {
-      const m = await sendFreeHistoryMessage(d.text);
-      if (!m) break;
-      stored.push(m);
-      sent++;
-      await setMeta(FREE_HISTORY_META, JSON.stringify(stored));
-      await setMeta(`freeDaySummary:${d.day}`, new Date().toISOString());
-      await new Promise((r) => setTimeout(r, 3000));
-    }
-    res.json({ sent, failed: days.length - sent });
-  } catch (err: any) {
-    res.status(502).json({ error: errText(err) });
-  } finally {
-    freeHistoryRunning = false;
-  }
-});
-
-app.delete("/api/telegram/free-history", async (_req, res) => {
-  try {
-    let stored: { chatId: string; messageId: number }[] = [];
-    try { stored = JSON.parse((await getMeta(FREE_HISTORY_META)) ?? "[]"); } catch { stored = []; }
-    await deleteTgMessages(stored);
-    await setMeta(FREE_HISTORY_META, "[]");
-    res.json({ deleted: stored.length });
-  } catch (err: any) {
-    res.status(502).json({ error: errText(err) });
-  }
-});
+// ---- Telegram (6. 12. 2026, Michal): TipRadar nie je pre klientov – kanály na tipy zrušené ----
+// Ostáva jeden kanál, kam server sám posiela len výsledky (postFreeResults). Ručné posielanie tipov a oznámení je vypnuté.
+const TIPS_TO_CHANNELS_OFF = true;
+const CHANNELS_OFF_ERROR = "Tipy sa do Telegramu už neposielajú – Telegram kanál je len na výsledky a tie posiela server sám.";
 
 /** Pošle jeden uložený tip do Telegramu a zapamätá si odoslané správy. Vráti počet odoslaných správ. */
 async function sendSavedTip(tip: SavedTip, tips: SavedTip[], target: TelegramTarget, forceStrong = false): Promise<number> {
@@ -1697,8 +1484,7 @@ async function sendSavedTip(tip: SavedTip, tips: SavedTip[], target: TelegramTar
       if (t.id !== tip.id && t.strongOfDay && dayKeySk(new Date(t.matchDate)) === day) await updateTip(t.id, { strongOfDay: false });
     }
   }
-  const seatsLine = target === "free" && !forceStrong ? `${await freeStatsLine(tips)}\n${await freeSeatsLine()}` : undefined;
-  const sent = await sendTipToTelegram(tip, forceStrong ? "vip" : target, headerOverride, strong, seatsLine);
+  const sent = await sendTipToTelegram(tip, forceStrong ? "vip" : target, headerOverride, strong);
   if (sent.length > 0) {
     const existing = tip.telegramMessages ?? [];
     await updateTip(tip.id, {
@@ -1717,7 +1503,7 @@ app.post("/api/telegram/send-tips", async (req, res) => {
       res.status(400).json({ error: "Telegram nie je na serveri nastavený." });
       return;
     }
-    if (!telegramChannelsOn() && !(telegramFreeOn() && req.body?.target === "free")) {
+    if (TIPS_TO_CHANNELS_OFF) {
       res.status(400).json({ error: CHANNELS_OFF_ERROR });
       return;
     }
@@ -1765,7 +1551,7 @@ app.post("/api/tips/:id/telegram-result", async (req, res) => {
       res.status(400).json({ error: "Telegram nie je na serveri nastavený." });
       return;
     }
-    if (!telegramChannelsOn() && !(telegramFreeOn() && req.body?.target === "free")) {
+    if (TIPS_TO_CHANNELS_OFF) {
       res.status(400).json({ error: CHANNELS_OFF_ERROR });
       return;
     }
@@ -2112,9 +1898,7 @@ app.get("/api/public/vip-seats", async (_req, res) => {
   try {
     // Predaj: SALES_OPEN=true na Renderi (kým nie je živnosť, len poradovník).
     // Odkaz na bezplatný Telegram kanál: premenná TELEGRAM_FREE_CHANNEL_URL na Renderi (napr. https://t.me/tipradar_free).
-    // Od 23. 11. 2026: ak existuje pozývací odkaz „Web“ (Nástroje → Pozývacie odkazy), web vedie cezeň – Telegram tak ráta, koľko ľudí prišlo z webu.
-    const freeLinks = await readFreeInviteLinks();
-    const freeChannelUrl = freeLinks.web || normalizeTelegramUrl(process.env.TELEGRAM_FREE_CHANNEL_URL) || "https://t.me/TipRadarAiBot?start=free";
+    const freeChannelUrl = normalizeTelegramUrl(process.env.TELEGRAM_FREE_CHANNEL_URL) || "https://t.me/TipRadarAiBot?start=free";
     const terms = await termSeats();
     res.json({ salesOpen: process.env.SALES_OPEN === "true", payOpen: paymentsEnabled(), minOdds: MIN_ODDS, freeChannelUrl, terms });
   } catch (err: any) {
@@ -2159,7 +1943,7 @@ app.post("/api/telegram/tips-coming", async (req, res) => {
       res.status(400).json({ error: "Telegram nie je na serveri nastavený." });
       return;
     }
-    if (!telegramChannelsOn() && !(telegramFreeOn() && req.body?.target === "free")) {
+    if (TIPS_TO_CHANNELS_OFF) {
       res.status(400).json({ error: CHANNELS_OFF_ERROR });
       return;
     }
@@ -2180,7 +1964,7 @@ app.post("/api/telegram/no-tip-today", async (req, res) => {
       res.status(400).json({ error: "Telegram nie je na serveri nastavený." });
       return;
     }
-    if (!telegramChannelsOn() && !(telegramFreeOn() && req.body?.target === "free")) {
+    if (TIPS_TO_CHANNELS_OFF) {
       res.status(400).json({ error: CHANNELS_OFF_ERROR });
       return;
     }
@@ -2252,7 +2036,7 @@ app.post("/api/telegram/daily-results", async (req, res) => {
       res.status(400).json({ error: "Telegram nie je na serveri nastavený." });
       return;
     }
-    if (!telegramChannelsOn() && !(telegramFreeOn() && req.body?.target === "free")) {
+    if (TIPS_TO_CHANNELS_OFF) {
       res.status(400).json({ error: CHANNELS_OFF_ERROR });
       return;
     }
@@ -2293,7 +2077,7 @@ app.post("/api/telegram/weekly-report", async (req, res) => {
       res.status(400).json({ error: "Telegram nie je na serveri nastavený." });
       return;
     }
-    if (!telegramChannelsOn() && !(telegramFreeOn() && req.body?.target === "free")) {
+    if (TIPS_TO_CHANNELS_OFF) {
       res.status(400).json({ error: CHANNELS_OFF_ERROR });
       return;
     }
@@ -2476,7 +2260,7 @@ app.post("/api/telegram/monthly-report", async (req, res) => {
       res.status(400).json({ error: "Telegram nie je na serveri nastavený." });
       return;
     }
-    if (!telegramChannelsOn() && !(telegramFreeOn() && req.body?.target === "free")) {
+    if (TIPS_TO_CHANNELS_OFF) {
       res.status(400).json({ error: CHANNELS_OFF_ERROR });
       return;
     }
@@ -3683,8 +3467,8 @@ async function checkPendingResults(): Promise<void> {
     });
   }
   await pendingCheck;
-  // Výsledky do bezplatného kanála (od 1. 11. 2026) – hneď po vyhodnotení.
-  await postFreeResults().catch((err) => console.error("Výsledky do kanála zadarmo zlyhali:", err));
+  // Výsledky do Telegram kanála výsledkov – hneď po vyhodnotení.
+  await postFreeResults().catch((err) => console.error("Výsledky do Telegram kanála zlyhali:", err));
   // Tichá evidencia, sledovanie miešania a tikety dňa bežia až potom, na pozadí.
   if (!backgroundCheck) {
     backgroundCheck = settleBackgroundRecords()
@@ -3696,113 +3480,68 @@ async function checkPendingResults(): Promise<void> {
 }
 
 /**
- * Výsledky do bezplatného Telegram kanála (1. 11. 2026, Michal): každý vyhodnotený tip od 1. 11. 2026 sa sám
- * pošle do kanála „TipRadar – tipy zadarmo“ – výhra aj prehra, s kurzom, skóre a bilanciou v jednotkách.
- * Keď je dohraný celý deň, príde aj „Vyhodnotenie dňa“. Rátajú sa rovnaké tipy ako na tipradar.eu/vysledky
- * (bez sledovaných a duplicít). Vypnúť: na Renderi TELEGRAM_FREE_RESULTS=false.
+ * Kanál výsledkov (6. 12. 2026, Michal: „jeden Telegram, kde budú iba moje výsledky“).
+ * Každý vyhodnotený tip (rovnaké tipy ako História tipov / tipradar.eu/vysledky – bez sledovaných a duplicít)
+ * server sám pošle do kanála TELEGRAM_CHAT_ID_VYSLEDKY: výhra / prehra, skóre, kurz a bilancia od 1. 11.
+ * Ráno o 9:00 príde vyhodnotenie včerajška (všetky tipy dňa). Posiela sa len to, čo sa dohrá po prvom spustení
+ * kanála – staré výsledky sa dodatočne neposielajú (rátajú sa len do bilancie).
  */
 const FREE_RESULTS_FROM = "2026-11-01";
-const CHANNELS_RESUMED_META = "telegramChannelsResumedAt";
+const RESULTS_CHANNEL_START_META = "resultsChannelStartAt";
 const FREE_RESULTS_MAX_PER_RUN = 10; // pri väčšom počte pošle zvyšok o 15 minút (limit Telegramu)
 let freeResultsRunning = false;
 
 async function postFreeResults(): Promise<void> {
-  if (!telegramFreeOn() || process.env.TELEGRAM_FREE_RESULTS === "false" || !freeChannelConfigured() || freeResultsRunning) return;
+  if (!freeChannelConfigured() || freeResultsRunning) return;
   freeResultsRunning = true;
   try {
-    // Bilancia (16. 11. 2026, Michal): rovnaké tipy ako História tipov / web od 1. 11. – aj tipy doplnené po výkope.
+    // Začiatok kanála: zapíše sa pri prvom behu s nastaveným kanálom.
+    let startAt = Date.parse((await getMeta(RESULTS_CHANNEL_START_META).catch(() => null)) ?? "");
+    if (!startAt) {
+      const nowIso = new Date().toISOString();
+      await setMeta(RESULTS_CHANNEL_START_META, nowIso);
+      startAt = Date.parse(nowIso);
+    }
     const allFrom = statsTips(await listTips())
       .filter((t) => (tipDayKey(t) ?? "") >= FREE_RESULTS_FROM)
       .sort((a, b) => new Date(a.matchDate).getTime() - new Date(b.matchDate).getTime());
-    // Tip doplnený po výkope (1. 11. 2026) sa ako samostatná správa do verejného kanála neposiela – nikto ho pred zápasom nevidel.
-    // 17. 11. 2026 (Michal): samostatný výsledok len pri dennom tipe zadarmo; ostatné len vo vyhodnotení dňa (2 – 3 tipy).
-    const counted = allFrom.filter((t) => !t.lateAdd && wasFreeTip(t));
     const done = (t: SavedTip) => t.status === "won" || t.status === "lost" || t.status === "void";
+    const old = (t: SavedTip) => new Date(t.matchDate).getTime() < startAt;
     const balance = (list: SavedTip[]): FreeBalance => ({
       won: list.filter((t) => t.status === "won").length,
       lost: list.filter((t) => t.status === "lost").length,
       units: list.reduce((sum, t) => sum + tipUnits(t), 0),
       from: FREE_RESULTS_FROM,
     });
-    // Po opätovnom zapnutí kanálov (15. 11. 2026) sa výsledky z obdobia vypnutia dodatočne neposielajú –
-    // rátajú sa len do bilancie, aby kanál nezaplavili desiatky starých správ.
-    const resumeAt = Date.parse((await getMeta(CHANNELS_RESUMED_META).catch(() => null)) ?? "") || FREE_DEFAULT_RESUMED_AT;
-    const old = (t: SavedTip) => new Date(t.matchDate).getTime() < resumeAt;
-    const posted = counted.filter((t) => t.freeResultSent || (done(t) && old(t)));
+    // Samostatná správa pri každom tipe (okrem tipov doplnených až po výkope – tie len vo vyhodnotení dňa).
     let sentNow = 0;
-    for (const tip of counted.filter((t) => done(t) && !t.freeResultSent && !old(t))) {
+    for (const tip of allFrom.filter((t) => done(t) && !t.lateAdd && !t.freeResultSent && !old(t))) {
       if (sentNow >= FREE_RESULTS_MAX_PER_RUN) break;
-      const sent = await sendFreeResult(tip, balance(freeShownTips(allFrom.filter((t) => (tipDayKey(t) ?? "") <= (tipDayKey(tip) ?? "")))));
+      const sent = await sendFreeResult(tip, balance(allFrom.filter((t) => done(t) && new Date(t.matchDate).getTime() <= new Date(tip.matchDate).getTime())));
       if (sent.length === 0) break; // Telegram neodpovedá – skúsi sa pri ďalšej kontrole
       await updateTip(tip.id, { freeResultSent: true, freeResultMessages: [...(tip.freeResultMessages ?? []), ...sent] });
       tip.freeResultSent = true;
-      posted.push(tip);
       sentNow++;
       await new Promise((r) => setTimeout(r, 3000));
     }
-    // Vyhodnotenie dňa: ráno o 9:00 (slovenský čas) za včerajšok a staršie dni – keď sú všetky tipy dňa dohrané
-    // a ich výsledky už v kanáli (skôr nie, lebo večerné tipy sa ukladajú až 1 – 2 hodiny pred výkopom).
+    // Vyhodnotenie dňa: ráno o 9:00 (slovenský čas) za včerajšok a staršie dni od spustenia kanála.
     const today = dayKeySk(new Date());
     const hourSk = Number(new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Bratislava", hour: "2-digit", hour12: false }).format(new Date()));
-    const resumeDay = resumeAt ? dayKeySk(new Date(resumeAt)) : "";
-    const days = [...new Set(allFrom.map((t) => tipDayKey(t)!).filter(Boolean))].filter((d) => d < today && d >= resumeDay && hourSk >= 9);
+    if (hourSk < 9) return;
+    const startDay = dayKeySk(new Date(startAt));
+    const days = [...new Set(allFrom.map((t) => tipDayKey(t)!).filter(Boolean))].filter((d) => d < today && d >= startDay);
     for (const day of days) {
       const dayTips = allFrom.filter((t) => tipDayKey(t) === day);
-      if (!dayTips.every((t) => done(t) && (t.freeResultSent || old(t) || t.lateAdd || !wasFreeTip(t)))) continue;
-      const key = `freeDaySummary:${day}`;
+      if (!dayTips.every((t) => done(t) && (t.freeResultSent || old(t) || t.lateAdd))) continue;
+      const key = `resultsDaySummary:${day}`;
       if (await getMeta(key)) continue;
-      const upTo = freeShownTips(allFrom.filter((t) => (tipDayKey(t) ?? "") <= day));
-      if (await sendFreeDaySummary(freeDayPick(dayTips), day, balance(upTo))) await setMeta(key, new Date().toISOString());
+      const upTo = allFrom.filter((t) => (tipDayKey(t) ?? "") <= day && done(t));
+      if (await sendFreeDaySummary(dayTips, day, balance(upTo))) await setMeta(key, new Date().toISOString());
     }
   } finally {
     freeResultsRunning = false;
   }
 }
-
-/**
- * Tipy pred zápasom do kanála zadarmo (15. 11. 2026, Michal): každý tip pre klientov (ako na webe – bez
- * sledovaných, duplicít a tipov doplnených po výkope), ktorý ešte nebol vo FREE a zápas ešte nezačal,
- * pošle server sám – podľa FREE_TIPS_MODE (Michal 15. 11.: 1 tip denne). Beží každých 5 minút.
- */
-// Koľko tipov pred zápasom ide do FREE: "all" = všetky, "one" = 1 tip denne, "none" = len výsledky.
-const FREE_TIPS_MODE: "all" | "one" | "none" = "one";
-let freeTipsRunning = false;
-async function postFreeTips(): Promise<void> {
-  if (!telegramFreeOn() || !freeChannelConfigured() || freeTipsRunning) return;
-  freeTipsRunning = true;
-  try {
-    const all = await listTips();
-    const now = Date.now();
-    const due = statsTips(all)
-      .filter((t) => !t.watchOnly && !t.lateAdd && t.status === "pending" && !t.sentFree)
-      .filter((t) => !(t.telegramMessages ?? []).some((m) => isFreeChat(m.chatId)))
-      .filter((t) => new Date(t.matchDate).getTime() > now + 60 * 1000)
-      .sort((a, b) => new Date(a.matchDate).getTime() - new Date(b.matchDate).getTime());
-    if (FREE_TIPS_MODE === "none") return;
-    if (FREE_TIPS_MODE === "one") {
-      // 1 tip denne: keď sa blíži výkop prvého tipu dňa (do 35 min), pošle sa najsilnejší z tipov s výkopom
-      // v najbližších 35 minútach. Ostatné tipy dňa ostávajú len pre členov.
-      const soon = due.filter((t) => new Date(t.matchDate).getTime() - now <= 35 * 60 * 1000);
-      const byDay = new Map<string, SavedTip[]>();
-      for (const t of soon) byDay.set(dayKeySk(new Date(t.matchDate)), [...(byDay.get(dayKeySk(new Date(t.matchDate))) ?? []), t]);
-      for (const [day, list] of byDay) {
-        const key = `freeTipOfDay:${day}`;
-        if (await getMeta(key)) continue;
-        if (all.some((t) => t.sentFree && dayKeySk(new Date(t.matchDate)) === day)) continue;
-        const best = [...list].sort((a, b) => b.probability - a.probability || (b.odds ?? 0) - (a.odds ?? 0))[0];
-        if ((await sendSavedTip(best, all, "free")) > 0) await setMeta(key, best.id);
-      }
-      return;
-    }
-    for (const tip of due.slice(0, 10)) {
-      if ((await sendSavedTip(tip, all, "free")) === 0) break; // Telegram neodpovedá – skúsi sa o 5 minút
-      await new Promise((r) => setTimeout(r, 3000));
-    }
-  } finally {
-    freeTipsRunning = false;
-  }
-}
-setInterval(() => void postFreeTips().catch((err) => console.error("Tipy do kanála zadarmo zlyhali:", err)), 5 * 60 * 1000);
 
 /** Skutočné tipy a tikety (to, čo vidia členovia a štatistiky). */
 async function settlePendingTips(): Promise<void> {

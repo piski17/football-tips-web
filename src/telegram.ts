@@ -24,19 +24,10 @@ function plural(n: number, one: string, few: string, many: string): string {
 }
 
 const TELEGRAM_BOT_TOKEN = process.env.TELEGRAM_BOT_TOKEN;
-// Súkromný (členský) kanál pre platiacich – od 15. 11. 2026 „TipRadar · VIP Klub“ (Michal ho založil, ID zapísané
-// v kóde, aby sa nemuselo meniť v Renderi; prebíja staré premenné TELEGRAM_CHAT_ID_PLATINUM / _PREMIUM).
-const VIP_KLUB_CHAT_ID = "-1004363377204";
-const TELEGRAM_CHAT_ID_PREMIUM = VIP_KLUB_CHAT_ID || process.env.TELEGRAM_CHAT_ID_PLATINUM || process.env.TELEGRAM_CHAT_ID_PREMIUM;
-const TELEGRAM_CHAT_ID_VIP = process.env.TELEGRAM_CHAT_ID_VIP;
-// VIP chat (skupina pre všetkých členov). Bot v nej musí byť administrátor s právom pozývať.
-const TELEGRAM_CHAT_ID_VIPCHAT = process.env.TELEGRAM_CHAT_ID_VIPCHAT;
-// Bezplatný kanál: TELEGRAM_CHAT_ID_FREE (napr. -100… alebo @nazovkanala). Ak chýba a kanál je verejný,
-// použije sa názov z TELEGRAM_FREE_CHANNEL_URL (https://t.me/nazovkanala → @nazovkanala).
-// 26. 11. 2026 21:10 (Michal): kanál zadarmo (FREE) NATRVALO VYPNUTÝ – server doň neposiela nič (ani pri zapnutých
-// členských kanáloch). Zapnúť späť = FREE_CHANNEL_DISABLED na false.
-const FREE_CHANNEL_DISABLED = true;
-const TELEGRAM_CHAT_ID_FREE = FREE_CHANNEL_DISABLED ? "" : process.env.TELEGRAM_CHAT_ID_FREE || freeChatFromUrl(process.env.TELEGRAM_FREE_CHANNEL_URL);
+// 6. 12. 2026 (Michal): TipRadar už nie je pre klientov – všetky kanály (zadarmo, Členovia / VIP Klub, Chat členov)
+// zrušené. Ostáva JEDEN kanál, kam server sám posiela výsledky Michalových tipov a ranné vyhodnotenie dňa.
+// Render: TELEGRAM_CHAT_ID_VYSLEDKY (ID kanála, napr. -100…). Bez nej server do žiadneho kanála nič neposiela.
+const RESULTS_CHAT_ID = (process.env.TELEGRAM_CHAT_ID_VYSLEDKY || "").trim();
 
 /**
  * Odkaz na kanál v akomkoľvek tvare z Renderu („https://t.me/tipradar“, „t.me/tipradar“, „@tipradar“, „tipradar“)
@@ -49,11 +40,6 @@ export function normalizeTelegramUrl(raw?: string): string | undefined {
   return "https://t.me/" + m[1];
 }
 
-function freeChatFromUrl(url?: string): string | undefined {
-  const m = /^https?:\/\/(?:www\.)?t\.me\/([A-Za-z][A-Za-z0-9_]{3,})\/?$/.exec(normalizeTelegramUrl(url) || "");
-  if (!m || /bot$/i.test(m[1])) return undefined;
-  return "@" + m[1];
-}
 
 import { translateTeamName } from "./teamNamesSk";
 export { translateTeamName };
@@ -78,31 +64,26 @@ export function translateNamesInText(text: string | undefined, homeOriginal: str
 
 export type TelegramTarget = "premium" | "vip" | "both" | "free";
 
-/** Je to správa v bezplatnom kanáli? (aj pre tipy poslané skôr, než sa začal ukladať príznak sentFree) */
+/** Je to správa v kanáli výsledkov? */
 export function isFreeChat(chatId: string | number): boolean {
-  return !!TELEGRAM_CHAT_ID_FREE && String(chatId) === String(TELEGRAM_CHAT_ID_FREE);
+  return !!RESULTS_CHAT_ID && String(chatId) === RESULTS_CHAT_ID;
 }
 
-/** Súkromný členský kanál (alebo starý VIP kanál) – tipy poslané sem sa rátajú členom do členstva (aj do garancie). */
-export function isMemberChannel(chatId: string | number): boolean {
-  const id = String(chatId);
-  return (!!TELEGRAM_CHAT_ID_PREMIUM && id === String(TELEGRAM_CHAT_ID_PREMIUM)) || (!!TELEGRAM_CHAT_ID_VIP && id === String(TELEGRAM_CHAT_ID_VIP));
+/** Členské kanály sú zrušené (6. 12. 2026) – tipy sa členom nerátajú podľa kanála. */
+export function isMemberChannel(_chatId: string | number): boolean {
+  return false;
 }
 export function memberChannelConfigured(): boolean {
-  return !!(TELEGRAM_CHAT_ID_PREMIUM || TELEGRAM_CHAT_ID_VIP);
+  return false;
 }
 
+/** Tipy pred zápasom sa do Telegramu už neposielajú (6. 12. 2026) – kanál je len na výsledky. */
 export function isTelegramEnabled(): boolean {
-  return Boolean(TELEGRAM_BOT_TOKEN && (TELEGRAM_CHAT_ID_PREMIUM || TELEGRAM_CHAT_ID_VIP || TELEGRAM_CHAT_ID_FREE));
+  return false;
 }
 
-/** Ktoré kanály sú reálne nastavené (na zobrazenie voľby vo formulári). */
 export function availableTelegramTargets(): ("premium" | "vip" | "free")[] {
-  const targets: ("premium" | "vip" | "free")[] = [];
-  if (TELEGRAM_CHAT_ID_PREMIUM) targets.push("premium");
-  if (TELEGRAM_CHAT_ID_VIP) targets.push("vip");
-  if (TELEGRAM_CHAT_ID_FREE) targets.push("free");
-  return targets;
+  return [];
 }
 
 function escapeHtml(text: string): string {
@@ -178,49 +159,16 @@ function minOddsLine(tip: SavedTip): string {
   return `✅ Minimálny kurz, pri ktorom tip odporúčam hrať: <b>${fmtNum(min, 2)}</b>\n`;
 }
 
-/**
- * Hlavný vypínač kanálov (15. 11. 2026, Michal): kým je vypnutý, do žiadneho kanála/skupiny TipRadaru
- * (kanál zadarmo, Členovia, Chat členov, starý VIP) neodíde nič – tipy, výsledky, vyhodnotenie dňa ani oznamy.
- * Súkromné správy bota (záujemcovia, upozornenia adminovi, členom osobne) fungujú ďalej.
- * Zapína sa v app.tipradar.eu → Nástroje → „Telegram kanály“ (uložené v meta „telegramChannelsOn“).
- * Kým sa nastavenie po štarte nenačíta, platí vypnuté.
- */
-let channelsOn = false;
-export function setTelegramChannelsOn(on: boolean): void {
-  channelsOn = on;
-}
-export function telegramChannelsOn(): boolean {
-  return channelsOn;
-}
-/** Kanál zadarmo má vlastný vypínač (15. 11. 2026, Michal: „od dnes posielať tipy do FREE“). */
-let freeOn = false;
-export function setTelegramFreeOn(on: boolean): void {
-  freeOn = on;
-}
-export function telegramFreeOn(): boolean {
-  return freeOn || channelsOn;
-}
-function isChannelChat(chatId: string | number): boolean {
-  const id = String(chatId);
-  return [TELEGRAM_CHAT_ID_PREMIUM, TELEGRAM_CHAT_ID_VIP, TELEGRAM_CHAT_ID_VIPCHAT, TELEGRAM_CHAT_ID_FREE].some((c) => !!c && String(c) === id);
-}
-
-async function sendToChat(chatId: string, text: string, force = false): Promise<number | null> {
-  const freeAllowed = freeOn && !!TELEGRAM_CHAT_ID_FREE && String(chatId) === String(TELEGRAM_CHAT_ID_FREE);
-  if (!channelsOn && !force && !freeAllowed && isChannelChat(chatId)) {
-    console.log("Telegram kanály sú vypnuté – správa do kanála sa neposiela.");
-    return null;
-  }
+async function sendToChat(chatId: string, text: string): Promise<number | null> {
+  if (!TELEGRAM_BOT_TOKEN || !chatId) return null;
   try {
     const res = await axios.post(
       `https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage`,
-      // protect_content: členovia nemôžu tipy preposielať, kopírovať ani ukladať (vo free kanáli môžu – nech sa šíri).
       // link_preview_options: bez veľkého náhľadu stránky pod správou.
       {
         chat_id: chatId,
         text,
         parse_mode: "HTML",
-        protect_content: chatId !== TELEGRAM_CHAT_ID_FREE,
         link_preview_options: { is_disabled: true },
       },
       { timeout: 10000 }
@@ -238,12 +186,8 @@ async function sendToChat(chatId: string, text: string, force = false): Promise<
  * ("premium", "vip", alebo "both" - obidva naraz). Vráti zoznam presne
  * odoslaných správ (kanál + ID správy) na prípadné neskoršie zmazanie.
  */
-function resolveChatIds(target: TelegramTarget): string[] {
-  const chatIds: string[] = [];
-  if ((target === "premium" || target === "both") && TELEGRAM_CHAT_ID_PREMIUM) chatIds.push(TELEGRAM_CHAT_ID_PREMIUM);
-  if ((target === "vip" || target === "both") && TELEGRAM_CHAT_ID_VIP) chatIds.push(TELEGRAM_CHAT_ID_VIP);
-  if (target === "free" && TELEGRAM_CHAT_ID_FREE) chatIds.push(TELEGRAM_CHAT_ID_FREE);
-  return chatIds;
+function resolveChatIds(_target: TelegramTarget): string[] {
+  return []; // 6. 12. 2026: tipy ani oznámenia sa do kanálov neposielajú – len výsledky cez sendFreeResult
 }
 
 export async function sendTipToTelegram(
@@ -259,10 +203,7 @@ export async function sendTipToTelegram(
   const sent: { chatId: string; messageId: number }[] = [];
 
   for (const chatId of chatIds) {
-    let text = buildMessageText(tip, headerOverride, chatId === TELEGRAM_CHAT_ID_VIP, strong);
-    if (chatId === TELEGRAM_CHAT_ID_FREE) {
-      text += `\n\n${freeSeatsLine ? freeSeatsLine + "\n" : ""}👉 Členstvo: <a href="https://tipradar.eu/clenstvo?utm_source=telegram">tipradar.eu</a>`;
-    }
+    const text = buildMessageText(tip, headerOverride, false, strong) + (freeSeatsLine ? `\n\n${freeSeatsLine}` : "");
     const messageId = await sendToChat(chatId, text);
     if (messageId) sent.push({ chatId, messageId });
   }
@@ -308,33 +249,9 @@ export async function sendTipResultToTelegram(
   return sent;
 }
 
-/** Je nastavený bezplatný kanál? */
-/**
- * Trvalé pozývacie odkazy do kanála zadarmo podľa zdroja (23. 11. 2026, Michal: „Instagram / Web / Reklama“).
- * Bez limitu a bez dátumu konca. Telegram pri každom odkaze ukazuje, koľko ľudí sa cez neho pridalo
- * (kanál → Spravovať kanál → Pozývacie odkazy). Bot musí byť v kanáli administrátor s právom pozývať.
- */
-export async function createFreeInviteLink(name: string): Promise<string> {
-  if (!TELEGRAM_BOT_TOKEN || !TELEGRAM_CHAT_ID_FREE) throw new Error("Kanál zadarmo nie je na serveri nastavený.");
-  try {
-    const res = await axios.post(
-      `https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/createChatInviteLink`,
-      { chat_id: TELEGRAM_CHAT_ID_FREE, name: name.slice(0, 32) },
-      { timeout: 10000 }
-    );
-    const link = res.data?.result?.invite_link;
-    if (!link) throw new Error("Telegram nevrátil odkaz.");
-    return link;
-  } catch (err: any) {
-    const reason = err?.response?.data?.description ?? err?.message ?? String(err);
-    throw new Error(/not enough rights|CHAT_ADMIN_REQUIRED/i.test(reason)
-      ? "Bot v kanáli nemá právo pozývať používateľov (kanál → Administrátori → bot → zapni „Pridávať odberateľov“)."
-      : reason);
-  }
-}
-
+/** Je nastavený kanál výsledkov? */
 export function freeChannelConfigured(): boolean {
-  return Boolean(TELEGRAM_BOT_TOKEN && TELEGRAM_CHAT_ID_FREE);
+  return Boolean(TELEGRAM_BOT_TOKEN && RESULTS_CHAT_ID);
 }
 
 /** Bilancia v bezplatnom kanáli od začiatku zverejňovania (1 tip = vklad 1 jednotka). */
@@ -361,10 +278,6 @@ export function tipUnits(tip: SavedTip): number {
 export function freeBalanceLine(b: FreeBalance): string {
   return `📊 Naše tipy od ${dayShort(b.from)}: <b>✅ ${plural(b.won, "výherný", "výherné", "výherných")} · ❌ ${plural(b.lost, "prehraný", "prehrané", "prehraných")}</b>`;
 }
-
-const FREE_FOOTER =
-  `📊 Všetky výsledky: <a href="https://tipradar.eu/vysledky?utm_source=telegram">tipradar.eu/vysledky</a>\n` +
-  `◆ Tipy pred zápasom dostávajú členovia: <a href="https://tipradar.eu/clenstvo?utm_source=telegram">tipradar.eu/clenstvo</a>`;
 
 /**
  * Výsledok tipu do bezplatného kanála (1. 11. 2026, Michal: „budú tam všetky výsledky od dnes“).
@@ -401,25 +314,15 @@ export async function sendFreeResult(tip: SavedTip, balance: FreeBalance): Promi
       (tip.leagueName ? `🏆 ${escapeHtml(tip.leagueName)}\n` : "") +
       `📊 ${escapeHtml(tip.market)}: <b>${escapeHtml(translateNamesInText(tip.selection, tip.homeTeam, tip.awayTeam))}</b>`;
   }
-  const text = `${head}\n\n${body}\n${oddsTxt}\n\n${freeBalanceLine(balance)}\n\n${FREE_FOOTER}`;
-  const messageId = await sendToChat(TELEGRAM_CHAT_ID_FREE!, text);
-  return messageId ? [{ chatId: TELEGRAM_CHAT_ID_FREE!, messageId }] : [];
+  const text = `${head}\n\n${body}\n${oddsTxt}\n\n${freeBalanceLine(balance)}`;
+  const messageId = await sendToChat(RESULTS_CHAT_ID, text);
+  return messageId ? [{ chatId: RESULTS_CHAT_ID, messageId }] : [];
 }
 
 /** Vyhodnotenie celého dňa do bezplatného kanála – keď sú všetky tipy dňa dohrané. */
 export async function sendFreeDaySummary(tips: SavedTip[], day: string, balance: FreeBalance): Promise<boolean> {
   if (!freeChannelConfigured()) return false;
-  return (await sendToChat(TELEGRAM_CHAT_ID_FREE!, buildFreeDaySummaryText(tips, day, balance))) !== null;
-}
-
-/**
- * Jednorazové doplnenie histórie do kanála zadarmo (15. 11. 2026, Michal: „pridať tipy od 1. 11.“).
- * Posiela sa len na Michalovo ťuknutie v appke, preto ide aj pri vypnutom hlavnom vypínači kanálov.
- */
-export async function sendFreeHistoryMessage(text: string): Promise<{ chatId: string; messageId: number } | null> {
-  if (!freeChannelConfigured()) return null;
-  const messageId = await sendToChat(TELEGRAM_CHAT_ID_FREE!, text, true);
-  return messageId ? { chatId: TELEGRAM_CHAT_ID_FREE!, messageId } : null;
+  return (await sendToChat(RESULTS_CHAT_ID, buildFreeDaySummaryText(tips, day, balance))) !== null;
 }
 
 export function buildFreeDaySummaryText(tips: SavedTip[], day: string, balance: FreeBalance): string {
@@ -427,7 +330,7 @@ export function buildFreeDaySummaryText(tips: SavedTip[], day: string, balance: 
     .replace(/ \(\d+ %\)\n/, "\n") // bez percent – na webe aj tu len počty a jednotky
     .replace(
     /\n<i>Poctivá história – vrátane prehratých tipov\.<\/i>$/,
-    `${freeBalanceLine(balance)}\n\n<i>Poctivá história – vrátane prehratých tipov.</i>\n\n${FREE_FOOTER}`
+    `${freeBalanceLine(balance)}\n\n<i>Poctivá história – vrátane prehratých tipov.</i>`
   );
 }
 
@@ -510,12 +413,10 @@ const LANDING_URL = "https://tipradar.eu";
 const CONTACT_URL = `https://t.me/${TELEGRAM_CONTACT_USERNAME}`;
 const WELCOME_TEXT =
   `👋 Ahoj, tu je <b>TipRadar</b> – futbalové tipy podložené štatistikou.\n\n` +
-  `Všetko podstatné nájdete na webe. Tipy a výsledky zadarmo posielam do kanála. S otázkou mi pokojne napíšte osobne.\n\n` +
+  `Všetko podstatné nájdete na webe. S otázkou mi pokojne napíšte osobne.\n\n` +
   `🔎 <b>Opýtajte sa radaru:</b> napíšte mi zápas, napríklad <i>Arsenal – Chelsea</i>, a pošlem vám, čo o ňom hovoria čísla.`;
 function mainMenuKeyboard() {
-  const freeUrl = normalizeTelegramUrl(process.env.TELEGRAM_FREE_CHANNEL_URL);
   const rows: { text: string; url: string }[][] = [];
-  if (freeUrl) rows.push([{ text: "📢 Tipy zadarmo (Telegram kanál)", url: freeUrl }]);
   rows.push([{ text: "📊 Výsledky tipov", url: `${LANDING_URL}/vysledky` }]);
   rows.push([{ text: "⭐ Členstvo", url: `${LANDING_URL}/clenstvo` }]);
   rows.push([{ text: "❓ Časté otázky", url: `${LANDING_URL}/otazky` }]);
@@ -946,8 +847,9 @@ export async function redeemPayment(token: string, chatId: number | string, from
   const until = paidUntil(term, start);
   const tips = PAY_TERMS[term].tips;
   const name = personName(from);
-  const channel = await createInviteLink(TELEGRAM_CHAT_ID_PREMIUM, name);
-  const chat = await createInviteLink(TELEGRAM_CHAT_ID_VIPCHAT, name); // VIP chat majú všetci členovia
+  // 6. 12. 2026: členské kanály zrušené – pozvánky sa nevytvárajú.
+  const channel: string | null = null;
+  const chat: string | null = null;
   const buttons = [
     ...(channel ? [[{ text: "◆ Vstúpiť do členského kanála", url: channel }]] : []),
     ...(chat ? [[{ text: "💬 Vstúpiť do chatu členov", url: chat }]] : []),
