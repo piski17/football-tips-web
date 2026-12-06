@@ -327,7 +327,7 @@ function basicAuth(req: Request, res: Response, next: NextFunction): void {
     return;
   }
 
-  res.set("WWW-Authenticate", 'Basic realm="TipRadar"');
+  res.set("WWW-Authenticate", TIPRION_HOSTS.includes((req.hostname || "").toLowerCase()) ? 'Basic realm="TIPRION"' : 'Basic realm="TipRadar"');
   res.status(401).send("Autentifikácia zlyhala.");
 }
 
@@ -386,6 +386,10 @@ app.use((req, res, next) => {
   if (TIPREX_HOSTS.includes(host) && !req.path.startsWith("/api/tiprex-public/")) { res.redirect(301, "https://tiprion.com/"); return; }
   if (!TIPRION_HOSTS.includes(host)) { next(); return; }
   if (req.path.startsWith("/api/tiprex-public/")) { next(); return; }
+  // 6. 12. 2026 (Michal): vlastná appka TIPRION na tiprion.com/app (heslo ako app.tipradar.eu) – len stránka TIPRION, jej bank a API.
+  const isBank = req.path === "/bank" || req.path === "/bank/" || req.path === "/api/virtual-bank";
+  if (isBank && String(req.query.src ?? "") !== "tiprex") { res.status(404).end(); return; }
+  if (isBank || req.path === "/app" || req.path === "/app/" || req.path === "/api/tiprex" || req.path === "/favicon.svg") { next(); return; }
   if (req.method !== "GET" && req.method !== "HEAD") { res.status(404).end(); return; }
   if (req.path === "/" || req.path === "/index.html") {
     res.set("Cache-Control", "no-cache"); res.sendFile(path.join(TIPRION_LANDING, "index.html"));
@@ -2661,7 +2665,10 @@ app.get(["/instagram", "/instagram/"], (_req, res) => {
 });
 
 // ---- TIPREX (/tiprex) – samostatný model pre zahraničie, skúška od 18. 11. 2026 (src/tiprex.ts) ----
-app.get(["/tiprion", "/tiprion/", "/tiprex", "/tiprex/", "/verdiq", "/verdiq/"], (_req, res) => {
+// 6. 12. 2026 (Michal): TIPRION už nie je v Nástrojoch TipRadaru – má vlastnú appku na tiprion.com/app; staré adresy tam presmerujú.
+app.get(["/tiprion", "/tiprion/", "/tiprex", "/tiprex/", "/verdiq", "/verdiq/"], (_req, res) => { res.redirect(302, "https://tiprion.com/app"); });
+app.get(["/app", "/app/"], (req, res, next) => {
+  if (!TIPRION_HOSTS.includes((req.hostname || "").toLowerCase())) { next(); return; }
   res.set("Cache-Control", "no-cache");
   res.sendFile(path.join(__dirname, "..", "public", "tiprex.html"));
 });
