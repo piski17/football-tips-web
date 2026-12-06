@@ -4,7 +4,7 @@ import axios from "axios";
 import { cachedRedis } from "./upstashCache";
 import { scannedFixtures, isTopBook, FixtureOdds, fetchFixtureOdds } from "./surebets";
 import { findOdds, marketProbabilityDetail, MarketOdds } from "./oddsMatcher";
-import { settleFixtureBets, statsRecheckDue } from "./tipEvaluator";
+import { settleFixtureBets } from "./tipEvaluator";
 
 // TIPREX (18. 11. 2026, Michal: „nový projekt vyhodnocovania stávok pre zahraničný trh, nie to isté ako TipRadar,
 // špeciálny model, kurzy od 1,70, viac tipov denne“). Samostatný model (názov TIPREX = tip + rex, kráľ tipov, Michal 18. 11.; pracovne VERDIQ).
@@ -76,8 +76,6 @@ export interface TiprexPick {
   recheck?: { pass: boolean; odds?: number; reason?: string; at: string };
   status: "pending" | "won" | "lost" | "void";
   settledAt?: string;
-  /** 6. 12. 2026: štatistikový tip bol 24 h po výkope ešte raz prekontrolovaný v API. */
-  statsRechecked?: boolean;
   /** 6. 12. 2026: kedy Michal poslal tip do Telegram kanála TIPRION (tlačidlo v app.tiprion.com). */
   sentAt?: string;
 }
@@ -548,40 +546,10 @@ export async function settleTiprex(): Promise<number> {
         done += picks.length;
       } catch { /* skúsi sa znova o 15 minút */ }
     }
-    // 6. 12. 2026: raz za hodinu prekontrolovať štatistikové tipy 24 h po výkope (API štatistiky po zápase dopĺňa).
-    if (Date.now() - lastStatsRecheck >= 60 * 60 * 1000) {
-      lastStatsRecheck = Date.now();
-      await recheckTiprexStats().catch(() => {});
-    }
   } finally {
     settling = false;
   }
   return done;
-}
-
-let lastStatsRecheck = 0;
-async function recheckTiprexStats(): Promise<number> {
-  const due = (await listPicksRaw("done")).filter((p) => (p.status === "won" || p.status === "lost") && statsRecheckDue(p.market, p.matchDate, p.statsRechecked));
-  const byFixture = new Map<number, TiprexPick[]>();
-  for (const p of due) byFixture.set(p.fixtureId, [...(byFixture.get(p.fixtureId) ?? []), p]);
-  let changed = 0;
-  for (const [, picks] of [...byFixture].slice(0, 20)) {
-    try {
-      const out = await settleFixtureBets(picks[0], picks);
-      if (!out) continue;
-      picks.forEach((p, i) => {
-        // „vrátené“ pri kontrole = API štatistiky nemá / zlyhalo – pôvodný výsledok ostáva
-        if ((out[i] === "won" || out[i] === "lost") && out[i] !== p.status) {
-          console.log(`TIPREX kontrola štatistík: ${p.homeTeam} – ${p.awayTeam} ${p.market} ${p.selection}: ${p.status} → ${out[i]}`);
-          p.status = out[i];
-          changed++;
-        }
-        p.statsRechecked = true;
-      });
-      await savePicks("done", picks);
-    } catch { /* ďalší zápas */ }
-  }
-  return changed;
 }
 
 // ---------- Súhrn pre stránku /tiprex ----------

@@ -49,7 +49,7 @@ import { newModelInputs } from "./newModel";
 import { computeMarketHealth, marketChangesText, clvOf, CLV_TIE } from "./marketHealth";
 import { LeaguePreset, SavedTip } from "./types";
 import { saveTip, listTips, updateTip, deleteTip, clearAllTips, splitMarketText, restoreBelow160AndBand70Once, moveLateAddsOnce, restoreLateMovedOnce, returnStrictFailedOnce, moveStrictFailedBackOnce, moveSameTypeOnce, SAME_TYPE_KEY_1123, moveOldFoulTipsOnce, moveFoulPossWatchOnce, deleteAutoFoulPossOnce, moveLmFoulsToWatchOnce, restoreLmFoulsOnce, retroApplyRules1121Once, deleteFoulWatchOnce, deleteAllFoulWatchOnce, deleteConferenceTipsOnce, restoreHcpTypeOnce, deleteWatch1122Once, syncBand65Trial, restoreDeletedWatchOnce } from "./tipsStore";
-import { computeTicketStatus, settleBet, settleFixtureBets, tipHasStartedMatch, MATCH_STARTED_MESSAGE, buildTipEdit, statsRecheckDue, isStatsMarket } from "./tipEvaluator";
+import { computeTicketStatus, settleBet, settleFixtureBets, tipHasStartedMatch, MATCH_STARTED_MESSAGE, buildTipEdit, isStatsMarket } from "./tipEvaluator";
 import {
   sendTipToTelegram,
   deleteTelegramMessages,
@@ -3581,26 +3581,6 @@ async function settlePendingTips(): Promise<void> {
     } catch (err) {
       // jeden tip nesmie zastaviť vyhodnotenie ostatných
       console.error(`Tip ${tip.id} sa nepodarilo vyhodnotiť:`, err);
-    }
-  }
-
-  // 6. 12. 2026: štatistikové tipy (karty, rohy, strely…) sa 24 h po výkope ešte raz prekontrolujú – API štatistiky
-  // po zápase dopĺňa (Overenie vyhodnotenia našlo 4 tipy „karty pod“, ktoré sa vyhodnotili príliš skoro).
-  // Ručne opravené tipy sa nemenia; na „vrátené“ sa pri kontrole nemení (to by bola len chyba API).
-  const recheck = tips.filter((t) => !(t.legs && t.legs.length) && !t.edited && typeof t.fixtureId === "number"
-    && (t.status === "won" || t.status === "lost") && statsRecheckDue(t.market, t.matchDate, t.statsRechecked)).slice(0, 30);
-  for (const tip of recheck) {
-    try {
-      const settled = await settleBet(tip as any);
-      if (!settled) continue; // štatistiky ešte nie sú – skúsi sa o 15 minút
-      const patch: Partial<SavedTip> = { statsRechecked: true };
-      if ((settled.status === "won" || settled.status === "lost") && settled.status !== tip.status) {
-        patch.status = settled.status;
-        console.log(`Kontrola štatistík: ${tip.homeTeam} – ${tip.awayTeam} ${tip.market} ${tip.selection}: ${tip.status} → ${settled.status}`);
-      }
-      await updateTip(tip.id, patch);
-    } catch (err) {
-      console.error(`Tip ${tip.id} sa nepodarilo prekontrolovať:`, err);
     }
   }
 }
