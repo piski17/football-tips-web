@@ -339,6 +339,8 @@ export async function settleBet(
   }
 
   const wentToExtraTime = result.status !== "FT";
+  // 6. 12. 2026: štatistiky (karty, rohy…) sa vyhodnocujú až pár hodín po zápase – hneď po skončení ich API ešte dopĺňa.
+  if (!wentToExtraTime && statsTooFresh(bet.market, bet.matchDate)) return null;
 
   let corners: number | null = null;
   let cards: number | null = null;
@@ -393,6 +395,32 @@ export async function settleBet(
 }
 
 const STATS_RETRY_MS = 2 * 24 * 60 * 60 * 1000;
+
+/**
+ * 6. 12. 2026 (Overenie vyhodnotenia – 4 tipy „karty pod“ vyhodnotené ako výhra, API neskôr ukázalo viac kariet):
+ * API-Football štatistiky (karty, rohy, strely…) a udalosti (druhá žltá) po zápase ešte niekoľko hodín dopĺňa.
+ * Štatistikové tipy sa preto vyhodnocujú až 4 hodiny po výkope (≈ 2 hodiny po konci zápasu)
+ * a raz po 24 hodinách sa ešte prekontrolujú (statsRecheckDue).
+ */
+export const STATS_SETTLE_DELAY_MS = 4 * 60 * 60 * 1000;
+export const STATS_RECHECK_AFTER_MS = 24 * 60 * 60 * 1000;
+const STATS_RECHECK_UNTIL_MS = 7 * 24 * 60 * 60 * 1000;
+export function isStatsMarket(market: string): boolean {
+  return STATS_MARKETS.includes(market) || CARD_HALF_MARKETS.includes(market);
+}
+function statsTooFresh(market: string, matchDate?: string): boolean {
+  if (!isStatsMarket(market)) return false;
+  const kickoff = matchDate ? new Date(matchDate).getTime() : NaN;
+  return !isNaN(kickoff) && Date.now() - kickoff < STATS_SETTLE_DELAY_MS;
+}
+/** Vyhodnotený štatistikový tip, ktorý sa má ešte raz prekontrolovať (24 h – 7 dní po výkope). */
+export function statsRecheckDue(market: string, matchDate: string | undefined, alreadyRechecked: boolean | undefined): boolean {
+  if (alreadyRechecked || !isStatsMarket(market)) return false;
+  const kickoff = matchDate ? new Date(matchDate).getTime() : NaN;
+  if (isNaN(kickoff)) return false;
+  const age = Date.now() - kickoff;
+  return age >= STATS_RECHECK_AFTER_MS && age < STATS_RECHECK_UNTIL_MS;
+}
 function statsMissingTooEarly(market: string, wentToExtraTime: boolean, matchDate?: string): boolean {
   if (wentToExtraTime) return false; // pri predĺžení sa štatistiky tipy vracajú zámerne
   if (!STATS_MARKETS.includes(market) && !CARD_HALF_MARKETS.includes(market) && market !== "Góly v 1. polčase" && market !== "Góly v 2. polčase" && market !== "Výsledok 1. polčasu") return false;
@@ -484,6 +512,8 @@ export async function settleFixtureBets(
   }
   if (!FINISHED_STATUSES.includes(result.status) || result.homeGoals == null || result.awayGoals == null) return null;
   const wentToExtraTime = result.status !== "FT";
+  // 6. 12. 2026: štatistiky až pár hodín po zápase (pozri STATS_SETTLE_DELAY_MS) – celý zápas počká.
+  if (!wentToExtraTime && bets.some((b) => statsTooFresh(b.market, fixture.matchDate))) return null;
   const needStats = !wentToExtraTime && bets.some((b) => STATS_MARKETS.includes(b.market));
   const stats = needStats ? await getFixtureCornersAndCards(fixture.fixtureId) : null;
   const cardHalves = !wentToExtraTime && bets.some((b) => CARD_HALF_MARKETS.includes(b.market)) ? await getFixtureYellowCardHalves(fixture.fixtureId) : null;

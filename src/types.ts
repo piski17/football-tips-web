@@ -388,6 +388,8 @@ export interface SavedTip {
   archived?: boolean;
   /** Výsledok alebo kurz bol ručne opravený v histórii. */
   edited?: boolean;
+  /** 6. 12. 2026: štatistikový tip (karty, rohy…) bol 24 h po výkope ešte raz prekontrolovaný v API. */
+  statsRechecked?: boolean;
   /**
    * Kontrola po zverejnení zostáv (25. 10. 2026): tip sa ~60 min pred výkopom prepočíta
    * s potvrdenými zostavami. ok = tip stále spĺňa pravidlá (dôvera, hodnota, rozpor).
