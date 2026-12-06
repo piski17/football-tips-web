@@ -63,6 +63,8 @@ td.num, th.num { text-align: right; }
 .daytabs button, .send { font: 600 14px var(--body, inherit); border-radius: 999px; padding: 8px 16px; cursor: pointer; border: 1px solid var(--line); background: transparent; color: var(--text); }
 .daytabs button.on { background: var(--gold); color: #14110C; border-color: var(--gold); }
 .daytabs button.on .muted { color: #4A443B !important; }
+.daytabs select { font: inherit; font-size: 14px; font-weight: 600; border-radius: 999px; padding: 8px 14px; border: 1px solid var(--line); background: var(--section, #14120F); color: var(--text); min-width: 230px; }
+.daytabs button:disabled { opacity: .35; cursor: default; }
 .match { border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; margin-bottom: 10px; }
 .match .mh { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 8px; }
 .match .mh b { font-size: 17px; }
@@ -77,9 +79,9 @@ td.num, th.num { text-align: right; }
 <div class="wrap">
   <a class="back" href="https://app.tipradar.eu/">← TipRadar</a>
   <div class="brand"><svg class="mark" viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="tpg" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#C9A24A"/><stop offset="1" stop-color="#F6DFA0"/></linearGradient></defs><path d="M22 92 L58 62 L96 26" stroke="url(#tpg)" stroke-width="3.2" stroke-linecap="round" fill="none" opacity=".55"/><path d="M22 79 C23.7 89.1 24.9 90.3 35 92 C24.9 93.7 23.7 94.9 22 105 C20.3 94.9 19.1 93.7 9 92 C19.1 90.3 20.3 89.1 22 79Z" fill="url(#tpg)"/><path d="M58 45 C60.2 58.3 61.7 59.8 75 62 C61.7 64.2 60.2 65.7 58 79 C55.8 65.7 54.3 64.2 41 62 C54.3 59.8 55.8 58.3 58 45Z" fill="url(#tpg)"/><path d="M96 3 C99.0 20.9 101.1 23.0 119 26 C101.1 29.0 99.0 31.1 96 49 C93.0 31.1 90.9 29.0 73 26 C90.9 23.0 93.0 20.9 96 3Z" fill="url(#tpg)"/></svg><h1>TIP<span class="gold">RION</span></h1><em>Hunting value.</em></div>
-  <p class="lead">Nový samostatný model pre zahraničný trh (skúška od 18. 11. 2026). S tipmi TipRadaru nesúvisí. Tipy sa vyberajú, ukladajú a vyhodnocujú úplne samé. Klientom ich posielaš ty – tlačidlom v časti Dnes. Tu sleduješ, či model zarába.</p>
+  <p class="lead">Nový samostatný model pre zahraničný trh (skúška od 18. 11. 2026). S tipmi TipRadaru nesúvisí. Tipy sa vyberajú, ukladajú a vyhodnocujú úplne samé. Klientom ich posielaš ty – tlačidlom v časti Tipy na poslanie. Tu sleduješ, či model zarába.</p>
 
-  <section class="panel" id="todayPanel"><h2>Dnes – tipy na poslanie</h2>
+  <section class="panel" id="todayPanel"><h2>Tipy na poslanie</h2>
     <p class="muted small" style="margin:-4px 0 12px">Tipy TIPRION vybrané pre klientov (asi hodinu pred výkopom). Kliknutím na „Poslať do Telegramu“ ho pošleš do kanála TIPRION – v angličtine, s kurzom presne ako ho TIPRION vyhodnocuje.</p>
     <div class="daytabs" id="dayTabs"></div>
     <div id="todayList"><p class="muted">Načítavam…</p></div>
@@ -128,16 +130,26 @@ function aggRows(list, label) {
 
 
 // 6. 12. 2026 (Michal): menu „Dnes“ – zápasy dňa s tipmi TIPRION a tlačidlo Poslať do Telegramu
-let LAST = null, DAY = 0;
+let LAST = null, DAYK = "";
 const skKey = (dt0) => dt0.toLocaleDateString("sv-SE", { timeZone: "Europe/Bratislava" });
 function renderToday() {
   const d = LAST; if (!d) return;
-  const base = new Date();
-  const keys = [-1, 0, 1].map((o) => skKey(new Date(base.getTime() + o * 86400000)));
-  const names = ["Včera", "Dnes", "Zajtra"];
-  document.getElementById("dayTabs").innerHTML = keys.map((k, i) => `<button class="${i - 1 === DAY ? "on" : ""}" data-o="${i - 1}">${names[i]} <span class="muted small">${day(k)}</span></button>`).join("");
-  document.querySelectorAll("#dayTabs button").forEach((b) => b.onclick = () => { DAY = +b.dataset.o; renderToday(); });
-  const key = keys[DAY + 1];
+  // 6. 12. 2026 (Michal): výber ľubovoľného dňa od začiatku TIPRION (18. 11. 2026) po zajtrajšok
+  const START = "2026-11-18";
+  const todayK = skKey(new Date());
+  const keys = [];
+  for (let t = new Date(todayK + "T12:00:00Z").getTime() + 86400000; ; t -= 86400000) { const k = new Date(t).toISOString().slice(0, 10); if (k < START) break; keys.push(k); }
+  if (!DAYK) DAYK = todayK;
+  const cnt = {}; for (const p of d.picks) { const k = skKey(new Date(p.matchDate)); cnt[k] = (cnt[k] || 0) + 1; }
+  const label = (k) => (k === todayK ? "Dnes – " : k === keys[0] ? "Zajtra – " : "") + day(k) + (cnt[k] ? ` (${cnt[k]} ${cnt[k] === 1 ? "tip" : cnt[k] < 5 ? "tipy" : "tipov"})` : " (bez tipov)");
+  const i = keys.indexOf(DAYK);
+  document.getElementById("dayTabs").innerHTML = `<button data-s="1" ${i >= keys.length - 1 ? "disabled" : ""} aria-label="Starší deň">◀</button>` +
+    `<select id="daySel">${keys.map((k) => `<option value="${k}" ${k === DAYK ? "selected" : ""}>${label(k)}</option>`).join("")}</select>` +
+    `<button data-s="-1" ${i <= 0 ? "disabled" : ""} aria-label="Novší deň">▶</button>` + (DAYK !== todayK ? `<button data-today="1">Dnes</button>` : "");
+  document.getElementById("daySel").onchange = (e) => { DAYK = e.target.value; renderToday(); };
+  document.querySelectorAll("#dayTabs button").forEach((b) => b.onclick = () => { DAYK = b.dataset.today ? todayK : keys[keys.indexOf(DAYK) + +b.dataset.s] || DAYK; renderToday(); });
+  const key = DAYK;
+  const DAY = key === todayK ? 0 : key > todayK ? 1 : -1;
   const tm = (iso) => new Date(iso).toLocaleTimeString("sk-SK", { timeZone: "Europe/Bratislava", hour: "2-digit", minute: "2-digit" });
   const list = d.picks.filter((p) => skKey(new Date(p.matchDate)) === key).sort((a, b) => a.matchDate.localeCompare(b.matchDate));
   const groups = new Map();
@@ -154,7 +166,7 @@ function renderToday() {
         return `<div class="tiprow"><div>${esc(p.market)}: <b>${esc(p.selection)}</b> <span class="muted small">kurz</span> <b>${nf(p.odds)}</b> <span class="muted small">· šanca ${Math.round(p.p)} %</span>${res}</div>${btn}</div>`;
       }).join("") + `</div>`;
   }).join("");
-  if (!html) html = `<p class="muted">${DAY === 0 ? "Dnes zatiaľ žiadny tip. Tipy pribúdajú asi hodinu pred výkopom." : DAY > 0 ? "Na zajtra ešte nie sú tipy – vyberajú sa asi hodinu pred výkopom." : "Včera nebol žiadny tip."}</p>`;
+  if (!html) html = `<p class="muted">${DAY === 0 ? "Dnes zatiaľ žiadny tip. Tipy pribúdajú asi hodinu pred výkopom." : DAY > 0 ? "Na zajtra ešte nie sú tipy – vyberajú sa asi hodinu pred výkopom." : "V tento deň nebol žiadny tip."}</p>`;
   if (waiting) html += `<p class="muted small">Ešte ${waiting} ${waiting === 1 ? "dnešný zápas čaká" : waiting < 5 ? "dnešné zápasy čakajú" : "dnešných zápasov čaká"} na analýzu – stránka sa obnovuje sama každé 2 minúty.</p>`;
   document.getElementById("todayList").innerHTML = html;
   document.querySelectorAll("#todayList .send").forEach((b) => b.onclick = async () => {
