@@ -655,8 +655,17 @@ export async function tiprexPublicStats() {
     const a = byMonth.get(m) ?? agg(); add(a, p); byMonth.set(m, a);
   }
   const t = fin(total);
+  // 6. 12. 2026: graf zisku na tiprion.com – súčet jednotiek po dňoch (od najstaršieho)
+  const perDay = new Map<string, number>();
+  for (const p of done) {
+    const g = p.status === "won" ? p.odds - 1 : p.status === "lost" ? -1 : 0;
+    const k = skDay(p.matchDate); perDay.set(k, (perDay.get(k) ?? 0) + g);
+  }
+  let run = 0;
+  const series = [...perDay].sort((a, b) => a[0].localeCompare(b[0])).map(([d, g]) => { run += g; return { d, u: Math.round(run * 100) / 100 }; });
   return {
     startedAt: "2026-11-18",
+    series,
     total: { n: t.n, won: t.won, lost: t.lost, void: t.void, profit: t.profit, hit: t.hit, avgOdds: t.avgOdds, clvPlus: t.clvPlus, clvN: t.clvN },
     byMonth: [...byMonth].map(([k, a]) => ({ key: k, ...fin(a) })).sort((x, y) => y.key.localeCompare(x.key)).map((r) => ({ key: r.key, n: r.n, won: r.won, profit: r.profit })),
     recent: done.slice(0, 30).map((p) => ({

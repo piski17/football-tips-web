@@ -132,6 +132,30 @@ input::placeholder { color: var(--faint); }
 footer { border-top: 1px solid var(--line); padding: 40px 0 56px; color: var(--faint); font-size: 14px; }
 footer .wrap { display: flex; justify-content: space-between; gap: 24px; flex-wrap: wrap; }
 footer .age { display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; border: 2px solid var(--faint); font-weight: 800; font-size: 12px; color: var(--muted); margin-right: 10px; vertical-align: middle; }
+/* 6. 12. 2026: vylepšenie – živé čísla, graf, Prečo TIPRION, ukážka Telegramu */
+.facts span { display: block; }
+.ck span { display: block; }
+.chart { margin-top: 18px; background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 20px 22px 14px; text-align: left; }
+.chart-head { display: flex; justify-content: space-between; align-items: baseline; color: var(--muted); font-size: 14px; margin-bottom: 10px; }
+.chart-head b { font: 800 26px var(--display); letter-spacing: -.02em; }
+#chart { width: 100%; height: 220px; display: block; }
+.chart-foot { display: flex; justify-content: space-between; gap: 10px; color: var(--faint); font-size: 12.5px; margin-top: 8px; }
+@media (max-width: 640px) { #chart { height: 160px; } .chart-foot span:nth-child(2) { display: none; } }
+.why { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 44px; text-align: left; }
+@media (max-width: 860px) { .why { grid-template-columns: 1fr; } }
+.wcard { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 26px; }
+.wcard b { display: block; font: 700 19px var(--display); letter-spacing: -.02em; margin-bottom: 8px; }
+.wcard p { margin: 0; color: var(--muted); font-size: 15.5px; }
+.tg-wrap { display: grid; grid-template-columns: 1fr 380px; gap: 56px; align-items: center; text-align: left; }
+.tg-wrap h2, .tg-wrap .sub, .tg-wrap .eyebrow { margin-left: 0 !important; text-align: left !important; justify-content: flex-start !important; }
+@media (max-width: 860px) { .tg-wrap { grid-template-columns: 1fr; gap: 32px; text-align: center; } .tg-wrap h2, .tg-wrap .sub { margin-left: auto !important; text-align: center !important; } .tg-wrap .eyebrow { justify-content: center !important; } .phone { margin: 0 auto; } }
+.phone { width: 100%; max-width: 380px; background: #0E1621; border: 1px solid var(--line2); border-radius: 28px; padding: 14px 14px 22px; }
+.ph-top { display: flex; align-items: center; gap: 10px; padding: 4px 6px 14px; border-bottom: 1px solid rgba(255,255,255,.06); margin-bottom: 14px; }
+.ph-top b { display: block; font-size: 15px; } .ph-top small { color: #7D8B99; font-size: 12.5px; }
+.ph-av { width: 40px; height: 40px; border-radius: 50%; background: #0A0A0B; border: 1px solid var(--line2); display: grid; place-items: center; }
+.ph-av svg { width: 26px; height: 26px; }
+.bubble { position: relative; background: #182533; border-radius: 16px 16px 16px 4px; padding: 14px 16px 22px; font-size: 14.5px; line-height: 1.5; color: #E9EEF2; }
+.bubble .time { position: absolute; right: 12px; bottom: 6px; font-size: 11px; color: #7D8B99; }
 </style>
 </head>
 <body>
@@ -159,6 +183,7 @@ footer .age { display: inline-grid; place-items: center; width: 34px; height: 34
     <div class="links">
       <a class="hide-m" href="#how">How it works</a>
       <a class="hide-m" href="#results">Results</a>
+      <a class="hide-m" href="#telegram">Telegram</a>
       <a class="btn sm" href="#join">Get early access</a>
     </div>
   </div>
@@ -173,22 +198,22 @@ footer .age { display: inline-grid; place-items: center; width: 34px; height: 34
       <p class="lead">A few tips a day, an hour before kick-off. Only when our model and the sharpest market in the world both agree the odds are too high.</p>
       <a class="btn" href="#join">Get early access</a>
       <div class="facts">
-        <div><b>1.70+</b>odds</div>
-        <div><b>34</b>leagues</div>
-        <div><b>100 %</b>results public</div>
+        <div><b id="hN">1.70+</b><span id="hNs">odds</span></div>
+        <div><b id="hW">34</b><span id="hWs">leagues</span></div>
+        <div><b id="hP" class="pos">100 %</b><span id="hPs">results public</span></div>
       </div>
     </div>
     <aside class="ticket" aria-label="Example of a TIPRION tip">
-      <span class="tag">Example tip</span>
-      <div class="t-head"><span>Premier League</span><span>Kick-off 16:00</span></div>
-      <div class="t-match">Brighton – Brentford</div>
+      <span class="tag" id="tTag">Example tip</span>
+      <div class="t-head"><span id="tLeague">Premier League</span><span id="tWhen">Kick-off 16:00</span></div>
+      <div class="t-match" id="tMatch">Brighton – Brentford</div>
       <div class="t-pick">
-        <div><small>Total goals</small><b>Over 2.5</b></div>
-        <div class="t-odds g">1.90</div>
+        <div><small id="tMarket">Total goals</small><b id="tSel">Over 2.5</b></div>
+        <div class="t-odds g" id="tOdds">1.90</div>
       </div>
       <div class="checks">
-        <div class="ck"><b>Model</b>value +8 %</div>
-        <div class="ck"><b>Market</b>Pinnacle agrees</div>
+        <div class="ck"><b>Model</b><span id="tCk1">value +8 %</span></div>
+        <div class="ck"><b>Market</b><span id="tCk2">Pinnacle agrees</span></div>
       </div>
       <div class="t-foot"><span>Stake: 1–2 % of bankroll</span><span>3 bookmakers checked</span></div>
     </aside>
@@ -219,7 +244,47 @@ footer .age { display: inline-grid; place-items: center; width: 34px; height: 34
       <div class="kpi"><small>Profit</small><b id="kP">–</b><span>1 unit per tip</span></div>
       <div class="kpi"><small>Average odds</small><b id="kO">–</b><span id="kC">&nbsp;</span></div>
     </div>
+    <div class="chart" id="chartBox" hidden>
+      <div class="chart-head"><span>Profit since the start</span><b id="chartEnd"></b></div>
+      <svg id="chart" viewBox="0 0 1000 260" preserveAspectRatio="none" role="img" aria-label="Cumulative profit in units"></svg>
+      <div class="chart-foot"><span id="chartFrom"></span><span>1 unit staked on every tip</span><span id="chartTo"></span></div>
+    </div>
     <div class="table-wrap"><table id="recent"><tr><td class="muted">Loading the latest results…</td></tr></table></div>
+  </div>
+</section>
+
+<section class="s" id="why">
+  <div class="wrap">
+    <div class="eyebrow"><svg aria-hidden="true"><use href="#star"/></svg>Why TIPRION</div>
+    <h2>Not gut feeling. <span class="g">Proof.</span></h2>
+    <div class="why">
+      <div class="wcard"><b>Checked by the sharpest market</b><p>Every tip must also pass Pinnacle – the bookmaker professional bettors trust most. If the market disagrees, we stay out.</p></div>
+      <div class="wcard"><b id="wClv">Odds from 1.70</b><p id="wClvP">No short-priced favourites. We only tip where the odds are higher than the real chance – that is where long-term profit comes from.</p></div>
+      <div class="wcard"><b>Every result in public</b><p>Wins and losses are recorded automatically after each match. No deleted tips, no cherry-picking.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="s" id="telegram">
+  <div class="wrap tg-wrap">
+    <div class="tg-text">
+      <div class="eyebrow"><svg aria-hidden="true"><use href="#star"/></svg>On your phone</div>
+      <h2>Straight to <span class="g">Telegram.</span></h2>
+      <p class="sub">About an hour before kick-off you get the match, the pick, the odds and the stake. Open your bookmaker, place it, done.</p>
+    </div>
+    <div class="phone" aria-label="Example Telegram message">
+      <div class="ph-top"><span class="ph-av"><svg aria-hidden="true"><use href="#mark"/></svg></span><div><b>TIPRION</b><small>channel</small></div></div>
+      <div class="bubble">
+        <b>⭐ TIPRION TIP</b><br><br>
+        ⚽ <b>Brighton – Brentford</b><br>
+        🏆 Premier League · kick-off 16:00 CET<br><br>
+        🎯 Total goals: <b>Over 2.5</b><br>
+        💰 Odds: <b>1.90</b><br>
+        📊 Stake: 1–2 % of your bankroll<br><br>
+        <i>18+ · Bet responsibly.</i>
+        <span class="time">15:02</span>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -262,6 +327,46 @@ footer .age { display: inline-grid; place-items: center; width: 34px; height: 34
   var MARK = { won: "✓", lost: "✕", void: "↺" };
   fetch("/api/tiprex-public/stats", { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (d) {
     var t = d.total || {};
+    // živé čísla v úvode
+    if (t.n) {
+      document.getElementById("hN").textContent = t.n; document.getElementById("hNs").textContent = "tips so far";
+      document.getElementById("hW").textContent = Math.round(t.won / t.n * 100) + " %"; document.getElementById("hWs").textContent = "won";
+      var hp = document.getElementById("hP"); hp.textContent = units(t.profit); hp.className = t.profit >= 0 ? "pos" : "neg"; document.getElementById("hPs").textContent = "profit";
+    }
+    if (t.clvN >= 30 && t.clvPlus >= 55) { // až keď je to podložené dosť tipmi
+      document.getElementById("wClv").textContent = "We beat the closing line " + t.clvPlus + " % of the time";
+      document.getElementById("wClvP").textContent = "The odds we give usually drop before kick-off. That is the clearest sign of real value, not luck.";
+    }
+    // posledný vyhodnotený tip namiesto ukážky
+    var L = (d.recent || [])[0];
+    if (L) {
+      document.getElementById("tTag").textContent = L.status === "won" ? "Latest tip · won ✓" : L.status === "lost" ? "Latest tip · lost ✕" : "Latest tip · void";
+      document.getElementById("tLeague").textContent = L.league;
+      document.getElementById("tWhen").textContent = dt(L.date);
+      document.getElementById("tMatch").textContent = L.home + " – " + L.away;
+      document.getElementById("tMarket").textContent = L.market;
+      document.getElementById("tSel").textContent = L.selection;
+      document.getElementById("tOdds").textContent = fmt(L.odds);
+      document.getElementById("tCk1").textContent = "found value"; document.getElementById("tCk2").textContent = "Pinnacle agreed";
+    }
+    // graf zisku
+    var S = d.series || [];
+    if (S.length > 1) {
+      var pts = [{ d: S[0].d, u: 0 }].concat(S), W = 1000, H = 260, pad = 14;
+      var us = pts.map(function (x) { return x.u; }), mn = Math.min(0, Math.min.apply(null, us)), mx = Math.max(1, Math.max.apply(null, us));
+      var X = function (i) { return i / (pts.length - 1) * W; }, Y = function (u) { return pad + (mx - u) / (mx - mn) * (H - pad * 2); };
+      var line = pts.map(function (x, i) { return (i ? "L" : "M") + X(i).toFixed(1) + " " + Y(x.u).toFixed(1); }).join(" ");
+      var last = pts[pts.length - 1].u;
+      document.getElementById("chart").innerHTML =
+        '<defs><linearGradient id="cg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E3C27A" stop-opacity=".35"/><stop offset="1" stop-color="#E3C27A" stop-opacity="0"/></linearGradient></defs>' +
+        '<line x1="0" x2="' + W + '" y1="' + Y(0) + '" y2="' + Y(0) + '" stroke="rgba(255,255,255,.18)" stroke-dasharray="6 6" vector-effect="non-scaling-stroke"/>' +
+        '<path d="' + line + ' L' + W + ' ' + Y(mn) + ' L0 ' + Y(mn) + 'Z" fill="url(#cg)"/>' +
+        '<path d="' + line + '" fill="none" stroke="#E3C27A" stroke-width="2.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>';
+      var ce = document.getElementById("chartEnd"); ce.textContent = units(last); ce.className = last >= 0 ? "pos" : "neg";
+      var dd = function (k) { return new Date(k + "T12:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "short" }); };
+      document.getElementById("chartFrom").textContent = dd(S[0].d); document.getElementById("chartTo").textContent = dd(S[S.length - 1].d);
+      document.getElementById("chartBox").hidden = false;
+    }
     document.getElementById("kN").textContent = t.n || 0;
     document.getElementById("kW").textContent = t.n ? t.won + " / " + t.n : "–";
     document.getElementById("kWs").textContent = t.n ? Math.round(t.won / t.n * 100) + " % hit rate" : "first results soon";
