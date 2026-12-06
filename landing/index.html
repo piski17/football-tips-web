@@ -466,8 +466,7 @@ const drawRows = () => {
   $('#rows').innerHTML = recent.slice(0, shown).map(r => {
     const c = r.status === 'won' ? 'w' : r.status === 'lost' ? 'l' : 'v';
     const ic = c === 'w' ? '✓' : c === 'l' ? '✕' : '–';
-    const k = r.half ? 0.5 : 1; // polovičná výhra / prehra (štvrtinový handicap)
-    const u = c === 'w' ? (r.odds ? '+' + fmt((r.odds - 1) * k, 2) + ' j.' : 'vyšiel') : c === 'l' ? '−' + fmt(k, 2) + ' j.' : 'vrátené';
+    const u = c === 'w' ? (r.odds ? '+' + fmt(r.odds - 1, 2) + ' j.' : 'vyšiel') : c === 'l' ? '−1,00 j.' : 'vrátené';
     return `<div class="row"><span class="ic ${c}" aria-label="${c === 'w' ? 'vyšiel' : c === 'l' ? 'nevyšiel' : 'vrátené'}">${ic}</span><div><b>${esc(r.match)}</b><small>${esc(r.bet)}${r.score ? ' · ' + esc(r.score) : ''}</small></div><span class="u ${c}">${esc(u)}<small>${esc(dayLabel(r.day))}${r.odds ? ' · kurz ' + fmt(r.odds, 2) : ''}</small></span></div>`;
   }).join('');
   $('#more').hidden = shown >= recent.length;

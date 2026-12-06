@@ -501,36 +501,10 @@ export function goalMarketsTrackOnly(grid: number[][], ht: number[][], homeName:
 function fmtHcp(line: number): string {
   return `${line > 0 ? "+" : "−"}${Math.abs(line)}`;
 }
-/**
- * 6. 12. 2026 (Michal): štvrtinové hranice handicapu (−0,25, −0,75, −1,25, −1,75…) – vklad sa delí na dve
- * polovice: −0,75 = polovica na −0,5 a polovica na −1. Šanca (dôvera) tipu = šanca výhry, keď vrátenú polovicu
- * vkladu nerátame: (priemerná výhra oboch polovíc) / (1 − polovica šance na vrátenie). Takto platí rovnaký
- * vzorec hodnoty (šanca × kurz − 1) – je to zisk na skutočne riskované peniaze – a šanca domácich + hostí = 100 %.
- * joint(L) = šanca, že domáci s hranicou L skončia lepšie (rozdiel + L > 0).
- */
-function quarterJoint(joint: (homeLine: number) => number, L: number): number {
-  if (!isQuarterLine(L)) return joint(L);
-  const lo = L - 0.25, hi = L + 0.25;
-  const whole = Number.isInteger(lo) ? lo : hi; // jedna z polovíc má celú hranicu (−0,75 → −1)
-  const push = joint(whole + 0.5) - joint(whole); // rozdiel presne na celej hranici → polovica vrátená
-  const w = (joint(lo) + joint(hi)) / 2;
-  const d = 1 - push / 2;
-  return d > 0 ? w / d : w;
-}
-/** Hranica končí na ,25 alebo ,75. */
-function isQuarterLine(line: number): boolean {
-  return Math.abs(((Math.abs(line) * 4) % 2) - 1) < 1e-6;
-}
-/** Jednoduché vysvetlenie štvrtinovej hranice pre tím s hranicou line. */
-function quarterNote(line: number): string {
-  const lo = line - 0.25, hi = line + 0.25;
-  const f = (x: number) => fmtHcp(x).replace(".", ",");
-  return `vklad sa delí napoly na ${f(lo)} a ${f(hi)} – keď vyjde len jedna polovica a druhá sa vráti, je to polovičná výhra (alebo polovičná prehra).`;
-}
-/** Hranice handicapu pre analýzu bez kurzov (z pohľadu domácich), x,5 a pri góloch aj štvrtinové. */
+/** Hranice handicapu pre analýzu bez kurzov (z pohľadu domácich), len x,5. */
 const HCP_DEFAULT_LINES: Record<string, number[]> = {
   "Ázijský handicap": [-1.5, -0.5, 0.5, 1.5],
-  "Handicap": [-2.5, -1.75, -1.5, -1.25, -0.75, -0.5, -0.25, 0.25, 0.5, 0.75, 1.25, 1.5, 1.75, 2.5], // 21. 11. 2026: hranice ,5; 6. 12. 2026: aj štvrtinové
+  "Handicap": [-2.5, -1.5, -0.5, 0.5, 1.5, 2.5], // 21. 11. 2026: hranice ,5 (Barcelona −1,5 = výhra aspoň o 2)
   "Handicap – rohy": [-3.5, -2.5, -1.5, -0.5, 0.5, 1.5, 2.5, 3.5],
   "Handicap – karty": [-1.5, -0.5, 0.5, 1.5],
   "Handicap – strely na bránu": [-2.5, -1.5, -0.5, 0.5, 1.5, 2.5],
@@ -1485,7 +1459,7 @@ export function predictMatch(
     const addHcp = (market: string, category: string, joint: (homeLine: number) => number, note: string) => {
       const lines = hasOdds ? offeredHcpLines(marketOdds, market) : HCP_DEFAULT_LINES[market] ?? [];
       for (const homeLine of lines) {
-        const pHome = quarterJoint(joint, homeLine);
+        const pHome = joint(homeLine);
         if (!isFinite(pHome)) continue;
         const homeSide = pHome >= 0.5;
         const line = homeSide ? homeLine : -homeLine;
@@ -1494,7 +1468,7 @@ export function predictMatch(
           selection: `${homeSide ? fixture.homeTeam.name : fixture.awayTeam.name} ${fmtHcp(line)}`,
           probability: Math.round((homeSide ? pHome : 1 - pHome) * 1000) / 10,
           category,
-          explanation: `${note} Handicap ${homeSide ? fixture.homeTeam.name : fixture.awayTeam.name} ${fmtHcp(line)}: ${isQuarterLine(line) ? quarterNote(line) : "tím musí po pripočítaní hranice skončiť lepšie než súper."}${mmNote}`,
+          explanation: `${note} Handicap ${homeSide ? fixture.homeTeam.name : fixture.awayTeam.name} ${fmtHcp(line)}: tím musí po pripočítaní hranice skončiť lepšie než súper.${mmNote}`,
         });
       }
     };

@@ -1,4 +1,3 @@
-import { tipUnits as evalTipUnits } from "./tipEvaluator";
 import { recordLead, listLeads, updateLead, Lead } from "./leadsStore";
 import { addSubscriber, listSubscribers, updateSubscriber } from "./subscribersStore";
 import { paymentsEnabled, savePayment, getPayment, confirmBankPayment, cancelPayment, paidUntil, PAY_TERMS, PUBLIC_URL, Payment, Term, SellableTerm, SELLABLE_TERMS, termLabel, tierName, isTerm, planKeyTerm } from "./payments";
@@ -294,7 +293,7 @@ export async function sendTipResultToTelegram(
       .join("\n");
     text = `${header} (${plural(tip.legs.length, "tip", "tipy", "tipov")})\n\n${legsText}`;
   } else {
-    const header = tip.status === "won" ? (tip.half ? "✅ <b>POLOVIČNÁ VÝHRA</b> (polovica vkladu vrátená)" : "✅ <b>VÝHRA</b>") : tip.half ? "❌ <b>POLOVIČNÁ PREHRA</b> (polovica vkladu vrátená)" : "❌ <b>PREHRA</b>";
+    const header = tip.status === "won" ? "✅ <b>VÝHRA</b>" : "❌ <b>PREHRA</b>";
     text =
       `${header}\n\n` +
       `⚽ ${escapeHtml(translateTeamName(tip.homeTeam))} – ${escapeHtml(translateTeamName(tip.awayTeam))}\n` +
@@ -353,7 +352,9 @@ function dayShort(day: string): string {
 
 /** Zisk tipu v jednotkách pri vklade 1 j. (výhra = kurz − 1, prehra = −1, vrátený = 0). */
 export function tipUnits(tip: SavedTip): number {
-  return evalTipUnits(tip); // 6. 12. 2026: aj polovičná výhra / prehra (štvrtinové hranice handicapu)
+  if (tip.status === "won") return typeof tip.odds === "number" && tip.odds > 1 ? tip.odds - 1 : 0;
+  if (tip.status === "lost") return -1;
+  return 0;
 }
 
 /** Štatistika vo FREE kanáli (16. 11. 2026, Michal: „od 1. 11. ako naše výherné a prehrané“). */
@@ -833,7 +834,7 @@ export function buildDailyResultsText(tips: SavedTip[], day: string): string {
   const won = decided.filter((t) => t.status === "won").length;
   const pending = tips.filter((t) => t.status === "pending").length;
   const withOdds = decided.filter((t) => typeof t.odds === "number" && t.odds > 1);
-  const profit = withOdds.reduce((sum, t) => sum + tipUnits(t), 0);
+  const profit = withOdds.reduce((sum, t) => sum + (t.status === "won" ? t.odds! - 1 : -1), 0);
 
   let summary = "";
   if (decided.length > 0) {

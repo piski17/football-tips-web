@@ -315,15 +315,11 @@ export function isHcpBet(name: string, kind: HcpKind): boolean {
   return !/(corner|card|booking|shot|foul|offside)/.test(b);
 }
 function parseHcpValue(v: string): { side: "home" | "away"; line: number } | null {
-  // 6. 12. 2026 (Michal): aj štvrtinové hranice (−0,25, −0,75, −1,25…), ktoré ponúkajú SK stávkovky.
-  // Niektoré stávkovky ich píšu ako dvojicu „-0.5,-1“ – to je to isté ako −0,75.
-  const m = String(v).trim().match(/^(home|away)\s*([+-]?\d+(?:\.\d+)?)(?:\s*,\s*([+-]?\d+(?:\.\d+)?))?$/i);
+  const m = String(v).trim().match(/^(home|away)\s*([+-]?\d+(?:\.\d+)?)$/i);
   if (!m) return null;
-  const line = m[3] != null ? (parseFloat(m[2]) + parseFloat(m[3])) / 2 : parseFloat(m[2]);
-  if (!isFinite(line)) return null;
-  const frac = Math.abs(line) % 1;
-  if (Math.abs(frac - 0.5) > 0.001 && Math.abs(frac - 0.25) > 0.001 && Math.abs(frac - 0.75) > 0.001) return null; // x,5 a štvrtinové (celé nie)
-  return { side: m[1].toLowerCase() as "home" | "away", line: Math.round(line * 4) / 4 };
+  const line = parseFloat(m[2]);
+  if (!isFinite(line) || Math.abs((Math.abs(line) % 1) - 0.5) > 0.001) return null; // len x,5
+  return { side: m[1].toLowerCase() as "home" | "away", line };
 }
 /** Tip handicapu „Tím −1.5“ → strana a hranica. */
 export function parseHcpSelection(sel: string, homeTeam: string, awayTeam: string): { side: "home" | "away"; line: number } | null {
@@ -333,7 +329,7 @@ export function parseHcpSelection(sel: string, homeTeam: string, awayTeam: strin
   if (!side) return null;
   return { side, line: (m[2] === "+" ? 1 : -1) * parseFloat(m[3]) };
 }
-/** Hranice handicapu (x,5 a štvrtinové), ktoré stávkovky ponúkajú (z pohľadu domácich). */
+/** Polovičné hranice handicapu, ktoré stávkovky ponúkajú (z pohľadu domácich). */
 export function offeredHcpLines(odds: MarketOdds[] | undefined, market: string): number[] {
   const kind = HCP_MARKETS[market];
   if (!kind || !odds) return [];
