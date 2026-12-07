@@ -14,7 +14,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600&family=Sora:wght@600;700;800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 /* TIPRION (6. 12. 2026) – verejný anglický web tiprion.com. Farby a písmo podľa loga: čierna, biela, zlato; Sora + Figtree. Motív: hviezdy Orionovho pásu. */
 :root {
@@ -79,8 +79,10 @@ h1, h2, h3 { font-family: var(--display); letter-spacing: -0.03em; margin: 0; li
 /* nav */
 nav { position: sticky; top: 0; z-index: 20; background: rgba(10,10,11,.82); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-bottom: 1px solid var(--line); }
 nav .wrap { display: flex; align-items: center; justify-content: space-between; height: 68px; gap: 16px; }
-.brand { display: flex; align-items: center; gap: 8px; text-decoration: none; font: 800 22px var(--display); letter-spacing: -.03em; }
-.brand svg { width: 36px; height: 36px; margin-top: -4px; }
+.brand { display: flex; align-items: center; gap: 12px; text-decoration: none; font: 800 22px var(--display); letter-spacing: -.03em; }
+.brand img { width: 44px; height: 44px; display: block; }
+.brand .wm { font: 600 20px "Cinzel", Georgia, serif; letter-spacing: .26em; background: linear-gradient(135deg, #F6E7B8, #D9B46A 30%, #9C7634 58%, #E8CC8A 80%, #A8823F); -webkit-background-clip: text; background-clip: text; color: transparent; }
+@media (max-width: 640px) { .brand img { width: 38px; height: 38px; } .brand .wm { font-size: 17px; letter-spacing: .2em; } }
 .links { display: flex; gap: 26px; align-items: center; }
 .links a { text-decoration: none; color: var(--muted); font-weight: 500; font-size: 15px; }
 .links a:hover { color: var(--text); }
@@ -186,7 +188,7 @@ footer .age { display: inline-grid; place-items: center; width: 34px; height: 34
 .ph-top { display: flex; align-items: center; gap: 10px; padding: 4px 6px 14px; border-bottom: 1px solid rgba(255,255,255,.06); margin-bottom: 14px; }
 .ph-top b { display: block; font-size: 15px; } .ph-top small { color: #7D8B99; font-size: 12.5px; }
 .ph-av { width: 40px; height: 40px; border-radius: 50%; background: #0A0A0B; border: 1px solid var(--line2); display: grid; place-items: center; }
-.ph-av svg { width: 26px; height: 26px; }
+.ph-av img { width: 34px; height: 34px; display: block; }
 .bubble { position: relative; background: #182533; border-radius: 16px 16px 16px 4px; padding: 14px 16px 22px; font-size: 14.5px; line-height: 1.5; color: #E9EEF2; }
 .bubble .time { position: absolute; right: 12px; bottom: 6px; font-size: 11px; color: #7D8B99; }
 </style>
@@ -210,8 +212,8 @@ footer .age { display: inline-grid; place-items: center; width: 34px; height: 34
 <nav>
   <div class="wrap">
     <a class="brand" href="#top" aria-label="TIPRION home">
-      <svg aria-hidden="true"><use href="#mark"/></svg>
-      <span>TIP<span class="g">RION</span></span>
+      <img src="logo-crest.png" alt="" width="44" height="44">
+      <span class="wm">TIPRION</span>
     </a>
     <div class="links">
       <a class="hide-m" href="#how">How it works</a>
@@ -321,7 +323,7 @@ footer .age { display: inline-grid; place-items: center; width: 34px; height: 34
       <p class="sub">About an hour before kick-off you get the match, the pick, the odds and the stake. Open your bookmaker, place it, done.</p>
     </div>
     <div class="phone" aria-label="Example Telegram message">
-      <div class="ph-top"><span class="ph-av"><svg aria-hidden="true"><use href="#mark"/></svg></span><div><b>TIPRION</b><small>channel</small></div></div>
+      <div class="ph-top"><span class="ph-av"><img src="logo-crest.png" alt=""></span><div><b>TIPRION</b><small>channel</small></div></div>
       <div class="bubble">
         <b>⭐ TIPRION TIP</b><br><br>
         ⚽ <b>Brighton – Brentford</b><br>
