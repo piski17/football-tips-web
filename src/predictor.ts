@@ -296,6 +296,8 @@ const FOUL_MARKETS = ["Fauly", "Fauly domácich", "Fauly hostí"];
 const FOUL_LINE_SPAN = 3;
 /** 7. 12. 2026 (Michal): fauly zo vzájomných zápasov stačia aj 3 (najviac 5 najnovších za 3 roky), inak fauly tímov v tejto lige. */
 const FOULS_H2H_MIN = 3;
+/** 7. 12. 2026 (Michal): vzájomné vs. liga – pri rozdiele nad 4 fauly sa odhad zmieša 50/50. */
+const FOULS_MIX_DIFF = 4;
 const DEFAULT_LINES: Record<string, number[]> = {
   "Góly": [1.5, 2.5, 3.5],
   "Góly domácich": [0.5, 1.5, 2.5],
@@ -1198,10 +1200,15 @@ export function predictMatch(
   const foulsTeamH2H = (key: "homeFouls" | "awayFouls") => { const h = h2hPlain(key); return h && h.n >= 3 ? h : null; };
   let fouls: OverUnderMarket | undefined;
   if (extraStatsAvg?.homeFouls != null && extraStatsAvg?.awayFouls != null && (foulsFromH2H || foulsLeagueOk)) {
-    const base = foulsFromH2H ? foulsH2H!.avg : extraStatsAvg.homeFouls + extraStatsAvg.awayFouls;
+    const leagueFouls = extraStatsAvg.homeFouls + extraStatsAvg.awayFouls;
+    // 7. 12. 2026 (Michal, karta): keď sa priemer vzájomných zápasov líši od priemerov tímov v lige o viac ako
+    // FOULS_MIX_DIFF faulu, odhad = 50 % vzájomné + 50 % liga (jeden-dva „tvrdé“ vzájomné zápasy ho nevychýlia).
+    const foulsMixed = foulsFromH2H && Math.abs(foulsH2H!.avg - leagueFouls) > FOULS_MIX_DIFF;
+    const base = foulsFromH2H ? (foulsMixed ? (foulsH2H!.avg + leagueFouls) / 2 : foulsH2H!.avg) : leagueFouls;
     const expected = base * (referee?.foulsFactor ?? 1);
     h2hNotes.fauly = foulsFromH2H
-      ? `Fauly z posledných ${foulsH2H!.n} vzájomných zápasov: v priemere ${fmt1(foulsH2H!.avg)}.`
+      ? `Fauly z posledných ${foulsH2H!.n} vzájomných zápasov: v priemere ${fmt1(foulsH2H!.avg)}.` +
+        (foulsMixed ? ` Tímy v lige v priemere ${fmt1(leagueFouls)} – rozdiel je viac ako ${FOULS_MIX_DIFF}, preto odhad ${fmt1(base)} (polovica z každého).` : "")
       : `Vzájomných zápasov so štatistikou je menej ako 3 – fauly z posledných ${STAT_GAMES_FOR_FOULS} zápasov oboch tímov v tejto súťaži.`;
     const { over, under } = overdispersedOverUnder(expected, FOULS_LINE, VR.fouls);
     fouls = { expected, line: FOULS_LINE, over, under };
@@ -1453,7 +1460,9 @@ export function predictMatch(
     const rf = referee?.foulsFactor ?? 1;
     // 24. 11. 2026: fauly tímu tiež zo vzájomných zápasov (aspoň 3), inak z posledných zápasov v súťaži.
     const hfH = foulsTeamH2H("homeFouls"), afH = foulsTeamH2H("awayFouls");
-    const hf = (hfH && afH ? hfH.avg : extraStatsAvg!.homeFouls!) * rf, af = (hfH && afH ? afH.avg : extraStatsAvg!.awayFouls!) * rf;
+    // 7. 12. 2026: rovnaké zmiešanie 50/50 aj pri fauloch tímu (rozdiel nad polovicu FOULS_MIX_DIFF na tím).
+    const mixT = (h: number, l: number) => (Math.abs(h - l) > FOULS_MIX_DIFF / 2 ? (h + l) / 2 : h);
+    const hf = (hfH && afH ? mixT(hfH.avg, extraStatsAvg!.homeFouls!) : extraStatsAvg!.homeFouls!) * rf, af = (hfH && afH ? mixT(afH.avg, extraStatsAvg!.awayFouls!) : extraStatsAvg!.awayFouls!) * rf;
     addOverUnder("Fauly domácich", "fauly_timu", (line) => overdispersedOverUnder(hf, line, VRT.fouls), (line) =>
       `${fixture.homeTeam.name}: očakávané fauly ${fmt1(hf)} (aj s ohľadom na súpera), hranica ${line}.${refereeNote("fouls")}${mmNote}`,
       { mean: hf, varRatio: VRT.fouls }
