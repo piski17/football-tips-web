@@ -2211,12 +2211,7 @@ function renderDayTipsViewMain() {
       }${otherDate ? ` · <span class="gold">výsledky sú pre ${escapeHtml(dayKeyLabel(dayTips.date))}</span>` : ""}
     </p>
     ${(dayTips.failedList || []).length ? `<p class="muted small dt-failed">Neanalyzované: ${dayTips.failedList.map((x) => `<b>${escapeHtml(x.match)}</b> (${escapeHtml(x.why)})`).join(", ")}. Skús „Analyzovať znova“, často ide len o chvíľkový výpadok dát.</p>` : ""}
-    ${rows ? `<div class="dt-bulk">
-      <p class="small muted">Zadaj kurzy zo svojej stávkovky priamo do riadkov (Enter skočí na ďalší) a ulož všetky naraz. Uložia sa len tipy s kurzom, ktorý zadáš (kurz z API nie), a nie pod minimálnym kurzom.</p>
-      <div class="dt-bulk-row">
-        <button type="button" class="btn" id="dtBulkSave" disabled>Uložiť všetky s kurzom</button>
-      </div>
-    </div>${rows}` : `<div class="empty-card">${dayTips.time ? `Pri zápasoch o ${escapeHtml(dayTips.time)}` : "V tento deň"} nie je žiadny tip, ktorý by prešiel pravidlami (${WATCH_BELOW_LABEL} – 80${NB}% a kontrola kurzu).</div>`}`;
+    ${rows ? `${rows}` : `<div class="empty-card">${dayTips.time ? `Pri zápasoch o ${escapeHtml(dayTips.time)}` : "V tento deň"} nie je žiadny tip, ktorý by prešiel pravidlami (${WATCH_BELOW_LABEL} – 80${NB}% a kontrola kurzu).</div>`}`;
 
   bindDayTipsTimeBar();
   // − / + pri každom tipe: zbalený tip ukáže len zápas, tip a dôveru.
