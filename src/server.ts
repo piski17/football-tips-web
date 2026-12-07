@@ -3768,36 +3768,55 @@ async function autoFixturesFor(day: string): Promise<any[]> {
 }
 /**
  * Upozornenie pre Michala (31. 10. 2026): keď server pri automatickej analýze (~65 min pred výkopom) nájde tip,
- * ktorý prejde všetkými pravidlami pre klientov (68 – 80 %, kurz aspoň 1,60, hodnota, kontrola 60 / 40),
- * pošle mu ho do admin chatu na Telegrame (telefón aj počítač). Klientom sa nič neposiela.
+ * ktorý prejde všetkými pravidlami pre klientov, pošle mu ho do admin chatu na Telegrame (bot TipRadaru).
+ * 15. 11. 2026 vypnuté, 7. 12. 2026 (Michal: „ako pri TIPRION“) ZNOVA ZAPNUTÉ – správa príde 50 – 65 min
+ * pred výkopom, aby stihol zadať kurzy zo slovenských stávkoviek. Vypnúť = false.
  */
-// 15. 11. 2026 (Michal: „vypni aj tie“): upozornenia „Nový tip pre klientov“ do chatu s botom vypnuté. Zapnúť = true.
-const ADMIN_CLIENT_TIP_ALERTS = false;
-async function notifyAdminClientTips(fixture: any, bets: any[]): Promise<void> {
-  if (!ADMIN_CLIENT_TIP_ALERTS) return;
-  const ok = bets.filter(
+const ADMIN_CLIENT_TIP_ALERTS = true;
+function clientAlertBets(bets: any[]): any[] {
+  return bets.filter(
     (b) =>
       !b.strictFail && !b.watchBand && !b.watchOnly && !b.h2hAgainst &&
       typeof b.probability === "number" && b.probability >= clientMinProb(b.market) && b.probability <= MAX_PROBABILITY &&
       (typeof b.odds === "number" && b.odds > 1 ? b.odds >= clientMinOdds(b.market, b.probability) : typeof b.minOdds === "number"),
   );
-  if (!ok.length) return;
-  const need = (p: unknown) => (typeof p === "number" && p > 0 ? MIN_EXPECTED_VALUE / (p / 100) : 0);
+}
+function clientAlertText(fixture: any, ok: any[], test = false): string {
+  const need = (b: any, p: unknown) => (typeof p === "number" && p > 0 ? Math.max(clientMinEv(b.market), 1) / (p / 100) : 0);
   const fmt = (n: number) => n.toFixed(2).replace(".", ",");
   const home = translateTeamName(fixture.homeTeam.name);
   const away = translateTeamName(fixture.awayTeam.name);
+  const kick = new Date(fixture.date);
+  const mins = Math.max(0, Math.round((kick.getTime() - Date.now()) / 60000));
   const lines = ok
     .sort((a, b) => b.probability - a.probability)
     .map((b) => {
-      const min = Math.ceil(Math.max(MIN_ODDS, need(b.probability), need(b.strictProbability), typeof b.minOdds === "number" ? b.minOdds : 0) * 100) / 100;
-      const odds = typeof b.odds === "number" && b.odds > 1 ? `kurz ${fmt(b.odds)} (min. ${fmt(min)})` : `kurz zadaj zo stávkovky – aspoň ${fmt(min)}`;
+      const min = Math.ceil(Math.max(clientMinOdds(b.market, b.probability), need(b, b.probability), need(b, b.strictProbability), typeof b.minOdds === "number" ? b.minOdds : 0) * 100) / 100;
+      const odds = typeof b.odds === "number" && b.odds > 1 ? `kurz v API ${fmt(b.odds)} · hraj od ${fmt(min)}` : `kurz zadaj zo stávkovky – hraj od ${fmt(min)}`;
       return `• <b>${escapeTg(b.market)}: ${escapeTg(translateNamesInText(b.selection, fixture.homeTeam.name, fixture.awayTeam.name))}</b>\n   dôvera ${Math.round(b.probability)} % · ${odds}`;
     })
     .join("\n");
-  await notifyAdmin(
-    `🔔 <b>Nový tip pre klientov</b>\n${escapeTg(home)} – ${escapeTg(away)} · ${timeSk(new Date(fixture.date))}\n<i>${escapeTg(String(fixture.league?.name ?? ""))}</i>\n\n${lines}\n\nUlož ho v app.tipradar.eu (Tipy dňa alebo detail zápasu) a pošli klientom.`,
+  return (
+    `${test ? "🧪 <b>Skúšobné upozornenie</b> (ukážka)\n\n" : ""}🔔 <b>Tip TipRadaru</b>\n${escapeTg(home)} – ${escapeTg(away)}\n⏰ výkop ${timeSk(kick)}${test ? "" : ` (o ${mins} min)`}\n<i>${escapeTg(String(fixture.league?.name ?? ""))}</i>\n\n${lines}\n\n` +
+    `Vypíš kurzy zo slovenských stávkoviek (Tipsport, Fortuna, Niké) v app.tipradar.eu → Tipy dňa a ulož tip.`
   );
 }
+async function notifyAdminClientTips(fixture: any, bets: any[]): Promise<void> {
+  if (!ADMIN_CLIENT_TIP_ALERTS) return;
+  const ok = clientAlertBets(bets);
+  if (!ok.length) return;
+  await notifyAdmin(clientAlertText(fixture, ok));
+}
+/** 7. 12. 2026: tlačidlo v Nástrojoch – pošle ukážkové upozornenie, aby Michal videl, ako vyzerá a že chodí. */
+app.post("/api/admin/test-tip-alert", async (_req, res) => {
+  try {
+    const fixture = { homeTeam: { name: "Arsenal" }, awayTeam: { name: "Chelsea" }, date: new Date(Date.now() + 60 * 60000).toISOString(), league: { name: "Premier League" } };
+    const bets = [{ market: "Góly v zápase", selection: "Viac ako 2,5", probability: 74, odds: 1.62 }, { market: "Rohy v zápase", selection: "Viac ako 8,5", probability: 76, minOdds: 1.5 }];
+    const sent = await notifyAdmin(clientAlertText(fixture, bets, true));
+    if (!sent) throw new Error("Nepodarilo sa poslať – chýba TELEGRAM_BOT_TOKEN alebo TELEGRAM_ADMIN_CHAT_ID v Renderi.");
+    res.json({ ok: true });
+  } catch (err: any) { res.status(400).json({ error: err?.message || "Nepodarilo sa." }); }
+});
 function escapeTg(s: string): string {
   return String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 }

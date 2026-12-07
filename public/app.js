@@ -5356,6 +5356,21 @@ async function openVisits() {
   }
 }
 document.getElementById("openVisitsBtn").addEventListener("click", () => openVisits());
+// 7. 12. 2026: skúšobné upozornenie na tip (Telegram, bot TipRadaru)
+document.getElementById("testTipAlertBtn")?.addEventListener("click", async (e) => {
+  const btn = e.currentTarget;
+  const b = btn.querySelector("b");
+  btn.disabled = true;
+  try {
+    const r = await fetch("/api/admin/test-tip-alert", { method: "POST" });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.error || "Nepodarilo sa.");
+    b.textContent = "✓ Poslané – pozri Telegram";
+  } catch (err) {
+    b.textContent = "✕ " + (err.message || "Nepodarilo sa.");
+  }
+  setTimeout(() => { btn.disabled = false; b.textContent = "🔔 Skúšobné upozornenie"; }, 6000);
+});
 
 // ---- Pozývacie odkazy do kanála zadarmo podľa zdroja (23. 11. 2026, Michal) ----
 document.getElementById("freeLinksBtn")?.addEventListener("click", () => openFreeLinks());
