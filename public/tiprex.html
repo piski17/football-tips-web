@@ -201,10 +201,11 @@ const IG = (() => {
     ctx.fillStyle = "#F5F3EE"; ctx.font = `800 ${ts}px Sora`; ctx.fillText(p.awayTeam, W / 2, y + ts * 1.5 + 30);
     // tip + kurz
     const by = y + ts * 1.5 + (story ? 130 : 90), bh = story ? 230 : 200;
-    rr(ctx, cx + 40, by, cw - 80, bh, 26); ctx.fillStyle = "rgba(227,194,122,.09)"; ctx.fill(); ctx.strokeStyle = "rgba(227,194,122,.4)"; ctx.lineWidth = 2; ctx.stroke();
-    ctx.textAlign = "left"; ctx.fillStyle = "#A6A39B"; ctx.font = "600 24px Figtree"; ctx.fillText((p.marketEn || p.market).toUpperCase(), cx + 80, by + bh / 2 - 22);
+    const bw = p.status === "won", bl = p.status === "lost";
+    rr(ctx, cx + 40, by, cw - 80, bh, 26); ctx.fillStyle = bw ? "rgba(46,170,105,.32)" : bl ? "rgba(214,64,52,.32)" : "rgba(227,194,122,.09)"; ctx.fill(); ctx.strokeStyle = bw ? "rgba(74,222,155,.85)" : bl ? "rgba(255,122,107,.85)" : "rgba(227,194,122,.4)"; ctx.lineWidth = 2; ctx.stroke();
+    ctx.textAlign = "left"; ctx.fillStyle = bw || bl ? "#E4E1DA" : "#A6A39B"; ctx.font = "600 24px Figtree"; ctx.fillText((p.marketEn || p.market).toUpperCase(), cx + 80, by + bh / 2 - 22);
     ctx.fillStyle = "#F5F3EE"; const ss = fit(ctx, p.selectionEn || p.selection, "800 {s} Sora", 52, cw - 400); ctx.font = `800 ${ss}px Sora`; ctx.fillText(p.selectionEn || p.selection, cx + 80, by + bh / 2 + 40);
-    ctx.textAlign = "right"; ctx.fillStyle = "#A6A39B"; ctx.font = "600 24px Figtree"; ctx.fillText("ODDS", cx + cw - 80, by + bh / 2 - 22);
+    ctx.textAlign = "right"; ctx.fillStyle = bw || bl ? "#E4E1DA" : "#A6A39B"; ctx.font = "600 24px Figtree"; ctx.fillText("ODDS", cx + cw - 80, by + bh / 2 - 22);
     ctx.fillStyle = GOLD(ctx, cx + cw - 300, 0, cx + cw - 80, 0); ctx.font = "800 84px Sora"; ctx.fillText(Number(p.odds).toFixed(2), cx + cw - 76, by + bh / 2 + 52);
     // výsledok alebo vklad
     ctx.textAlign = "center"; const ry = by + bh + (story ? 110 : 80);
