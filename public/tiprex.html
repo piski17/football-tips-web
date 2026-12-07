@@ -73,6 +73,9 @@ td.num, th.num { text-align: right; }
 .send { background: linear-gradient(135deg, #F6DFA0, #C9A24A); color: #1A1406; border: 0; }
 .send.done { background: transparent; color: var(--good); border: 1px solid rgba(127,200,160,.4); }
 .send:disabled { opacity: .6; cursor: default; }
+/* 7. 12. 2026: stav vlastného Telegram bota TIPRION */
+.tgbar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 14px; color: var(--muted); background: var(--card); border: 1px solid var(--line2); border-radius: 12px; padding: 10px 14px; margin: 0 0 14px; }
+.tgbar b { color: var(--text); }
 /* 7. 12. 2026: obrázky tipu na Instagram */
 .tipbtns { display: flex; gap: 8px; flex-wrap: wrap; }
 .igb { font: 600 13.5px var(--body); border-radius: 999px; padding: 8px 14px; cursor: pointer; border: 1px solid var(--line); background: transparent; color: var(--text); }
@@ -96,6 +99,7 @@ td.num, th.num { text-align: right; }
 
   <section class="panel" id="todayPanel"><h2>Tipy na poslanie</h2>
     <p class="muted small" style="margin:-4px 0 12px">Tipy TIPRION vybrané pre klientov (asi hodinu pred výkopom). Kliknutím na „Poslať do Telegramu“ ho pošleš do kanála TIPRION – v angličtine, s kurzom presne ako ho TIPRION vyhodnocuje.</p>
+    <div class="tgbar" id="tgBar">Telegram: načítavam…</div>
     <div class="daytabs" id="dayTabs"></div>
     <div id="todayList"><p class="muted">Načítavam…</p></div>
   </section>
@@ -298,6 +302,24 @@ function renderToday() {
     } catch (err) { alert(err.message); b.disabled = false; b.textContent = old; }
   });
 }
+// 7. 12. 2026 (Michal): vlastný bot TIPRION – stav a pripojenie kanála jedným klikom
+async function loadTg() {
+  const bar = document.getElementById("tgBar");
+  try {
+    const t = await (await fetch("/api/tiprex/telegram", { cache: "no-store" })).json();
+    const bot = t.bot ? `@${esc(t.bot)}` : "–";
+    if (!t.ownBot) { bar.innerHTML = `⚠️ Vlastný bot TIPRION ešte nie je nastavený – v Renderi chýba <b>TIPRION_TELEGRAM_BOT_TOKEN</b>.`; return; }
+    bar.innerHTML = t.chat
+      ? `✅ Telegram: bot <b>${bot}</b> posiela do kanála <b>${esc(t.chat.title || t.chat.id)}</b> <button class="igb" id="tgConn">Pripojiť znova</button>`
+      : `Telegram: bot <b>${bot}</b> je pripravený. Pridaj ho do kanála TIPRION ako správcu a klikni → <button class="send" id="tgConn">Pripojiť kanál</button>`;
+    document.getElementById("tgConn").onclick = async (e) => {
+      e.target.disabled = true; e.target.textContent = "Hľadám kanál…";
+      try { const r = await fetch("/api/tiprex/telegram/connect", { method: "POST" }); const j = await r.json(); if (!r.ok) throw new Error(j.error); } catch (err) { alert(err.message); }
+      loadTg();
+    };
+  } catch (e) { bar.textContent = "Telegram: stav sa nepodarilo načítať."; }
+}
+loadTg();
 async function load() {
   const res = await fetch("/api/tiprex", { cache: "no-store" });
   const d = await res.json();

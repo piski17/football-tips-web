@@ -724,12 +724,54 @@ export function tiprexTelegramText(p: TiprexPick): string {
     "<i>18+ · Bet responsibly.</i>",
   ].join("\n");
 }
-/** Pošle tip do kanála TIPRION (TIPRION_TELEGRAM_CHAT_ID) a zapíše, kedy bol poslaný. */
+// 7. 12. 2026 (Michal): TIPRION má vlastného Telegram bota (TIPRION_TELEGRAM_BOT_TOKEN v Renderi).
+// Kanál sa pripojí sám tlačidlom v app.tiprion.com (getUpdates nového bota → uloží sa do Upstash),
+// netreba kopírovať ID do Renderu. TIPRION_TELEGRAM_CHAT_ID v Renderi má prednosť, ak je nastavené.
+const TG_CHAT_KEY = "tiprion_tg_chat";
+let tgChatMem: { id: string; title: string } | null = null;
+const tgToken = (): string | undefined => process.env.TIPRION_TELEGRAM_BOT_TOKEN || process.env.TELEGRAM_BOT_TOKEN;
+async function storedTgChat(): Promise<{ id: string; title: string } | null> {
+  if (process.env.TIPRION_TELEGRAM_CHAT_ID) return { id: process.env.TIPRION_TELEGRAM_CHAT_ID, title: "(z Renderu)" };
+  if (tgChatMem) return tgChatMem;
+  if (!useUpstash) return null;
+  try { const v = await redis(["GET", TG_CHAT_KEY]); tgChatMem = v ? JSON.parse(v) : null; } catch { /* nič */ }
+  return tgChatMem;
+}
+const tgApi = async (method: string, params: Record<string, unknown> = {}) => {
+  const token = tgToken(); if (!token) throw new Error("Na serveri chýba token bota (TIPRION_TELEGRAM_BOT_TOKEN).");
+  try { return (await axios.post(`https://api.telegram.org/bot${token}/${method}`, params, { timeout: 15000 })).data?.result; }
+  catch (err: any) { throw new Error("Telegram: " + (err?.response?.data?.description || err?.message || "neznáma chyba")); }
+};
+/** Stav Telegramu TIPRION pre appku: ktorý bot a ktorý kanál. */
+export async function tiprionTelegramStatus(): Promise<{ ownBot: boolean; bot: string | null; chat: { id: string; title: string } | null; error?: string }> {
+  const ownBot = !!process.env.TIPRION_TELEGRAM_BOT_TOKEN;
+  let bot: string | null = null, error: string | undefined;
+  try { const me = await tgApi("getMe"); bot = me?.username ?? null; } catch (e: any) { error = e.message; }
+  return { ownBot, bot, chat: await storedTgChat(), error };
+}
+/** Nájde kanál, do ktorého Michal pridal bota TIPRION ako správcu, a uloží ho. */
+export async function tiprionTelegramConnect(): Promise<{ id: string; title: string }> {
+  if (!process.env.TIPRION_TELEGRAM_BOT_TOKEN) throw new Error("Najprv vlož token nového bota do Renderu (TIPRION_TELEGRAM_BOT_TOKEN).");
+  const ups: any[] = (await tgApi("getUpdates", { allowed_updates: ["my_chat_member", "channel_post"], limit: 100 })) || [];
+  let found: { id: string; title: string } | null = null;
+  for (const u of ups) {
+    const m = u.my_chat_member, c = m?.chat ?? u.channel_post?.chat;
+    if (!c || c.type === "private") continue;
+    if (m && !["administrator", "member", "creator"].includes(m.new_chat_member?.status)) continue;
+    found = { id: String(c.id), title: c.title ?? "" };
+  }
+  if (!found) throw new Error("Bot zatiaľ nevidí žiadny kanál. Pridaj ho do kanála TIPRION ako správcu (s právom posielať správy) a skús znova. Ak už je pridaný, napíš do kanála ľubovoľnú správu a klikni znova.");
+  tgChatMem = found;
+  if (useUpstash) await redis(["SET", TG_CHAT_KEY, JSON.stringify(found)]);
+  return found;
+}
+
+/** Pošle tip do kanála TIPRION a zapíše, kedy bol poslaný. */
 export async function sendTiprexPick(id: string): Promise<TiprexPick> {
-  const token = process.env.TELEGRAM_BOT_TOKEN;
-  const chat = process.env.TIPRION_TELEGRAM_CHAT_ID;
-  if (!token) throw new Error("Na serveri chýba TELEGRAM_BOT_TOKEN.");
-  if (!chat) throw new Error("Telegram kanál TIPRION ešte nie je nastavený (v Renderi chýba TIPRION_TELEGRAM_CHAT_ID).");
+  const token = tgToken();
+  const chat = (await storedTgChat())?.id;
+  if (!token) throw new Error("Na serveri chýba token bota.");
+  if (!chat) throw new Error("Telegram kanál TIPRION ešte nie je pripojený – hore klikni na „Pripojiť kanál“.");
   const f = await findPick(id);
   if (!f) throw new Error("Tip sa nenašiel.");
   try {
