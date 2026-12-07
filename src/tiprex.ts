@@ -6,6 +6,7 @@ import { scannedFixtures, isTopBook, FixtureOdds, fetchFixtureOdds } from "./sur
 import { findOdds, marketProbabilityDetail, MarketOdds } from "./oddsMatcher";
 import { settleFixtureBets } from "./tipEvaluator";
 import { COUNTRY_NAME_SK } from "./teamNamesSk";
+import { notifyAdmin } from "./telegram";
 
 // TIPREX (18. 11. 2026, Michal: „nový projekt vyhodnocovania stávok pre zahraničný trh, nie to isté ako TipRadar,
 // špeciálny model, kurzy od 1,70, viac tipov denne“). Samostatný model (názov TIPREX = tip + rex, kráľ tipov, Michal 18. 11.; pracovne VERDIQ).
@@ -418,6 +419,13 @@ export async function recordTiprexPicks(
   }
   await savePicks("pending", chosen);
   analyzed.set(fixture.fixtureId, { at: now, picks: chosen.length });
+  // 7. 12. 2026 (Michal): upozornenie adminovi, že je nový tip TIPRION na poslanie klientom.
+  if (chosen.length) {
+    const ko = new Date(fixture.matchDate).toLocaleTimeString("sk-SK", { timeZone: "Europe/Bratislava", hour: "2-digit", minute: "2-digit" });
+    const e = (t: string) => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    const lines = chosen.map((pk) => `• ${e(pk.market)}: ${e(pk.selection)} @ ${pk.odds.toFixed(2).replace(".", ",")}`).join("\n");
+    void notifyAdmin(`⭐ <b>TIPRION – nový tip na poslanie</b>\n${e(fixture.homeTeam)} – ${e(fixture.awayTeam)}\n${e(fixture.league || f.league)} · výkop ${ko}\n${lines}\n\nPošli ho klientom: app.tiprion.com`).catch(() => {});
+  }
   return chosen.length;
 }
 
