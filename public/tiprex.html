@@ -280,9 +280,15 @@ function renderToday() {
     return `<div class="match"><div class="mh"><div><b>${esc(f.homeTeam)} – ${esc(f.awayTeam)}</b><br><span class="muted small">${esc(f.league)} · ${esc(f.country || "")}</span></div><div class="muted">výkop ${tm(f.matchDate)}</div></div>` +
       g.map((p) => {
         const res = p.status === "pending" ? "" : ` <span class="st ${p.status}">${ST[p.status]}</span>`;
-        const btn = p.sentAt
-          ? `<button class="send done" data-id="${esc(p.id)}" title="Klikni pre opätovné poslanie">✓ Poslané ${tm(p.sentAt)}</button>`
-          : `<button class="send" data-id="${esc(p.id)}">Poslať do Telegramu</button>`;
+        // 7. 12. 2026 (Michal): pred zápasom sa posiela tip, po vyhodnotení výsledok (obrázok RESULT, ako odpoveď na pôvodný tip)
+        const settled = p.status === "won" || p.status === "lost" || p.status === "void";
+        const btn = settled
+          ? (p.resultSentAt
+              ? `<button class="send done" data-id="${esc(p.id)}" title="Klikni pre opätovné poslanie">✓ Výsledok poslaný ${tm(p.resultSentAt)}</button>`
+              : `<button class="send" data-id="${esc(p.id)}">Poslať výsledok do Telegramu</button>`)
+          : p.sentAt
+            ? `<button class="send done" data-id="${esc(p.id)}" title="Klikni pre opätovné poslanie">✓ Poslané ${tm(p.sentAt)}</button>`
+            : `<button class="send" data-id="${esc(p.id)}">Poslať do Telegramu</button>`;
         return `<div class="tiprow"><div>${esc(p.market)}: <b>${esc(p.selection)}</b> <span class="muted small">kurz</span> <b>${nf(p.odds)}</b> <span class="muted small">· šanca ${Math.round(p.p)} %</span>${res}</div><div class="tipbtns"><button class="igb" data-ig="${esc(p.id)}">📷 Obrázok na IG</button>${btn}</div></div>`;
       }).join("") + `</div>`;
   }).join("");
@@ -291,13 +297,15 @@ function renderToday() {
   document.getElementById("todayList").innerHTML = html;
   document.querySelectorAll("#todayList [data-ig]").forEach((b) => b.onclick = () => { const p = LAST.picks.find((x) => x.id === b.dataset.ig); if (p) IG.open(p); });
   document.querySelectorAll("#todayList .send").forEach((b) => b.onclick = async () => {
-    if (b.classList.contains("done") && !confirm("Tento tip už bol poslaný. Poslať ho znova?")) return;
+    if (b.classList.contains("done") && !confirm("Toto už bolo poslané. Poslať znova?")) return;
     b.disabled = true; const old = b.textContent; b.textContent = "Posielam…";
     try {
-      const r = await fetch("/api/tiprex/send", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: b.dataset.id }) });
+      // 7. 12. 2026 (Michal): do Telegramu ide aj obrázok tipu (príspevok 4:5) s textom pod ním
+      let image; try { const pk = LAST.picks.find((x) => x.id === b.dataset.id); if (pk) image = (await IG.draw(pk, false)).toDataURL("image/jpeg", 0.9); } catch (e) { image = undefined; }
+      const r = await fetch("/api/tiprex/send", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: b.dataset.id, image }) });
       const j = await r.json();
       if (!r.ok) throw new Error(j.error || "Chyba");
-      const p = LAST.picks.find((x) => x.id === b.dataset.id); if (p) p.sentAt = j.sentAt;
+      const p = LAST.picks.find((x) => x.id === b.dataset.id); if (p) { p.sentAt = j.sentAt; p.resultSentAt = j.resultSentAt; }
       renderToday();
     } catch (err) { alert(err.message); b.disabled = false; b.textContent = old; }
   });

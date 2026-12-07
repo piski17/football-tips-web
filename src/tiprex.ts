@@ -79,6 +79,9 @@ export interface TiprexPick {
   settledAt?: string;
   /** 6. 12. 2026: kedy Michal poslal tip do Telegram kanála TIPRION (tlačidlo v app.tiprion.com). */
   sentAt?: string;
+  /** 7. 12. 2026: id správy s tipom v kanáli (výsledok ide ako odpoveď na ňu) a kedy bol poslaný výsledok. */
+  tgMessageId?: number;
+  resultSentAt?: string;
 }
 
 async function redis(command: (string | number)[]): Promise<any> {
@@ -715,6 +718,21 @@ async function findPick(id: string): Promise<{ b: Bucket; p: TiprexPick } | null
 export function tiprexTelegramText(p: TiprexPick): string {
   const e = (x: string) => String(x ?? "").replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c] as string));
   const ko = new Date(p.matchDate).toLocaleTimeString("en-GB", { timeZone: "Europe/Bratislava", hour: "2-digit", minute: "2-digit" });
+  // 7. 12. 2026 (Michal): po zápase sa posiela výsledok tipu
+  if (p.status === "won" || p.status === "lost" || p.status === "void") {
+    const head = p.status === "won" ? `✅ <b>WON</b> · +${(p.odds - 1).toFixed(2)}u` : p.status === "lost" ? "❌ <b>LOST</b> · −1.00u" : "↺ <b>VOID</b> · stake returned";
+    return [
+      `⭐ <b>TIPRION RESULT</b>`,
+      "",
+      head,
+      "",
+      `⚽ <b>${e(p.homeTeam)} – ${e(p.awayTeam)}</b>`,
+      `🏆 ${e(p.league)}${p.country ? ` (${e(countryEn(p.country))})` : ""}`,
+      `🎯 ${e(marketEn(p.market))}: <b>${e(selectionEn(p.selection, p.homeTeam, p.awayTeam))}</b> @ <b>${p.odds.toFixed(2)}</b>`,
+      "",
+      "📊 Every result is public: tiprion.com",
+    ].join("\n");
+  }
   return [
     "⭐ <b>TIPRION TIP</b>",
     "",
@@ -771,7 +789,7 @@ export async function tiprionTelegramConnect(): Promise<{ id: string; title: str
 }
 
 /** Pošle tip do kanála TIPRION a zapíše, kedy bol poslaný. */
-export async function sendTiprexPick(id: string): Promise<TiprexPick> {
+export async function sendTiprexPick(id: string, imageDataUrl?: string): Promise<TiprexPick> {
   const token = tgToken();
   const chat = (await storedTgChat())?.id;
   if (!token) throw new Error("Na serveri chýba token bota.");
@@ -779,11 +797,27 @@ export async function sendTiprexPick(id: string): Promise<TiprexPick> {
   const f = await findPick(id);
   if (!f) throw new Error("Tip sa nenašiel.");
   try {
-    await axios.post(`https://api.telegram.org/bot${token}/sendMessage`, { chat_id: chat, text: tiprexTelegramText(f.p), parse_mode: "HTML", disable_web_page_preview: true }, { timeout: 15000 });
+    // 7. 12. 2026 (Michal): ak appka pošle obrázok tipu (ten istý ako na IG), ide do kanála fotka s textom pod ňou
+    var isResult = f.p.status === "won" || f.p.status === "lost" || f.p.status === "void";
+    var msgId: number | undefined;
+    const m = /^data:image\/(png|jpeg);base64,(.+)$/.exec(imageDataUrl || "");
+    if (m) {
+      const fd = new FormData();
+      fd.append("chat_id", String(chat));
+      fd.append("caption", tiprexTelegramText(f.p));
+      fd.append("parse_mode", "HTML");
+      fd.append("photo", new Blob([Buffer.from(m[2], "base64")], { type: `image/${m[1]}` }), `tiprion-tip.${m[1] === "png" ? "png" : "jpg"}`);
+      if (isResult && f.p.tgMessageId) { fd.append("reply_to_message_id", String(f.p.tgMessageId)); fd.append("allow_sending_without_reply", "true"); }
+      msgId = (await axios.post(`https://api.telegram.org/bot${token}/sendPhoto`, fd, { timeout: 30000 })).data?.result?.message_id;
+    } else {
+      msgId = (await axios.post(`https://api.telegram.org/bot${token}/sendMessage`, { chat_id: chat, text: tiprexTelegramText(f.p), parse_mode: "HTML", disable_web_page_preview: true,
+        ...(isResult && f.p.tgMessageId ? { reply_to_message_id: f.p.tgMessageId, allow_sending_without_reply: true } : {}) }, { timeout: 15000 })).data?.result?.message_id;
+    }
   } catch (err: any) {
     throw new Error("Telegram správu neprijal: " + (err?.response?.data?.description || err?.message || "neznáma chyba"));
   }
-  f.p.sentAt = new Date().toISOString();
+  if (isResult) f.p.resultSentAt = new Date().toISOString();
+  else { f.p.sentAt = new Date().toISOString(); if (msgId) f.p.tgMessageId = msgId; }
   await savePicks(f.b, [f.p]);
   return f.p;
 }
