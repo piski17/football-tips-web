@@ -2458,7 +2458,7 @@ app.get(["/app", "/app/"], (req, res, next) => {
   res.sendFile(path.join(__dirname, "..", "public", "tiprex.html"));
 });
 app.post("/api/tiprex/send", express.json(), async (req, res) => { // 6. 12. 2026: tlačidlo „Poslať do Telegramu“ v app.tiprion.com
-  try { const img = typeof req.body?.image === "string" ? req.body.image : undefined; const p = await sendTiprexPick(String(req.body?.id ?? ""), img); res.json({ ok: true, sentAt: p.sentAt, resultSentAt: p.resultSentAt }); }
+  try { const img = typeof req.body?.image === "string" ? req.body.image : undefined; const p = await sendTiprexPick(String(req.body?.id ?? ""), img, Number(req.body?.tipNo) || undefined); res.json({ ok: true, sentAt: p.sentAt, resultSentAt: p.resultSentAt, tipNo: p.tipNo }); }
   catch (err: any) { res.status(400).json({ error: err?.message || "Nepodarilo sa poslať." }); }
 });
 app.get("/api/tiprex/telegram", async (_req, res) => { // 7. 12. 2026: vlastný bot TIPRION – stav

@@ -184,7 +184,8 @@ const IG = (() => {
     const cx = 80, cw = W - 160, cy = top + cs + (story ? 210 : 170), ch = story ? 900 : 765;
     rr(ctx, cx, cy, cw, ch, 36); ctx.fillStyle = "#141416"; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = "rgba(227,194,122,.38)"; ctx.stroke();
     // štítok
-    const tag = done ? "RESULT" : "TODAY'S TIP"; ctx.font = "700 24px Figtree"; const tw = ctx.measureText(tag).width + 8 * tag.length + 40;
+    const no = typeof tipNoOf === "function" && LAST ? tipNoOf(p) : null;
+    const tag = (no ? `TIPRION TIP ${no}` : "TIPRION TIP") + (done ? " · RESULT" : ""); ctx.font = "700 24px Figtree"; const tw = ctx.measureText(tag).width + 8 * tag.length + 40;
     rr(ctx, W / 2 - tw / 2, cy - 24, tw, 48, 24); ctx.fillStyle = "#0A0A0B"; ctx.fill(); ctx.strokeStyle = "rgba(227,194,122,.55)"; ctx.stroke();
     ctx.fillStyle = GOLD(ctx, W / 2 - tw / 2, 0, W / 2 + tw / 2, 0); spaced(ctx, tag, W / 2, cy + 9, 8);
     // liga, čas
@@ -223,7 +224,8 @@ const IG = (() => {
   }
   function caption(p) {
     const done = p.status === "won" || p.status === "lost" || p.status === "void";
-    const head = !done ? "⭐ TIPRION TIP" : p.status === "won" ? `✅ WON · +${(p.odds - 1).toFixed(2)}u` : p.status === "lost" ? "❌ LOST · −1.00u" : "↺ VOID · stake returned";
+    const no = LAST ? tipNoOf(p) : null, nm = `TIPRION TIP${no ? " " + no : ""}`;
+    const head = !done ? `⭐ ${nm}` : (p.status === "won" ? `✅ ${nm} · WON +${(p.odds - 1).toFixed(2)}u` : p.status === "lost" ? `❌ ${nm} · LOST −1.00u` : `↺ ${nm} · VOID`);
     return [head, "", `⚽ ${p.homeTeam} – ${p.awayTeam}`, `🏆 ${p.league}${p.country ? ` (${p.countryEn || p.country})` : ""} · ${dateEn(p)}, kick-off ${ko(p)} CET`, `🎯 ${p.marketEn || p.market}: ${p.selectionEn || p.selection}`, `💰 Odds: ${Number(p.odds).toFixed(2)}`,
       done ? "📊 Every tip, win or loss, is tracked in public." : "📊 Stake: 2–3 % of your bankroll", "", "👉 All results: tiprion.com", "18+ · Bet responsibly.", "", "#tiprion #football #footballtips #footballstats #matchanalysis"].join("\n");
   }
@@ -249,6 +251,12 @@ const IG = (() => {
   return { open, draw, caption };
 })();
 
+// 7. 12. 2026 (Michal): poradové číslo tipu v daný deň – „TIPRION TIP 1, 2…“ (podľa poradia posielania)
+function tipNoOf(p) {
+  if (p.tipNo) return p.tipNo;
+  const k = skKey(new Date(p.matchDate));
+  return 1 + Math.max(0, ...LAST.picks.filter((x) => x.tipNo && skKey(new Date(x.matchDate)) === k).map((x) => x.tipNo));
+}
 // 6. 12. 2026 (Michal): menu „Dnes“ – zápasy dňa s tipmi TIPRION a tlačidlo Poslať do Telegramu
 let LAST = null, DAYK = "";
 const skKey = (dt0) => dt0.toLocaleDateString("sv-SE", { timeZone: "Europe/Bratislava" });
@@ -301,11 +309,11 @@ function renderToday() {
     b.disabled = true; const old = b.textContent; b.textContent = "Posielam…";
     try {
       // 7. 12. 2026 (Michal): do Telegramu ide aj obrázok tipu (príspevok 4:5) s textom pod ním
-      let image; try { const pk = LAST.picks.find((x) => x.id === b.dataset.id); if (pk) image = (await IG.draw(pk, false)).toDataURL("image/jpeg", 0.9); } catch (e) { image = undefined; }
-      const r = await fetch("/api/tiprex/send", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: b.dataset.id, image }) });
+      let image, pkNo; try { const pk = LAST.picks.find((x) => x.id === b.dataset.id); if (pk && !pk.tipNo) pk.tipNo = pkNo = tipNoOf(pk); else if (pk) pkNo = pk.tipNo; if (pk) image = (await IG.draw(pk, false)).toDataURL("image/jpeg", 0.9); } catch (e) { image = undefined; }
+      const r = await fetch("/api/tiprex/send", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: b.dataset.id, image, tipNo: pkNo }) });
       const j = await r.json();
       if (!r.ok) throw new Error(j.error || "Chyba");
-      const p = LAST.picks.find((x) => x.id === b.dataset.id); if (p) { p.sentAt = j.sentAt; p.resultSentAt = j.resultSentAt; }
+      const p = LAST.picks.find((x) => x.id === b.dataset.id); if (p) { p.sentAt = j.sentAt; p.resultSentAt = j.resultSentAt; if (j.tipNo) p.tipNo = j.tipNo; }
       renderToday();
     } catch (err) { alert(err.message); b.disabled = false; b.textContent = old; }
   });

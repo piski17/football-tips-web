@@ -81,6 +81,8 @@ export interface TiprexPick {
   sentAt?: string;
   /** 7. 12. 2026: id správy s tipom v kanáli (výsledok ide ako odpoveď na ňu) a kedy bol poslaný výsledok. */
   tgMessageId?: number;
+  /** 7. 12. 2026 (Michal): poradové číslo poslaného tipu v daný deň – „TIPRION TIP 1, 2…“ */
+  tipNo?: number;
   resultSentAt?: string;
 }
 
@@ -722,7 +724,7 @@ export function tiprexTelegramText(p: TiprexPick): string {
   if (p.status === "won" || p.status === "lost" || p.status === "void") {
     const head = p.status === "won" ? `✅ <b>WON</b> · +${(p.odds - 1).toFixed(2)}u` : p.status === "lost" ? "❌ <b>LOST</b> · −1.00u" : "↺ <b>VOID</b> · stake returned";
     return [
-      `⭐ <b>TIPRION RESULT</b>`,
+      `⭐ <b>TIPRION TIP${p.tipNo ? " " + p.tipNo : ""} · RESULT</b>`,
       "",
       head,
       "",
@@ -734,7 +736,7 @@ export function tiprexTelegramText(p: TiprexPick): string {
     ].join("\n");
   }
   return [
-    "⭐ <b>TIPRION TIP</b>",
+    `⭐ <b>TIPRION TIP${p.tipNo ? " " + p.tipNo : ""}</b>`,
     "",
     `⚽ <b>${e(p.homeTeam)} – ${e(p.awayTeam)}</b>`,
     `🏆 ${e(p.league)}${p.country ? ` (${e(countryEn(p.country))})` : ""} · kick-off ${ko} CET`,
@@ -789,13 +791,14 @@ export async function tiprionTelegramConnect(): Promise<{ id: string; title: str
 }
 
 /** Pošle tip do kanála TIPRION a zapíše, kedy bol poslaný. */
-export async function sendTiprexPick(id: string, imageDataUrl?: string): Promise<TiprexPick> {
+export async function sendTiprexPick(id: string, imageDataUrl?: string, tipNo?: number): Promise<TiprexPick> {
   const token = tgToken();
   const chat = (await storedTgChat())?.id;
   if (!token) throw new Error("Na serveri chýba token bota.");
   if (!chat) throw new Error("Telegram kanál TIPRION ešte nie je pripojený – hore klikni na „Pripojiť kanál“.");
   const f = await findPick(id);
   if (!f) throw new Error("Tip sa nenašiel.");
+  if (!f.p.tipNo && tipNo && tipNo > 0 && tipNo < 100) f.p.tipNo = Math.round(tipNo);
   try {
     // 7. 12. 2026 (Michal): ak appka pošle obrázok tipu (ten istý ako na IG), ide do kanála fotka s textom pod ňou
     var isResult = f.p.status === "won" || f.p.status === "lost" || f.p.status === "void";
