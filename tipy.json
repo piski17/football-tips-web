@@ -1,11 +1,11 @@
 {
- "updated": "2026-12-06T15:54:58.808Z",
+ "updated": "2026-12-07T20:06:03.141Z",
  "summary": {
-  "tips": 180,
-  "won": 137,
-  "lost": 43,
+  "tips": 195,
+  "won": 145,
+  "lost": 50,
   "void": 0,
-  "profit": 37.94
+  "profit": 37.28
  },
  "tips": [
   {
@@ -1049,8 +1049,8 @@
    "bet": "Karty hostí: Pod 2,5",
    "odds": 1.57,
    "score": "0:2",
-   "status": "won",
-   "profit": 0.57
+   "status": "lost",
+   "profit": -1
   },
   {
    "day": "2026-11-24",
@@ -1609,6 +1609,141 @@
    "score": "3:0",
    "status": "lost",
    "profit": -1
+  },
+  {
+   "day": "2026-12-06",
+   "match": "Atlético Madrid – Betis Sevilla",
+   "bet": "Fauly: Pod 21,5",
+   "odds": 1.76,
+   "score": "5:6",
+   "status": "won",
+   "profit": 0.76
+  },
+  {
+   "day": "2026-12-06",
+   "match": "Atlético Madrid – Betis Sevilla",
+   "bet": "Handicap: Betis Sevilla +1",
+   "odds": 1.84,
+   "score": "5:6",
+   "status": "won",
+   "profit": 0.84
+  },
+  {
+   "day": "2026-12-06",
+   "match": "AC Miláno – Parma",
+   "bet": "Fauly: Nad 20,5",
+   "odds": 1.97,
+   "score": "1:0",
+   "status": "lost",
+   "profit": -1
+  },
+  {
+   "day": "2026-12-06",
+   "match": "Getafe – Valencia CF",
+   "bet": "Fauly: Nad 27,5",
+   "odds": 1.75,
+   "score": "",
+   "status": "won",
+   "profit": 0.75
+  },
+  {
+   "day": "2026-12-06",
+   "match": "Juventus Turín – Udinese",
+   "bet": "Fauly: Nad 21,5",
+   "odds": 1.76,
+   "score": "",
+   "status": "lost",
+   "profit": -1
+  },
+  {
+   "day": "2026-12-06",
+   "match": "SV Elversberg – VfB Stuttgart",
+   "bet": "Fauly: Nad 21,5",
+   "odds": 1.59,
+   "score": "",
+   "status": "won",
+   "profit": 0.59
+  },
+  {
+   "day": "2026-12-06",
+   "match": "Tottenham – Arsenal",
+   "bet": "Fauly: Pod 27,5",
+   "odds": 1.69,
+   "score": "",
+   "status": "lost",
+   "profit": -1
+  },
+  {
+   "day": "2026-12-06",
+   "match": "Stade Rennes – Stade Brest",
+   "bet": "Fauly: Pod 26,5",
+   "odds": 1.76,
+   "score": "",
+   "status": "won",
+   "profit": 0.76
+  },
+  {
+   "day": "2026-12-06",
+   "match": "Athletic Bilbao – Real Madrid",
+   "bet": "Handicap – rohy: Real Madrid -1,5",
+   "odds": 1.88,
+   "score": "",
+   "status": "lost",
+   "profit": -1
+  },
+  {
+   "day": "2026-12-06",
+   "match": "Athletic Bilbao – Real Madrid",
+   "bet": "Handicap: Athletic Bilbao +1,5",
+   "odds": 1.6,
+   "score": "1:1",
+   "status": "won",
+   "profit": 0.6
+  },
+  {
+   "day": "2026-12-06",
+   "match": "Schalke 04 – Borussia Dortmund",
+   "bet": "Fauly: Pod 22,5",
+   "odds": 2.15,
+   "score": "0:1",
+   "status": "won",
+   "profit": 1.15
+  },
+  {
+   "day": "2026-12-06",
+   "match": "Schalke 04 – Borussia Dortmund",
+   "bet": "Handicap: Schalke 04 +1",
+   "odds": 1.81,
+   "score": "0:1",
+   "status": "lost",
+   "profit": -1
+  },
+  {
+   "day": "2026-12-06",
+   "match": "Schalke 04 – Borussia Dortmund",
+   "bet": "Handicap – rohy: Schalke 04 +2,5",
+   "odds": 1.67,
+   "score": "0:1",
+   "status": "won",
+   "profit": 0.67
+  },
+  {
+   "day": "2026-12-06",
+   "match": "Newcastle – Sunderland",
+   "bet": "Fauly: Pod 26,5",
+   "odds": 1.75,
+   "score": "0:1",
+   "status": "lost",
+   "profit": -1
+  },
+  {
+   "day": "2026-12-06",
+   "match": "Estac Troyes – Olympique Lyon",
+   "bet": "Fauly: Nad 24,5",
+   "odds": 1.79,
+   "score": "1:2",
+   "status": "won",
+   "profit": 0.79
   },
   {
    "day": "2026-12-06",

@@ -1,19 +1,34 @@
 # TipRadar – história všetkých tipov
 
-Automatická záloha z tipradar.eu · naposledy aktualizované **6. 12. 2026 16:54:58**
+Automatická záloha z tipradar.eu · naposledy aktualizované **7. 12. 2026 21:06:03**
 
 | Tipov | Vyšlo | Nevyšlo | Vrátené | Úspešnosť | Zisk |
 |---|---|---|---|---|---|
-| 180 | 137 | 43 | 0 | 76 % | **+37,94 j.** |
+| 195 | 145 | 50 | 0 | 74 % | **+37,28 j.** |
 
 Zisk je v jednotkách (1 jednotka = vklad na jeden tip). Súbory: [tipy.csv](tipy.csv) (Excel) · [tipy.json](tipy.json)
 
-## december 2026 · 26 tipov · 19 vyšlo · +5,83 j.
+## december 2026 · 41 tipov · 28 vyšlo · +6,74 j.
 
 | Deň | Zápas | Tip | Kurz | Skóre | Výsledok | Zisk |
 |---|---|---|---|---|---|---|
 | 6. 12. 2026 | Burnley – Preston | Handicap: Preston +1 | 1,63 | 1:1 | ✅ vyšiel | +0,63 |
 | 6. 12. 2026 | FC Midtjylland – Silkeborg IF | Handicap: FC Midtjylland −1,5 | 1,82 | 3:1 | ✅ vyšiel | +0,82 |
+| 6. 12. 2026 | Estac Troyes – Olympique Lyon | Fauly: Nad 24,5 | 1,79 | 1:2 | ✅ vyšiel | +0,79 |
+| 6. 12. 2026 | Newcastle – Sunderland | Fauly: Pod 26,5 | 1,75 | 0:1 | ❌ nevyšiel | -1,00 |
+| 6. 12. 2026 | Schalke 04 – Borussia Dortmund | Handicap – rohy: Schalke 04 +2,5 | 1,67 | 0:1 | ✅ vyšiel | +0,67 |
+| 6. 12. 2026 | Schalke 04 – Borussia Dortmund | Handicap: Schalke 04 +1 | 1,81 | 0:1 | ❌ nevyšiel | -1,00 |
+| 6. 12. 2026 | Schalke 04 – Borussia Dortmund | Fauly: Pod 22,5 | 2,15 | 0:1 | ✅ vyšiel | +1,15 |
+| 6. 12. 2026 | Athletic Bilbao – Real Madrid | Handicap: Athletic Bilbao +1,5 | 1,60 | 1:1 | ✅ vyšiel | +0,60 |
+| 6. 12. 2026 | Athletic Bilbao – Real Madrid | Handicap – rohy: Real Madrid -1,5 | 1,88 |  | ❌ nevyšiel | -1,00 |
+| 6. 12. 2026 | Stade Rennes – Stade Brest | Fauly: Pod 26,5 | 1,76 |  | ✅ vyšiel | +0,76 |
+| 6. 12. 2026 | Tottenham – Arsenal | Fauly: Pod 27,5 | 1,69 |  | ❌ nevyšiel | -1,00 |
+| 6. 12. 2026 | SV Elversberg – VfB Stuttgart | Fauly: Nad 21,5 | 1,59 |  | ✅ vyšiel | +0,59 |
+| 6. 12. 2026 | Juventus Turín – Udinese | Fauly: Nad 21,5 | 1,76 |  | ❌ nevyšiel | -1,00 |
+| 6. 12. 2026 | Getafe – Valencia CF | Fauly: Nad 27,5 | 1,75 |  | ✅ vyšiel | +0,75 |
+| 6. 12. 2026 | AC Miláno – Parma | Fauly: Nad 20,5 | 1,97 | 1:0 | ❌ nevyšiel | -1,00 |
+| 6. 12. 2026 | Atlético Madrid – Betis Sevilla | Handicap: Betis Sevilla +1 | 1,84 | 5:6 | ✅ vyšiel | +0,84 |
+| 6. 12. 2026 | Atlético Madrid – Betis Sevilla | Fauly: Pod 21,5 | 1,76 | 5:6 | ✅ vyšiel | +0,76 |
 | 5. 12. 2026 | Chelsea – Liverpool | Fauly: Pod 25,5 | 1,59 | 3:0 | ❌ nevyšiel | -1,00 |
 | 5. 12. 2026 | Monza – Como | Handicap – rohy: Monza +2,5 | 1,70 | 2:0 | ❌ nevyšiel | -1,00 |
 | 5. 12. 2026 | SC Freiburg – Hoffenheim | Fauly: Pod 23,5 | 1,65 | 1:1 | ✅ vyšiel | +0,65 |
@@ -39,7 +54,7 @@ Zisk je v jednotkách (1 jednotka = vklad na jeden tip). Súbory: [tipy.csv](tip
 | 2. 12. 2026 | FC Barcelona – Atlético Madrid | Handicap – rohy: FC Barcelona −1,5 | 1,64 | 2:1 | ❌ nevyšiel | -1,00 |
 | 1. 12. 2026 | Coventry – Ipswich | Fauly: Pod 24,5 | 1,77 | 2:0 | ✅ vyšiel | +0,77 |
 
-## november 2026 · 125 tipov · 94 vyšlo · +23,04 j.
+## november 2026 · 125 tipov · 93 vyšlo · +21,47 j.
 
 | Deň | Zápas | Tip | Kurz | Skóre | Výsledok | Zisk |
 |---|---|---|---|---|---|---|
@@ -81,7 +96,7 @@ Zisk je v jednotkách (1 jednotka = vklad na jeden tip). Súbory: [tipy.csv](tip
 | 25. 11. 2026 | Club Bruggy – Liverpool | Karty domácich: Pod 2,5 | 1,51 | 0:3 | ✅ vyšiel | +0,51 |
 | 24. 11. 2026 | Charlton – Lincoln | Karty hostí: Pod 2,5 | 1,57 | 4:0 | ✅ vyšiel | +0,57 |
 | 24. 11. 2026 | Slovan Bratislava – Betis Sevilla | Handicap – rohy: Betis Sevilla +2,5 | 1,61 | 0:2 | ✅ vyšiel | +0,61 |
-| 23. 11. 2026 | Bröndby IF – FC Midtjylland | Karty hostí: Pod 2,5 | 1,57 | 0:2 | ✅ vyšiel | +0,57 |
+| 23. 11. 2026 | Bröndby IF – FC Midtjylland | Karty hostí: Pod 2,5 | 1,57 | 0:2 | ❌ nevyšiel | -1,00 |
 | 22. 11. 2026 | Erzurumspor FK – Göztepe Izmir | Karty: Pod 4,5 | 1,57 | 0:1 | ✅ vyšiel | +0,57 |
 | 22. 11. 2026 | AC Horsens – Silkeborg IF | Strely na bránu domácich: Nad 2,5 | 1,50 |  | ✅ vyšiel | +0,50 |
 | 22. 11. 2026 | FC Barcelona – Villarreal | Karty: Nad 3,5 | 1,73 | 3:2 | ✅ vyšiel | +0,73 |
