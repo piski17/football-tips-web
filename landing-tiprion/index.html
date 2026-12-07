@@ -14,7 +14,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600&family=Sora:wght@600;700;800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;800;900&family=Sora:wght@600;700;800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 /* TIPRION (6. 12. 2026) – verejný anglický web tiprion.com. Farby a písmo podľa loga: čierna, biela, zlato; Sora + Figtree. Motív: hviezdy Orionovho pásu. */
 :root {
@@ -81,7 +81,8 @@ nav { position: sticky; top: 0; z-index: 20; background: rgba(10,10,11,.82); bac
 nav .wrap { display: flex; align-items: center; justify-content: space-between; height: 68px; gap: 16px; }
 .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; font: 800 22px var(--display); letter-spacing: -.03em; }
 .brand img { width: 44px; height: 44px; display: block; }
-.brand .wm { font: 600 20px "Cinzel", Georgia, serif; letter-spacing: .26em; background: linear-gradient(135deg, #F6E7B8, #D9B46A 30%, #9C7634 58%, #E8CC8A 80%, #A8823F); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.brand .wm { font: 900 21px "Cinzel", Georgia, serif; letter-spacing: .22em; color: #F5F3EE; }
+.brand .wm b { font-weight: 900; background: linear-gradient(135deg, #F6E7B8, #D9B46A 30%, #9C7634 58%, #E8CC8A 80%, #A8823F); -webkit-background-clip: text; background-clip: text; color: transparent; }
 @media (max-width: 640px) { .brand img { width: 38px; height: 38px; } .brand .wm { font-size: 17px; letter-spacing: .2em; } }
 .links { display: flex; gap: 26px; align-items: center; }
 .links a { text-decoration: none; color: var(--muted); font-weight: 500; font-size: 15px; }
@@ -213,7 +214,7 @@ footer .age { display: inline-grid; place-items: center; width: 34px; height: 34
   <div class="wrap">
     <a class="brand" href="#top" aria-label="TIPRION home">
       <img src="logo-crest.png" alt="" width="44" height="44">
-      <span class="wm">TIPRION</span>
+      <span class="wm"><b>TIP</b>RION</span>
     </a>
     <div class="links">
       <a class="hide-m" href="#how">How it works</a>
