@@ -420,7 +420,7 @@ export async function recordTiprexPicks(
   await savePicks("pending", chosen);
   analyzed.set(fixture.fixtureId, { at: now, picks: chosen.length });
   // 7. 12. 2026 (Michal): upozornenie adminovi, že je nový tip TIPRION na poslanie klientom.
-  if (chosen.length) void notifyAdmin(tiprexAlertText(chosen)).catch(() => {});
+  if (chosen.length) void tiprionAlert(tiprexAlertText(chosen)).catch(() => {});
   return chosen.length;
 }
 
@@ -438,7 +438,24 @@ export async function tiprexTestAlert(): Promise<boolean> {
   const all = [...(await listPicks("pending")), ...(await listPicks("done"))].sort((a, b) => b.recordedAt.localeCompare(a.recordedAt));
   if (!all.length) throw new Error("Zatiaľ nie je žiadny tip na ukážku.");
   const picks = all.filter((p) => p.fixtureId === all[0].fixtureId);
-  return notifyAdmin(tiprexAlertText(picks, true));
+  return tiprionAlert(tiprexAlertText(picks, true), true);
+}
+
+/** 7. 12. 2026 (Michal „prečo TipRadaru“): upozornenie posiela bot TIPRION do Michalovho súkromného chatu
+ *  (TELEGRAM_ADMIN_CHAT_ID – ID používateľa je rovnaké pre všetkých botov; Michal musí v @TiprionBot stlačiť Štart).
+ *  Keď to nejde, záloha cez bota TipRadaru. */
+async function tiprionAlert(text: string, strict = false): Promise<boolean> {
+  const admin = process.env.TELEGRAM_ADMIN_CHAT_ID;
+  if (process.env.TIPRION_TELEGRAM_BOT_TOKEN && admin) {
+    try { await tgApi("sendMessage", { chat_id: admin, text, parse_mode: "HTML", disable_web_page_preview: true }); return true; }
+    catch (e: any) {
+      if (strict) {
+        let bot = "bota TIPRION"; try { const me = await tgApi("getMe"); if (me?.username) bot = "@" + me.username; } catch { /* nič */ }
+        throw new Error(`Bot ${bot} ti ešte nemôže písať – otvor ho v Telegrame a stlač Štart (Start), potom skús znova.`);
+      }
+    }
+  }
+  return notifyAdmin(text);
 }
 
 /** Pravidlá výberu (od 19. 11. 2026 20:23): vráti dôvod vyradenia, alebo null keď tip prejde. */
