@@ -719,7 +719,7 @@ export function tiprexTelegramText(p: TiprexPick): string {
     "",
     `🎯 ${e(marketEn(p.market))}: <b>${e(selectionEn(p.selection, p.homeTeam, p.awayTeam))}</b>`,
     `💰 Odds: <b>${p.odds.toFixed(2)}</b>`,
-    "📊 Stake: 1–2 % of your bankroll",
+    "📊 Stake: 2–3 % of your bankroll",
     "",
     "<i>18+ · Bet responsibly.</i>",
   ].join("\n");

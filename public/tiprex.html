@@ -210,7 +210,7 @@ const IG = (() => {
       rr(ctx, W / 2 - w / 2, ry - 56, w, 84, 42); ctx.fillStyle = won ? "rgba(74,222,155,.14)" : lost ? "rgba(255,122,107,.14)" : "rgba(255,255,255,.06)"; ctx.fill();
       ctx.fillStyle = won ? "#4ADE9B" : lost ? "#FF7A6B" : "#A6A39B"; ctx.fillText(txt, W / 2, ry);
     } else {
-      ctx.fillStyle = "#A6A39B"; ctx.font = "500 30px Figtree"; ctx.fillText("Stake: 1–2 % of your bankroll", W / 2, ry - 10);
+      ctx.fillStyle = "#A6A39B"; ctx.font = "500 30px Figtree"; ctx.fillText("Stake: 2–3 % of your bankroll", W / 2, ry - 10);
     }
     // päta
     ctx.fillStyle = GOLD(ctx, W / 2 - 160, 0, W / 2 + 160, 0); ctx.font = "700 34px Sora"; ctx.fillText("tiprion.com", W / 2, H - (story ? 190 : 92));
@@ -221,7 +221,7 @@ const IG = (() => {
     const done = p.status === "won" || p.status === "lost" || p.status === "void";
     const head = !done ? "⭐ TIPRION TIP" : p.status === "won" ? `✅ WON · +${(p.odds - 1).toFixed(2)}u` : p.status === "lost" ? "❌ LOST · −1.00u" : "↺ VOID · stake returned";
     return [head, "", `⚽ ${p.homeTeam} – ${p.awayTeam}`, `🏆 ${p.league}${p.country ? ` (${p.country})` : ""} · ${dateEn(p)}, kick-off ${ko(p)} CET`, `🎯 ${p.marketEn || p.market}: ${p.selectionEn || p.selection}`, `💰 Odds: ${Number(p.odds).toFixed(2)}`,
-      done ? "📊 Every tip, win or loss, is tracked in public." : "📊 Stake: 1–2 % of your bankroll", "", "👉 All results: tiprion.com", "18+ · Bet responsibly.", "", "#tiprion #football #footballtips #footballstats #matchanalysis"].join("\n");
+      done ? "📊 Every tip, win or loss, is tracked in public." : "📊 Stake: 2–3 % of your bankroll", "", "👉 All results: tiprion.com", "18+ · Bet responsibly.", "", "#tiprion #football #footballtips #footballstats #matchanalysis"].join("\n");
   }
   async function open(p) {
     let story = false;
