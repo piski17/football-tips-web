@@ -5,6 +5,7 @@ import { cachedRedis } from "./upstashCache";
 import { scannedFixtures, isTopBook, FixtureOdds, fetchFixtureOdds } from "./surebets";
 import { findOdds, marketProbabilityDetail, MarketOdds } from "./oddsMatcher";
 import { settleFixtureBets } from "./tipEvaluator";
+import { COUNTRY_NAME_SK } from "./teamNamesSk";
 
 // TIPREX (18. 11. 2026, Michal: „nový projekt vyhodnocovania stávok pre zahraničný trh, nie to isté ako TipRadar,
 // špeciálny model, kurzy od 1,70, viac tipov denne“). Samostatný model (názov TIPREX = tip + rex, kráľ tipov, Michal 18. 11.; pracovne VERDIQ).
@@ -635,7 +636,7 @@ export async function tiprexSummary() {
     byDay: [...byDay].map(([k, a]) => ({ key: k, ...fin(a) })).sort((x, y) => y.key.localeCompare(x.key)),
     leagues: leagueCoverage(),
     fixtures: todayFixtures(),
-    picks: all.slice(0, 3000).map((p) => ({ ...p, marketEn: marketEn(p.market), selectionEn: selectionEn(p.selection, p.homeTeam, p.awayTeam) })), // 6. 12. 2026: výber dňa od 18. 11. – všetky tipy; 7. 12.: anglické názvy pre obrázky IG
+    picks: all.slice(0, 3000).map((p) => ({ ...p, marketEn: marketEn(p.market), countryEn: countryEn(p.country), selectionEn: selectionEn(p.selection, p.homeTeam, p.awayTeam) })), // 6. 12. 2026: výber dňa od 18. 11. – všetky tipy; 7. 12.: anglické názvy pre obrázky IG
   };
 }
 
@@ -690,6 +691,9 @@ const MARKET_EN: Record<string, string> = {
   "Ázijský handicap – karty": "Cards handicap", "Ázijský handicap – strely na bránu": "Shots on target handicap", "Oba tímy skórujú": "Both teams to score", "Obaja tímy skórujú": "Both teams to score",
 };
 export function marketEn(m: string): string { return MARKET_EN[m] ?? m; }
+// 7. 12. 2026: krajiny sú uložené po slovensky (Saudská Arábia) – do Telegramu a na IG po anglicky
+const COUNTRY_EN: Record<string, string> = Object.fromEntries([...Object.entries(COUNTRY_NAME_SK).map(([en, sk]) => [sk, en]), ["Európa", "Europe"], ["Svet", "World"], ["USA", "USA"], ["Česko", "Czechia"]]);
+export function countryEn(c: string): string { return COUNTRY_EN[c] ?? c; }
 export function selectionEn(sel: string, home: string, away: string): string {
   if (sel === "Remíza") return "Draw";
   if (sel === "Áno") return "Yes";
@@ -715,7 +719,7 @@ export function tiprexTelegramText(p: TiprexPick): string {
     "⭐ <b>TIPRION TIP</b>",
     "",
     `⚽ <b>${e(p.homeTeam)} – ${e(p.awayTeam)}</b>`,
-    `🏆 ${e(p.league)}${p.country ? ` (${e(p.country)})` : ""} · kick-off ${ko} CET`,
+    `🏆 ${e(p.league)}${p.country ? ` (${e(countryEn(p.country))})` : ""} · kick-off ${ko} CET`,
     "",
     `🎯 ${e(marketEn(p.market))}: <b>${e(selectionEn(p.selection, p.homeTeam, p.awayTeam))}</b>`,
     `💰 Odds: <b>${p.odds.toFixed(2)}</b>`,

@@ -190,7 +190,7 @@ const IG = (() => {
     // liga, čas
     let y = cy + 100;
     ctx.fillStyle = "#A6A39B"; ctx.font = "500 30px Figtree"; ctx.textAlign = "center";
-    ctx.fillText(`${p.league}${p.country ? " · " + p.country : ""}`, W / 2, y);
+    ctx.fillText(`${p.league}${p.country ? " · " + (p.countryEn || p.country) : ""}`, W / 2, y);
     ctx.fillText(`${dateEn(p)} · kick-off ${ko(p)} CET`, W / 2, y + 44);
     // tímy
     y += story ? 170 : 140; ctx.fillStyle = "#F5F3EE";
@@ -224,7 +224,7 @@ const IG = (() => {
   function caption(p) {
     const done = p.status === "won" || p.status === "lost" || p.status === "void";
     const head = !done ? "⭐ TIPRION TIP" : p.status === "won" ? `✅ WON · +${(p.odds - 1).toFixed(2)}u` : p.status === "lost" ? "❌ LOST · −1.00u" : "↺ VOID · stake returned";
-    return [head, "", `⚽ ${p.homeTeam} – ${p.awayTeam}`, `🏆 ${p.league}${p.country ? ` (${p.country})` : ""} · ${dateEn(p)}, kick-off ${ko(p)} CET`, `🎯 ${p.marketEn || p.market}: ${p.selectionEn || p.selection}`, `💰 Odds: ${Number(p.odds).toFixed(2)}`,
+    return [head, "", `⚽ ${p.homeTeam} – ${p.awayTeam}`, `🏆 ${p.league}${p.country ? ` (${p.countryEn || p.country})` : ""} · ${dateEn(p)}, kick-off ${ko(p)} CET`, `🎯 ${p.marketEn || p.market}: ${p.selectionEn || p.selection}`, `💰 Odds: ${Number(p.odds).toFixed(2)}`,
       done ? "📊 Every tip, win or loss, is tracked in public." : "📊 Stake: 2–3 % of your bankroll", "", "👉 All results: tiprion.com", "18+ · Bet responsibly.", "", "#tiprion #football #footballtips #footballstats #matchanalysis"].join("\n");
   }
   async function open(p) {
