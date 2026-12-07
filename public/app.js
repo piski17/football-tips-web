@@ -2212,7 +2212,7 @@ function renderDayTipsViewMain() {
     </p>
     ${(dayTips.failedList || []).length ? `<p class="muted small dt-failed">Neanalyzované: ${dayTips.failedList.map((x) => `<b>${escapeHtml(x.match)}</b> (${escapeHtml(x.why)})`).join(", ")}. Skús „Analyzovať znova“, často ide len o chvíľkový výpadok dát.</p>` : ""}
     ${rows ? `<div class="dt-bulk">
-      <p class="small muted">Zadaj kurzy zo svojej stávkovky priamo do riadkov (Enter skočí na ďalší) a ulož všetky naraz. Tipy pod minimálnym kurzom sa neuložia.</p>
+      <p class="small muted">Zadaj kurzy zo svojej stávkovky priamo do riadkov (Enter skočí na ďalší) a ulož všetky naraz. Uložia sa len tipy s kurzom, ktorý zadáš (kurz z API nie), a nie pod minimálnym kurzom.</p>
       <div class="dt-bulk-row">
         <button type="button" class="btn" id="dtBulkSave" disabled>Uložiť všetky s kurzom</button>
       </div>
@@ -2274,11 +2274,12 @@ function renderDayTipsViewMain() {
       const sx = st.ok && (!sc || sc.pass) && STRICT_CHECK_ON && !dayTips.items[i].bet.watchBand ? strictCheck(dayTips.items[i].bet, st.odd) : null;
       el.className = "odds-st" + (st.odd == null ? "" : (sc && !sc.pass) || (sx && !sx.pass) ? " bad" : st.ok ? " ok" : " bad");
       const hv = st.ok ? highValuePct(dayTips.items[i].bet, st.odd) : null;
-      if (hv != null) { el.className = "odds-st bad"; el.textContent = `⚠ Skontroluj kurz – hodnota +${hv}${NB}%`; if (!matchHasStarted(dayTips.items[i].r.fixture)) n++; return; }
+      if (hv != null) { el.className = "odds-st bad"; el.textContent = `⚠ Skontroluj kurz – hodnota +${hv}${NB}%`; if (parseOddsInput(dayTipOdds[i]) != null && !matchHasStarted(dayTips.items[i].r.fixture)) n++; return; }
       el.textContent = st.odd == null ? "" : sc && !sc.pass ? `✗ rozpor ${Math.round(sc.gap)} b. – len sledovať` : sx && !sx.pass ? "✗ neprejde pri 60 / 40 – len sledovať" : sc ? `✓ rozpor ${Math.round(sc.gap)} b. – prejde` : st.ok && (dayTips.items[i].bet.watchBand || dayTips.items[i].bet.h2hAgainst) ? "✓ má hodnotu – len sledovať" : st.ok ? "✓ má hodnotu" : st.odd > 20 ? "✗ preklep?" : `✗ pod ${fmtOdds(st.min)}`;
       if (st.odd != null && dayTipBest[i]) el.textContent += ` · ${dayTipBest[i]} ${fmtOdds(st.odd)}`;
       else if (st.odd != null && parseOddsInput(dayTipOdds[i]) == null) el.textContent += ` · kurz z API ${fmtOdds(st.odd)}`;
-      if (st.ok && !matchHasStarted(dayTips.items[i].r.fixture)) n++;
+      // 7. 12. 2026 (Michal): „Uložiť všetky“ ráta len tipy s kurzom, ktorý Michal zadal sám (nie kurz z API).
+      if (st.ok && parseOddsInput(dayTipOdds[i]) != null && !matchHasStarted(dayTips.items[i].r.fixture)) n++;
     });
     const b = document.getElementById("dtBulkSave");
     if (b) { b.disabled = n === 0; b.textContent = n ? `Uložiť všetky s kurzom (${n})` : "Uložiť všetky s kurzom"; }
@@ -2402,7 +2403,7 @@ function renderDayTipsViewMain() {
   const bulk = document.getElementById("dtBulkSave");
   if (bulk) bulk.onclick = async () => {
     const target = ""; // 6. 12. 2026: tipy sa do Telegramu neposielajú
-    const todo = dayTips.items.map((_, i) => i).filter((i) => !dayTipSaved.has(i) && oddsState(i).ok && !matchHasStarted(dayTips.items[i].r.fixture));
+    const todo = dayTips.items.map((_, i) => i).filter((i) => !dayTipSaved.has(i) && parseOddsInput(dayTipOdds[i]) != null && oddsState(i).ok && !matchHasStarted(dayTips.items[i].r.fixture));
     if (!todo.length) return;
     const high = todo.filter((i) => highValuePct(dayTips.items[i].bet, oddsState(i).odd) != null);
     if (false && high.length && !window.confirm(`Skontroluj kurz – ${plural(high.length, "tip má", "tipy majú", "tipov má")} kurz oveľa vyšší ako u ostatných stávkoviek. Nie je to preklep?\n\nUložiť všetky aj tak?`)) return;
