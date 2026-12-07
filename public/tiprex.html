@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>TIPRION – Football tips that hunt value</title>
-<link rel="icon" href="/tiprion-znak.png" type="image/png">
+<link rel="icon" href="/favicon-64.png" type="image/png">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400..700&amp;family=Figtree:wght@400..800&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400..700&amp;family=Figtree:wght@400..800&amp;family=Sora:wght@600;700;800&amp;display=swap" rel="stylesheet">
 <style>
 /* TIPRION (18. 11. 2026) – samostatný model pre zahraničie, skúška. Farby Kameň ako app.tipradar.eu. */
 :root {
@@ -73,12 +73,25 @@ td.num, th.num { text-align: right; }
 .send { background: linear-gradient(135deg, #F6DFA0, #C9A24A); color: #1A1406; border: 0; }
 .send.done { background: transparent; color: var(--good); border: 1px solid rgba(127,200,160,.4); }
 .send:disabled { opacity: .6; cursor: default; }
+/* 7. 12. 2026: obrázky tipu na Instagram */
+.tipbtns { display: flex; gap: 8px; flex-wrap: wrap; }
+.igb { font: 600 13.5px var(--body); border-radius: 999px; padding: 8px 14px; cursor: pointer; border: 1px solid var(--line); background: transparent; color: var(--text); }
+.igb:hover { border-color: #C9A24A; }
+#igModal { position: fixed; inset: 0; z-index: 50; background: rgba(0,0,0,.78); display: grid; place-items: center; padding: 16px; overflow-y: auto; }
+#igModal[hidden] { display: none; }
+.igbox { background: var(--section); border: 1px solid var(--line); border-radius: 18px; padding: 18px; width: min(940px, 100%); display: grid; grid-template-columns: minmax(0, 360px) 1fr; gap: 20px; }
+@media (max-width: 760px) { .igbox { grid-template-columns: 1fr; } }
+.igbox img { width: 100%; border-radius: 12px; display: block; background: #000; }
+.igbox textarea { width: 100%; min-height: 260px; font: 14px/1.5 var(--body); color: var(--text); background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 12px; resize: vertical; }
+#igFmt { display: flex; gap: 8px; margin-bottom: 12px; }
+#igFmt button.on { background: var(--gold); color: #14110C; border-color: var(--gold); }
+.igact { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
 </style>
 </head>
 <body>
 <div class="wrap">
   <a class="back" href="https://app.tipradar.eu/">← TipRadar</a>
-  <div class="brand"><svg class="mark" viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="tpg" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#C9A24A"/><stop offset="1" stop-color="#F6DFA0"/></linearGradient></defs><path d="M22 92 L58 62 L96 26" stroke="url(#tpg)" stroke-width="3.2" stroke-linecap="round" fill="none" opacity=".55"/><path d="M22 79 C23.7 89.1 24.9 90.3 35 92 C24.9 93.7 23.7 94.9 22 105 C20.3 94.9 19.1 93.7 9 92 C19.1 90.3 20.3 89.1 22 79Z" fill="url(#tpg)"/><path d="M58 45 C60.2 58.3 61.7 59.8 75 62 C61.7 64.2 60.2 65.7 58 79 C55.8 65.7 54.3 64.2 41 62 C54.3 59.8 55.8 58.3 58 45Z" fill="url(#tpg)"/><path d="M96 3 C99.0 20.9 101.1 23.0 119 26 C101.1 29.0 99.0 31.1 96 49 C93.0 31.1 90.9 29.0 73 26 C90.9 23.0 93.0 20.9 96 3Z" fill="url(#tpg)"/></svg><h1>TIP<span class="gold">RION</span></h1><em>Hunting value.</em></div>
+  <div class="brand"><img class="mark" src="/logo-crest.png" alt=""><h1>TIP<span class="gold">RION</span></h1><em>Hunting value.</em></div>
   <p class="lead">Nový samostatný model pre zahraničný trh (skúška od 18. 11. 2026). S tipmi TipRadaru nesúvisí. Tipy sa vyberajú, ukladajú a vyhodnocujú úplne samé. Klientom ich posielaš ty – tlačidlom v časti Tipy na poslanie. Tu sleduješ, či model zarába.</p>
 
   <section class="panel" id="todayPanel"><h2>Tipy na poslanie</h2>
@@ -113,6 +126,12 @@ td.num, th.num { text-align: right; }
   <section class="panel"><h2>Po dňoch</h2><div class="scroll"><table id="days"></table></div></section>
   <section class="panel"><h2>Tipy</h2><p class="muted small" style="margin:-4px 0 10px">Čakajúce aj vyhodnotené, najnovšie hore. Vklad 1 jednotka na každý tip.</p><div class="scroll"><table id="picks"></table></div></section>
 </div>
+<div id="igModal" hidden><div class="igbox">
+  <div><div id="igFmt"><button class="igb on" data-f="post">Príspevok 4:5</button><button class="igb" data-f="story">Príbeh 9:16</button></div><img id="igImg" alt="Náhľad obrázka tipu"></div>
+  <div><h2>Obrázok na Instagram</h2><p class="muted small" style="margin:-4px 0 10px">Po anglicky, s kurzom presne ako TIPRION. Pri vyhodnotenom tipe je na obrázku aj výsledok.</p>
+    <textarea id="igCap" aria-label="Popis príspevku"></textarea>
+    <div class="igact"><button class="send" id="igDl">Stiahnuť obrázok</button><button class="igb" id="igCopy">Kopírovať popis</button><button class="igb" id="igShare" hidden>Zdieľať…</button><button class="igb" id="igClose">Zavrieť</button></div>
+  </div></div></div>
 <script>
 const nf = (n, d = 2) => n == null ? "–" : Number(n).toLocaleString("sk-SK", { minimumFractionDigits: d, maximumFractionDigits: d });
 const units = (n) => (n > 0 ? "+" : n < 0 ? "−" : "") + nf(Math.abs(n)) + " j.";
@@ -128,6 +147,103 @@ function aggRows(list, label) {
     list.map((r) => `<tr><td>${esc(r.key)}</td><td class="num">${r.n}</td><td class="num">${r.won}${r.n ? ` <span class="muted small">(${Math.round(r.won / r.n * 10)} z 10)</span>` : ""}</td><td class="num">${nf(r.avgOdds)}</td><td class="num ${cls(r.profit)}">${r.n ? units(r.profit) : "–"}</td></tr>`).join("");
 }
 
+
+// 7. 12. 2026 (Michal): každý tip sa dá stiahnuť ako obrázok na Instagram (príspevok 4:5 / príbeh 9:16) aj s popisom
+const IG = (() => {
+  let crest = null;
+  const loadCrest = () => crest ? Promise.resolve(crest) : new Promise((ok) => { const i = new Image(); i.onload = () => { crest = i; ok(i); }; i.onerror = () => ok(null); i.src = "/logo-crest.png"; });
+  const fonts = () => Promise.all(["800 80px Sora", "700 40px Sora", "600 30px Figtree", "500 30px Figtree"].map((f) => document.fonts.load(f).catch(() => {})));
+  const GOLD = (ctx, x0, y0, x1, y1) => { const g = ctx.createLinearGradient(x0, y0, x1, y1); g.addColorStop(0, "#B8903F"); g.addColorStop(0.5, "#F6DFA0"); g.addColorStop(1, "#C9A24A"); return g; };
+  const ko = (p) => new Date(p.matchDate).toLocaleTimeString("en-GB", { timeZone: "Europe/Bratislava", hour: "2-digit", minute: "2-digit" });
+  const dateEn = (p) => new Date(p.matchDate).toLocaleDateString("en-GB", { timeZone: "Europe/Bratislava", weekday: "short", day: "numeric", month: "short" });
+  const fit = (ctx, txt, font, size, maxW, min = 26) => { let s = size; do { ctx.font = font.replace("{s}", s + "px"); if (ctx.measureText(txt).width <= maxW) break; s -= 2; } while (s > min); return s; };
+  const spaced = (ctx, txt, x, y, sp) => { const w = [...txt].reduce((a, c) => a + ctx.measureText(c).width + sp, -sp); let cx = x - w / 2; for (const c of txt) { ctx.fillText(c, cx, y); cx += ctx.measureText(c).width + sp; } };
+  const rr = (ctx, x, y, w, h, r) => { ctx.beginPath(); ctx.roundRect(x, y, w, h, r); };
+  async function draw(p, story) {
+    await Promise.all([fonts(), loadCrest()]);
+    const W = 1080, H = story ? 1920 : 1350, cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+    const ctx = cv.getContext("2d"); ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
+    // pozadie: čierna + jemná zlatá žiara + hviezdy
+    ctx.fillStyle = "#0A0A0B"; ctx.fillRect(0, 0, W, H);
+    let g = ctx.createRadialGradient(W / 2, -H * 0.05, 10, W / 2, -H * 0.05, H * 0.75); g.addColorStop(0, "rgba(201,162,74,.22)"); g.addColorStop(1, "rgba(201,162,74,0)"); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    let seed = (p.fixtureId || 7) % 233280 || 7; const rnd = () => { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; };
+    for (let i = 0; i < (story ? 130 : 95); i++) { ctx.globalAlpha = 0.12 + rnd() * 0.4; ctx.fillStyle = "#F6E7C0"; ctx.beginPath(); ctx.arc(rnd() * W, rnd() * H, rnd() > 0.9 ? 2 : 1.1, 0, 6.3); ctx.fill(); }
+    ctx.globalAlpha = 1;
+    const top = story ? 210 : 90;
+    // erb + názov
+    const cs = story ? 200 : 170;
+    if (crest) ctx.drawImage(crest, W / 2 - cs / 2, top, cs, cs);
+    ctx.fillStyle = "#F5F3EE"; ctx.font = "800 46px Sora"; ctx.textAlign = "left"; spaced(ctx, "TIPRION", W / 2, top + cs + 70, 14);
+    ctx.fillStyle = "#A6A39B"; ctx.font = "500 26px Figtree"; spaced(ctx, "FOOTBALL TIPS THAT HUNT VALUE", W / 2, top + cs + 112, 5);
+    // karta
+    const done = p.status === "won" || p.status === "lost" || p.status === "void";
+    const cx = 80, cw = W - 160, cy = top + cs + (story ? 210 : 170), ch = story ? 900 : 765;
+    rr(ctx, cx, cy, cw, ch, 36); ctx.fillStyle = "#141416"; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = "rgba(227,194,122,.38)"; ctx.stroke();
+    // štítok
+    const tag = done ? "RESULT" : "TODAY'S TIP"; ctx.font = "700 24px Figtree"; const tw = ctx.measureText(tag).width + 8 * tag.length + 40;
+    rr(ctx, W / 2 - tw / 2, cy - 24, tw, 48, 24); ctx.fillStyle = "#0A0A0B"; ctx.fill(); ctx.strokeStyle = "rgba(227,194,122,.55)"; ctx.stroke();
+    ctx.fillStyle = GOLD(ctx, W / 2 - tw / 2, 0, W / 2 + tw / 2, 0); spaced(ctx, tag, W / 2, cy + 9, 8);
+    // liga, čas
+    let y = cy + 100;
+    ctx.fillStyle = "#A6A39B"; ctx.font = "500 30px Figtree"; ctx.textAlign = "center";
+    ctx.fillText(`${p.league}${p.country ? " · " + p.country : ""}`, W / 2, y);
+    ctx.fillText(`${dateEn(p)} · kick-off ${ko(p)} CET`, W / 2, y + 44);
+    // tímy
+    y += story ? 170 : 140; ctx.fillStyle = "#F5F3EE";
+    const s1 = fit(ctx, p.homeTeam, "800 {s} Sora", 68, cw - 90), s2 = fit(ctx, p.awayTeam, "800 {s} Sora", 68, cw - 90), ts = Math.min(s1, s2);
+    ctx.font = `800 ${ts}px Sora`; ctx.fillText(p.homeTeam, W / 2, y);
+    ctx.fillStyle = "#6E6B64"; ctx.font = "600 30px Figtree"; ctx.fillText("vs", W / 2, y + ts * 0.75 + 10);
+    ctx.fillStyle = "#F5F3EE"; ctx.font = `800 ${ts}px Sora`; ctx.fillText(p.awayTeam, W / 2, y + ts * 1.5 + 30);
+    // tip + kurz
+    const by = y + ts * 1.5 + (story ? 130 : 90), bh = story ? 230 : 200;
+    rr(ctx, cx + 40, by, cw - 80, bh, 26); ctx.fillStyle = "rgba(227,194,122,.09)"; ctx.fill(); ctx.strokeStyle = "rgba(227,194,122,.4)"; ctx.lineWidth = 2; ctx.stroke();
+    ctx.textAlign = "left"; ctx.fillStyle = "#A6A39B"; ctx.font = "600 24px Figtree"; ctx.fillText((p.marketEn || p.market).toUpperCase(), cx + 80, by + bh / 2 - 22);
+    ctx.fillStyle = "#F5F3EE"; const ss = fit(ctx, p.selectionEn || p.selection, "800 {s} Sora", 52, cw - 400); ctx.font = `800 ${ss}px Sora`; ctx.fillText(p.selectionEn || p.selection, cx + 80, by + bh / 2 + 40);
+    ctx.textAlign = "right"; ctx.fillStyle = "#A6A39B"; ctx.font = "600 24px Figtree"; ctx.fillText("ODDS", cx + cw - 80, by + bh / 2 - 22);
+    ctx.fillStyle = GOLD(ctx, cx + cw - 300, 0, cx + cw - 80, 0); ctx.font = "800 84px Sora"; ctx.fillText(Number(p.odds).toFixed(2), cx + cw - 76, by + bh / 2 + 52);
+    // výsledok alebo vklad
+    ctx.textAlign = "center"; const ry = by + bh + (story ? 110 : 80);
+    if (done) {
+      const won = p.status === "won", lost = p.status === "lost";
+      const txt = won ? `✓ WON  +${(p.odds - 1).toFixed(2)}u` : lost ? "✕ LOST  −1.00u" : "↺ VOID  stake returned";
+      ctx.font = "800 44px Sora"; const w = ctx.measureText(txt).width + 80;
+      rr(ctx, W / 2 - w / 2, ry - 56, w, 84, 42); ctx.fillStyle = won ? "rgba(74,222,155,.14)" : lost ? "rgba(255,122,107,.14)" : "rgba(255,255,255,.06)"; ctx.fill();
+      ctx.fillStyle = won ? "#4ADE9B" : lost ? "#FF7A6B" : "#A6A39B"; ctx.fillText(txt, W / 2, ry);
+    } else {
+      ctx.fillStyle = "#A6A39B"; ctx.font = "500 30px Figtree"; ctx.fillText("Stake: 1–2 % of your bankroll", W / 2, ry - 10);
+    }
+    // päta
+    ctx.fillStyle = GOLD(ctx, W / 2 - 160, 0, W / 2 + 160, 0); ctx.font = "700 34px Sora"; ctx.fillText("tiprion.com", W / 2, H - (story ? 190 : 92));
+    ctx.fillStyle = "#6E6B64"; ctx.font = "500 24px Figtree"; ctx.fillText("18+ · Bet responsibly · Every result public", W / 2, H - (story ? 145 : 52));
+    return cv;
+  }
+  function caption(p) {
+    const done = p.status === "won" || p.status === "lost" || p.status === "void";
+    const head = !done ? "⭐ TIPRION TIP" : p.status === "won" ? `✅ WON · +${(p.odds - 1).toFixed(2)}u` : p.status === "lost" ? "❌ LOST · −1.00u" : "↺ VOID · stake returned";
+    return [head, "", `⚽ ${p.homeTeam} – ${p.awayTeam}`, `🏆 ${p.league}${p.country ? ` (${p.country})` : ""} · ${dateEn(p)}, kick-off ${ko(p)} CET`, `🎯 ${p.marketEn || p.market}: ${p.selectionEn || p.selection}`, `💰 Odds: ${Number(p.odds).toFixed(2)}`,
+      done ? "📊 Every tip, win or loss, is tracked in public." : "📊 Stake: 1–2 % of your bankroll", "", "👉 All results: tiprion.com", "18+ · Bet responsibly.", "", "#tiprion #football #footballtips #footballstats #matchanalysis"].join("\n");
+  }
+  async function open(p) {
+    let story = false;
+    const m = document.getElementById("igModal");
+    const fname = () => `tiprion-${(p.homeTeam + "-" + p.awayTeam).toLowerCase().normalize("NFD").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}-${story ? "pribeh" : "prispevok"}.png`;
+    const show = async () => {
+      const cv = await draw(p, story);
+      const img = document.getElementById("igImg"); img.src = cv.toDataURL("image/png");
+      document.getElementById("igCap").value = caption(p);
+      document.querySelectorAll("#igFmt button").forEach((b) => b.classList.toggle("on", (b.dataset.f === "story") === story));
+      document.getElementById("igDl").onclick = () => cv.toBlob((bl) => { const a = document.createElement("a"); a.href = URL.createObjectURL(bl); a.download = fname(); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); });
+      const sh = document.getElementById("igShare");
+      sh.hidden = !(navigator.canShare && navigator.canShare({ files: [new File([""], "x.png", { type: "image/png" })] }));
+      sh.onclick = () => cv.toBlob(async (bl) => { try { await navigator.clipboard.writeText(caption(p)); } catch (e) {} try { await navigator.share({ files: [new File([bl], fname(), { type: "image/png" })], text: caption(p) }); } catch (e) {} });
+    };
+    document.querySelectorAll("#igFmt button").forEach((b) => b.onclick = () => { story = b.dataset.f === "story"; show(); });
+    document.getElementById("igCopy").onclick = async (e) => { try { await navigator.clipboard.writeText(document.getElementById("igCap").value); e.target.textContent = "✓ Skopírované"; setTimeout(() => e.target.textContent = "Kopírovať popis", 1500); } catch (err) { document.getElementById("igCap").select(); } };
+    m.hidden = false; await show();
+  }
+  document.addEventListener("click", (e) => { if (e.target.id === "igModal" || e.target.id === "igClose") document.getElementById("igModal").hidden = true; });
+  return { open, draw, caption };
+})();
 
 // 6. 12. 2026 (Michal): menu „Dnes“ – zápasy dňa s tipmi TIPRION a tlačidlo Poslať do Telegramu
 let LAST = null, DAYK = "";
@@ -163,12 +279,13 @@ function renderToday() {
         const btn = p.sentAt
           ? `<button class="send done" data-id="${esc(p.id)}" title="Klikni pre opätovné poslanie">✓ Poslané ${tm(p.sentAt)}</button>`
           : `<button class="send" data-id="${esc(p.id)}">Poslať do Telegramu</button>`;
-        return `<div class="tiprow"><div>${esc(p.market)}: <b>${esc(p.selection)}</b> <span class="muted small">kurz</span> <b>${nf(p.odds)}</b> <span class="muted small">· šanca ${Math.round(p.p)} %</span>${res}</div>${btn}</div>`;
+        return `<div class="tiprow"><div>${esc(p.market)}: <b>${esc(p.selection)}</b> <span class="muted small">kurz</span> <b>${nf(p.odds)}</b> <span class="muted small">· šanca ${Math.round(p.p)} %</span>${res}</div><div class="tipbtns"><button class="igb" data-ig="${esc(p.id)}">📷 Obrázok na IG</button>${btn}</div></div>`;
       }).join("") + `</div>`;
   }).join("");
   if (!html) html = `<p class="muted">${DAY === 0 ? "Dnes zatiaľ žiadny tip. Tipy pribúdajú asi hodinu pred výkopom." : DAY > 0 ? "Na zajtra ešte nie sú tipy – vyberajú sa asi hodinu pred výkopom." : "V tento deň nebol žiadny tip."}</p>`;
   if (waiting) html += `<p class="muted small">Ešte ${waiting} ${waiting === 1 ? "dnešný zápas čaká" : waiting < 5 ? "dnešné zápasy čakajú" : "dnešných zápasov čaká"} na analýzu – stránka sa obnovuje sama každé 2 minúty.</p>`;
   document.getElementById("todayList").innerHTML = html;
+  document.querySelectorAll("#todayList [data-ig]").forEach((b) => b.onclick = () => { const p = LAST.picks.find((x) => x.id === b.dataset.ig); if (p) IG.open(p); });
   document.querySelectorAll("#todayList .send").forEach((b) => b.onclick = async () => {
     if (b.classList.contains("done") && !confirm("Tento tip už bol poslaný. Poslať ho znova?")) return;
     b.disabled = true; const old = b.textContent; b.textContent = "Posielam…";

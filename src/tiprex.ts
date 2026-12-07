@@ -635,7 +635,7 @@ export async function tiprexSummary() {
     byDay: [...byDay].map(([k, a]) => ({ key: k, ...fin(a) })).sort((x, y) => y.key.localeCompare(x.key)),
     leagues: leagueCoverage(),
     fixtures: todayFixtures(),
-    picks: all.slice(0, 3000), // 6. 12. 2026: výber dňa od 18. 11. – všetky tipy
+    picks: all.slice(0, 3000).map((p) => ({ ...p, marketEn: marketEn(p.market), selectionEn: selectionEn(p.selection, p.homeTeam, p.awayTeam) })), // 6. 12. 2026: výber dňa od 18. 11. – všetky tipy; 7. 12.: anglické názvy pre obrázky IG
   };
 }
 
