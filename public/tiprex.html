@@ -327,12 +327,19 @@ async function loadTg() {
     const bot = t.bot ? `@${esc(t.bot)}` : "–";
     if (!t.ownBot) { bar.innerHTML = `⚠️ Vlastný bot TIPRION ešte nie je nastavený – v Renderi chýba <b>TIPRION_TELEGRAM_BOT_TOKEN</b>.`; return; }
     bar.innerHTML = t.chat
-      ? `✅ Telegram: bot <b>${bot}</b> posiela do kanála <b>${esc(t.chat.title || t.chat.id)}</b> <button class="igb" id="tgConn">Pripojiť znova</button>`
+      ? `✅ Telegram: bot <b>${bot}</b> posiela do kanála <b>${esc(t.chat.title || t.chat.id)}</b> <button class="igb" id="tgConn">Pripojiť znova</button> <button class="igb" id="tgTest">🔔 Skúšobné upozornenie</button>`
       : `Telegram: bot <b>${bot}</b> je pripravený. Pridaj ho do kanála TIPRION ako správcu a klikni → <button class="send" id="tgConn">Pripojiť kanál</button>`;
     document.getElementById("tgConn").onclick = async (e) => {
       e.target.disabled = true; e.target.textContent = "Hľadám kanál…";
       try { const r = await fetch("/api/tiprex/telegram/connect", { method: "POST" }); const j = await r.json(); if (!r.ok) throw new Error(j.error); } catch (err) { alert(err.message); }
       loadTg();
+    };
+    const tb = document.getElementById("tgTest");
+    if (tb) tb.onclick = async () => {
+      tb.disabled = true; tb.textContent = "Posielam…";
+      try { const r = await fetch("/api/tiprex/telegram/test-alert", { method: "POST" }); const j = await r.json(); if (!r.ok) throw new Error(j.error); tb.textContent = "✓ Poslané – pozri Telegram"; }
+      catch (err) { tb.textContent = "✕ " + err.message; }
+      setTimeout(() => { tb.disabled = false; tb.textContent = "🔔 Skúšobné upozornenie"; }, 6000);
     };
   } catch (e) { bar.textContent = "Telegram: stav sa nepodarilo načítať."; }
 }
