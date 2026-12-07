@@ -298,6 +298,8 @@ const FOUL_LINE_SPAN = 3;
 const FOULS_H2H_MIN = 3;
 /** 7. 12. 2026 (Michal): vzájomné vs. liga – pri rozdiele nad 4 fauly sa odhad zmieša 50/50. */
 const FOULS_MIX_DIFF = 4;
+/** 7. 12. 2026 (Michal): karty počítané ako fauly – pri rozdiele vzájomné vs. liga nad 1,5 karty odhad 50/50. */
+const CARDS_MIX_DIFF = 1.5;
 const DEFAULT_LINES: Record<string, number[]> = {
   "Góly": [1.5, 2.5, 3.5],
   "Góly domácich": [0.5, 1.5, 2.5],
@@ -1095,6 +1097,11 @@ export function predictMatch(
   }
   // Štatistiky vzájomných zápasov spresnia rohy, karty, strely, fauly, ofsajdy a držanie lopty.
   const h2hStat = (key: keyof H2HStats) => recencyAverage((h2hStats ?? []).filter((x) => !x.old).map((x) => (typeof x[key] === "number" ? (x[key] as number) : null)), h2hMin);
+  // 7. 12. 2026 (Michal): fauly a karty zo vzájomných zápasov ako obyčajný priemer (každý zápas rovnakou váhou), nie s väčšou váhou novších.
+  const h2hPlain = (key: keyof H2HStats): { avg: number; n: number } | null => {
+    const v = (h2hStats ?? []).filter((x) => !x.old).map((x) => x[key]).filter((x): x is number => typeof x === "number" && isFinite(x));
+    return v.length >= FOULS_H2H_MIN ? { avg: v.reduce((a, b) => a + b, 0) / v.length, n: v.length } : null;
+  };
   const blendH2H = (expected: number, key: keyof H2HStats): { value: number; h2h: { avg: number; n: number } | null } => {
     const h = h2hStat(key);
     if (!h) return { value: expected, h2h: null };
@@ -1169,9 +1176,15 @@ export function predictMatch(
         ? homeStats.cardsPerGame + awayStats.cardsPerGame
         : null;
   if (baseCards !== null && baseCards > 0) {
-    const cardsBlend = blendH2H(baseCards, "cards");
-    const expectedCards = cardsBlend.value * (referee?.cardsFactor ?? 1);
-    if (cardsBlend.h2h) h2hNotes.karty = `Vo vzájomných zápasoch (${cardsBlend.h2h.n}) padlo v priemere ${fmt1(cardsBlend.h2h.avg)} karty.`;
+    // 7. 12. 2026 (Michal: „nech sa karty aj fauly vyhodnocujú rovnako“): karty ako fauly – obyčajný priemer
+    // vzájomných zápasov (stačia 3, najviac 5 za 3 roky); ak sa od priemerov tímov v lige líši o viac ako
+    // CARDS_MIX_DIFF, polovica z každého; bez vzájomných zápasov priemery tímov. Rozhodca ostáva.
+    const cardsH2H = h2hPlain("cards");
+    const cardsMixed = !!cardsH2H && Math.abs(cardsH2H.avg - baseCards) > CARDS_MIX_DIFF;
+    const cardsBase = cardsH2H ? (cardsMixed ? (cardsH2H.avg + baseCards) / 2 : cardsH2H.avg) : baseCards;
+    const expectedCards = cardsBase * (referee?.cardsFactor ?? 1);
+    if (cardsH2H) h2hNotes.karty = `Karty z posledných ${cardsH2H.n} vzájomných zápasov: v priemere ${fmt1(cardsH2H.avg)}.` +
+      (cardsMixed ? ` Tímy v lige v priemere ${fmt1(baseCards)} – rozdiel je viac ako ${fmt1(CARDS_MIX_DIFF)}, preto odhad ${fmt1(cardsBase)} (polovica z každého).` : "");
     const cardsOU = overdispersedOverUnder(expectedCards, CARDS_LINE, VR.cards);
     cards = { expected: expectedCards, line: CARDS_LINE, ...cardsOU };
   }
@@ -1189,11 +1202,6 @@ export function predictMatch(
   // ---- Fauly (ak sú dáta k dispozícii) ----
   // 24. 11. 2026 (Michal): fauly sa počítajú z posledných 5 vzájomných zápasov (aspoň 3). Ak ich nie je dosť,
   // z posledných 5 zápasov oboch tímov v TEJTO súťaži; ak ani tie nie sú, fauly sa neponúkajú.
-  // 7. 12. 2026 (Michal): fauly zo vzájomných zápasov ako obyčajný priemer (každý zápas rovnakou váhou), nie s väčšou váhou novších.
-  const h2hPlain = (key: keyof H2HStats): { avg: number; n: number } | null => {
-    const v = (h2hStats ?? []).filter((x) => !x.old).map((x) => x[key]).filter((x): x is number => typeof x === "number" && isFinite(x));
-    return v.length >= FOULS_H2H_MIN ? { avg: v.reduce((a, b) => a + b, 0) / v.length, n: v.length } : null;
-  };
   const foulsH2H = h2hPlain("fouls");
   const foulsFromH2H = !!foulsH2H && foulsH2H.n >= 3;
   const foulsLeagueOk = extraStatsAvg?.foulsLeagueGames === undefined || extraStatsAvg.foulsLeagueGames >= STAT_GAMES_FOR_FOULS;
@@ -1430,7 +1438,11 @@ export function predictMatch(
   // zmiešaný s tým, koľko dovolí súper (ako pri rohoch tímu); karty aj s rozhodcom.
   if (extraStatsAvg?.homeCards != null && extraStatsAvg?.awayCards != null && cards) {
     const rf = referee?.cardsFactor ?? 1;
-    const hk = extraStatsAvg.homeCards * rf, ak = extraStatsAvg.awayCards * rf;
+    // 7. 12. 2026: karty tímu ako fauly tímu – priemer vzájomných (aspoň 3), pri rozdiele nad polovicu CARDS_MIX_DIFF 50/50 s ligou.
+    const hkH = h2hPlain("homeCards"), akH = h2hPlain("awayCards");
+    const mixC = (h: number, l: number) => (Math.abs(h - l) > CARDS_MIX_DIFF / 2 ? (h + l) / 2 : h);
+    const hk = (hkH && akH ? mixC(hkH.avg, extraStatsAvg.homeCards) : extraStatsAvg.homeCards) * rf;
+    const ak = (hkH && akH ? mixC(akH.avg, extraStatsAvg.awayCards) : extraStatsAvg.awayCards) * rf;
     addOverUnder("Karty domácich", "karty_timu", (line) => overdispersedOverUnder(hk, line, VR.cards), (line) =>
       `${fixture.homeTeam.name}: očakávané žlté karty ${fmt1(hk)} (aj s ohľadom na súpera), hranica ${line}.${refereeNote("cards")}`,
       { mean: hk, varRatio: VR.cards }
