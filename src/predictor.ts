@@ -292,8 +292,8 @@ const POSSESSION_FAVORITE_LINES = Array.from({ length: 26 }, (_, i) => 50.5 + i)
 // teste). Keď kurzy sú, model vyhodnotí presne tie hranice, ktoré stávkovky ponúkajú.
 /** Trhy faulov – hranice podľa očakávaných faulov zápasu (8. 11. 2026), kurz len ručne. */
 const FOUL_MARKETS = ["Fauly", "Fauly domácich", "Fauly hostí"];
-/** 7. 12. 2026 (Michal): hranice faulov len do ±1,5 faulu od odhadu (predtým ±4 v zápase, ±3 pri tíme). */
-const FOUL_LINE_SPAN = 1.5;
+/** 7. 12. 2026 (Michal): hranice faulov najviac 3 fauly od odhadu (predtým ±4 v zápase, ±3 pri tíme; Michal 20:33). */
+const FOUL_LINE_SPAN = 3;
 /** 7. 12. 2026 (Michal): fauly zo vzájomných zápasov stačia aj 3 (najviac 5 najnovších za 3 roky), inak fauly tímov v tejto lige. */
 const FOULS_H2H_MIN = 3;
 const DEFAULT_LINES: Record<string, number[]> = {
@@ -1291,7 +1291,7 @@ export function predictMatch(
     // lige, súper aj rozhodca). Kurz sa zadáva ručne.
     // 7. 12. 2026 (Michal, tip „Fiorentina – Cagliari, Fauly: Pod 36,5“): predtým ±4 (tím ±3) fauly okolo odhadu –
     // model potom vyberal nezmyselne vzdialené hranice (takmer istý tip, ktorý stávkovky s normálnym kurzom
-    // neponúkajú). Teraz len hranice x,5 najviac FOUL_LINE_SPAN faulu od odhadu (napr. odhad 33 → 31,5 – 34,5).
+    // neponúkajú). Teraz len hranice x,5 najviac FOUL_LINE_SPAN faulu od odhadu (napr. odhad 33 → 30,5 – 35,5).
     if (FOUL_MARKETS.includes(market) && mean != null && isFinite(mean) && mean > 0) {
       const out: number[] = [];
       for (let line = Math.floor(mean - FOUL_LINE_SPAN) + 0.5; line <= mean + FOUL_LINE_SPAN; line++) {
