@@ -228,7 +228,7 @@ const IG = (() => {
     const no = LAST ? tipNoOf(p) : null, nm = `TIPRION TIP${no ? " " + no : ""}`;
     const head = !done ? `⭐ ${nm}` : (p.status === "won" ? `✅ ${nm} · WON +${(p.odds - 1).toFixed(2)}u` : p.status === "lost" ? `❌ ${nm} · LOST −1.00u` : `↺ ${nm} · VOID`);
     return [head, "", `⚽ ${p.homeTeam} – ${p.awayTeam}`, `🏆 ${p.league}${p.country ? ` (${p.countryEn || p.country})` : ""} · ${dateEn(p)}, kick-off ${ko(p)} CET`, `🎯 ${p.marketEn || p.market}: ${p.selectionEn || p.selection}`, `💰 Odds: ${Number(p.odds).toFixed(2)}`,
-      done ? "📊 Every tip, win or loss, is tracked in public." : "📊 Stake: 2–3 % of your bankroll", "", "👉 All results: tiprion.com", "18+ · Bet responsibly.", "", "#tiprion #football #footballtips #footballstats #matchanalysis"].join("\n");
+      done ? "📊 Every tip, win or loss, is tracked in public." : "📊 Stake: 2–3 % of your bankroll", "", "👉 All results: tiprion.com", "18+ · Bet responsibly.", "", "#tiprion #football #footballstats #matchanalysis #soccerstats"].join("\n");
   }
   async function open(p) {
     let story = false;
