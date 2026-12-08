@@ -243,8 +243,8 @@ const IG = (() => {
   // rozloženie: 1. obrázok = súhrn + prvé tipy, ďalšie obrázky = pokračovanie zoznamu (všetky zápasy obdobia)
   const LAY = (story) => story ? { y0: 1050, yL: 560, rowH: 70, cardH: 190, gap: 20, footY: 1670 } : { y0: 805, yL: 340, rowH: 60, cardH: 150, gap: 16, footY: 1230 };
   const cap = () => ({ c0: 5, c1: 5 }); // 8. 12. 2026 (Michal): po 5 tipov na každý obrázok
-  // 8. 12. 2026 (Michal): tipy rozložené rovnomerne (najviac 5 na obrázok), pri nepárnom počte má posledný obrázok o tip viac
-  const pageSizes = (n) => { const k = Math.ceil(n / 5); if (!k) return []; const b = Math.floor(n / k), r = n % k; return Array.from({ length: k }, (_, i) => b + (i >= k - r ? 1 : 0)); };
+  // 8. 12. 2026 (Michal): po 5 tipov na obrázok; 9 = 5 + 4, 10 = 5 + 5, 11 = 5 + 6
+  const pageSizes = (n) => { if (!n) return []; const a = Array(Math.floor(n / 5)).fill(5), r = n % 5; if (r === 1 && a.length) a[a.length - 1] = 6; else if (r) a.push(r); return a; }; // Michal: po 5, zvyšok na koniec, osamotený tip ide k poslednej päťke (11 = 5 + 6)
   const statsPages = (per) => 1 + pageSizes(settledIn(per.from, per.to).length).length; // 8. 12. 2026 (Michal): 1. obrázok len štatistiky, potom po 5 tipov
   function bgStars(ctx, W, H, story) {
     ctx.fillStyle = "#0A0A0B"; ctx.fillRect(0, 0, W, H);
@@ -321,9 +321,10 @@ const IG = (() => {
       if (crest) ctx.drawImage(crest, W / 2 - cs / 2, y, cs, cs);
       y += cs + (story ? 110 : 95); pill(ctx, W, per.title, y);
       ctx.textAlign = "center"; ctx.fillStyle = "#C9C6BD"; ctx.font = "500 30px Figtree"; ctx.fillText(per.label, W / 2, y + 56);
-      const y0 = L.yL + (5 - rows.length) * (L.cardH + L.gap) / 2; // menej kariet = vycentrované
-      tipCards(ctx, W, rows, y0, L.cardH, L.gap, story);
-      const yy = y0 + rows.length * (L.cardH + L.gap) + 30; ctx.textAlign = "center"; ctx.fillStyle = "#8C897F"; ctx.font = "600 24px Figtree";
+      const six = rows.length > 5, chh = six ? (story ? 160 : 124) : L.cardH, gp = six ? (story ? 18 : 14) : L.gap;
+      const y0 = six ? L.yL - (story ? 10 : 6) : L.yL + (5 - rows.length) * (L.cardH + L.gap) / 2; // menej kariet = vycentrované, 6 kariet = menšie
+      tipCards(ctx, W, rows, y0, chh, gp, story);
+      const yy = y0 + rows.length * (chh + gp) + 30; ctx.textAlign = "center"; ctx.fillStyle = "#8C897F"; ctx.font = "600 24px Figtree";
       ctx.fillText(page < pages - 1 ? `${page + 1} / ${pages}  ·  swipe for more →` : `${page + 1} / ${pages}`, W / 2, yy);
     }
     ctx.textAlign = "center";
