@@ -243,7 +243,9 @@ const IG = (() => {
   // rozloženie: 1. obrázok = súhrn + prvé tipy, ďalšie obrázky = pokračovanie zoznamu (všetky zápasy obdobia)
   const LAY = (story) => story ? { y0: 1050, yL: 560, rowH: 70, cardH: 190, gap: 20, footY: 1670 } : { y0: 805, yL: 340, rowH: 60, cardH: 150, gap: 16, footY: 1230 };
   const cap = () => ({ c0: 5, c1: 5 }); // 8. 12. 2026 (Michal): po 5 tipov na každý obrázok
-  const statsPages = (per) => 1 + Math.ceil(settledIn(per.from, per.to).length / 5); // 8. 12. 2026 (Michal): 1. obrázok len štatistiky, potom po 5 tipov
+  // 8. 12. 2026 (Michal): tipy rozložené rovnomerne (najviac 5 na obrázok), pri nepárnom počte má posledný obrázok o tip viac
+  const pageSizes = (n) => { const k = Math.ceil(n / 5); if (!k) return []; const b = Math.floor(n / k), r = n % k; return Array.from({ length: k }, (_, i) => b + (i >= k - r ? 1 : 0)); };
+  const statsPages = (per) => 1 + pageSizes(settledIn(per.from, per.to).length).length; // 8. 12. 2026 (Michal): 1. obrázok len štatistiky, potom po 5 tipov
   function bgStars(ctx, W, H, story) {
     ctx.fillStyle = "#0A0A0B"; ctx.fillRect(0, 0, W, H);
     const g = ctx.createRadialGradient(W / 2, -H * 0.05, 10, W / 2, -H * 0.05, H * 0.75); g.addColorStop(0, "rgba(201,162,74,.22)"); g.addColorStop(1, "rgba(201,162,74,0)"); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
@@ -291,7 +293,7 @@ const IG = (() => {
     const W = 1080, H = story ? 1920 : 1350, cv = document.createElement("canvas"); cv.width = W; cv.height = H;
     const ctx = cv.getContext("2d"); ctx.textBaseline = "alphabetic"; bgStars(ctx, W, H, story);
     const list = settledIn(per.from, per.to), s = sumOf(list), L = LAY(story), C = cap(story), pages = statsPages(per, story);
-    const rows = page === 0 ? [] : list.slice((page - 1) * 5, page * 5);
+    const ps = pageSizes(list.length), st = ps.slice(0, Math.max(0, page - 1)).reduce((a, b) => a + b, 0), rows = page === 0 ? [] : list.slice(st, st + ps[page - 1]);
     if (page === 0) {
       // ako obrázok tipu: erb, názov, karta so štatistikami
       const top = story ? 210 : 90, cs = story ? 200 : 170;
@@ -319,8 +321,9 @@ const IG = (() => {
       if (crest) ctx.drawImage(crest, W / 2 - cs / 2, y, cs, cs);
       y += cs + (story ? 110 : 95); pill(ctx, W, per.title, y);
       ctx.textAlign = "center"; ctx.fillStyle = "#C9C6BD"; ctx.font = "500 30px Figtree"; ctx.fillText(per.label, W / 2, y + 56);
-      tipCards(ctx, W, rows, L.yL, L.cardH, L.gap, story);
-      const yy = L.yL + rows.length * (L.cardH + L.gap) + 30; ctx.textAlign = "center"; ctx.fillStyle = "#8C897F"; ctx.font = "600 24px Figtree";
+      const y0 = L.yL + (5 - rows.length) * (L.cardH + L.gap) / 2; // menej kariet = vycentrované
+      tipCards(ctx, W, rows, y0, L.cardH, L.gap, story);
+      const yy = y0 + rows.length * (L.cardH + L.gap) + 30; ctx.textAlign = "center"; ctx.fillStyle = "#8C897F"; ctx.font = "600 24px Figtree";
       ctx.fillText(page < pages - 1 ? `${page + 1} / ${pages}  ·  swipe for more →` : `${page + 1} / ${pages}`, W / 2, yy);
     }
     ctx.textAlign = "center";
