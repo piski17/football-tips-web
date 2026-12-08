@@ -243,7 +243,7 @@ const IG = (() => {
   // rozloženie: 1. obrázok = súhrn + prvé tipy, ďalšie obrázky = pokračovanie zoznamu (všetky zápasy obdobia)
   const LAY = (story) => story ? { y0: 1050, yL: 560, rowH: 70, cardH: 190, gap: 20, footY: 1670 } : { y0: 805, yL: 340, rowH: 60, cardH: 150, gap: 16, footY: 1230 };
   const cap = () => ({ c0: 5, c1: 5 }); // 8. 12. 2026 (Michal): po 5 tipov na každý obrázok
-  const statsPages = (per, story) => { const n = settledIn(per.from, per.to).length, c = cap(story); return n <= c.c0 ? 1 : 1 + Math.ceil((n - c.c0) / c.c1); };
+  const statsPages = (per) => 1 + Math.ceil(settledIn(per.from, per.to).length / 5); // 8. 12. 2026 (Michal): 1. obrázok len štatistiky, potom po 5 tipov
   function bgStars(ctx, W, H, story) {
     ctx.fillStyle = "#0A0A0B"; ctx.fillRect(0, 0, W, H);
     const g = ctx.createRadialGradient(W / 2, -H * 0.05, 10, W / 2, -H * 0.05, H * 0.75); g.addColorStop(0, "rgba(201,162,74,.22)"); g.addColorStop(1, "rgba(201,162,74,0)"); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
@@ -291,32 +291,38 @@ const IG = (() => {
     const W = 1080, H = story ? 1920 : 1350, cv = document.createElement("canvas"); cv.width = W; cv.height = H;
     const ctx = cv.getContext("2d"); ctx.textBaseline = "alphabetic"; bgStars(ctx, W, H, story);
     const list = settledIn(per.from, per.to), s = sumOf(list), L = LAY(story), C = cap(story), pages = statsPages(per, story);
-    const from = page === 0 ? 0 : C.c0 + (page - 1) * C.c1, rows = list.slice(from, page === 0 ? C.c0 : from + C.c1);
+    const rows = page === 0 ? [] : list.slice((page - 1) * 5, page * 5);
     if (page === 0) {
-      let y = story ? 190 : 70; const cs = story ? 150 : 120;
-      if (crest) ctx.drawImage(crest, W / 2 - cs / 2, y, cs, cs);
-      ctx.textAlign = "left"; ctx.fillStyle = "#F5F3EE"; ctx.font = "800 40px Sora"; spaced(ctx, "TIPRION", W / 2, y + cs + 58, 12);
-      y += cs + (story ? 150 : 125); pill(ctx, W, per.title, y);
-      ctx.textAlign = "center"; ctx.fillStyle = "#C9C6BD"; ctx.font = "500 34px Figtree"; ctx.fillText(per.label, W / 2, y + 62);
-      y += story ? 250 : 215;
-      ctx.fillStyle = !s.n ? "#A6A39B" : s.profit >= 0 ? "#4ADE9B" : "#FF7A6B"; ctx.font = `800 ${story ? 170 : 150}px Sora`; ctx.fillText(s.n ? u(s.profit) : "–", W / 2, y);
-      ctx.fillStyle = "#8C897F"; ctx.font = "600 24px Figtree"; ctx.fillText("PROFIT  ·  1 UNIT PER TIP", W / 2, y + 50);
-      y += story ? 110 : 95; const kw = (W - 160 - 3 * 20) / 4, kh = 130;
+      // ako obrázok tipu: erb, názov, karta so štatistikami
+      const top = story ? 210 : 90, cs = story ? 200 : 170;
+      if (crest) ctx.drawImage(crest, W / 2 - cs / 2, top, cs, cs);
+      ctx.textAlign = "left"; ctx.fillStyle = "#F5F3EE"; ctx.font = "800 46px Sora"; spaced(ctx, "TIPRION", W / 2, top + cs + 70, 14);
+      ctx.fillStyle = "#A6A39B"; ctx.font = "500 26px Figtree"; spaced(ctx, "FOOTBALL TIPS THAT HUNT VALUE", W / 2, top + cs + 112, 5);
+      const cx = 80, cw = W - 160, cy = top + cs + (story ? 210 : 170), ch = story ? 900 : 765;
+      rr(ctx, cx, cy, cw, ch, 36); ctx.fillStyle = "#141416"; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = "rgba(227,194,122,.38)"; ctx.stroke();
+      pill(ctx, W, per.title, cy + 10);
+      ctx.textAlign = "center"; ctx.fillStyle = "#C9C6BD"; ctx.font = "500 34px Figtree"; ctx.fillText(per.label, W / 2, cy + (story ? 110 : 95));
+      let y = cy + (story ? 300 : 255);
+      ctx.fillStyle = !s.n ? "#A6A39B" : s.profit >= 0 ? "#4ADE9B" : "#FF7A6B"; ctx.font = `800 ${story ? 180 : 160}px Sora`; ctx.fillText(s.n ? u(s.profit) : "–", W / 2, y);
+      ctx.fillStyle = "#8C897F"; ctx.font = "600 26px Figtree"; ctx.fillText("PROFIT  ·  1 UNIT PER TIP", W / 2, y + 54);
+      y += story ? 130 : 105; const gw = (cw - 80 - 24) / 2, gh = story ? 170 : 150;
       [["TIPS", String(s.n)], ["WON – LOST", `${s.won}–${s.lost}`], ["WIN RATE", s.won + s.lost ? s.rate + "%" : "–"], ["AVG ODDS", s.n ? s.avg.toFixed(2) : "–"]].forEach(([l, v], i) => {
-        const x = 80 + i * (kw + 20); rr(ctx, x, y, kw, kh, 22); ctx.fillStyle = "#141416"; ctx.fill(); ctx.strokeStyle = "rgba(227,194,122,.3)"; ctx.stroke();
-        ctx.fillStyle = "#8C897F"; ctx.font = "600 19px Figtree"; ctx.fillText(l, x + kw / 2, y + 42);
-        ctx.fillStyle = i === 3 ? GOLD(ctx, x, 0, x + kw, 0) : "#F5F3EE"; ctx.font = "800 46px Sora"; ctx.fillText(v, x + kw / 2, y + 100);
+        const x = cx + 40 + (i % 2) * (gw + 24), yy = y + Math.floor(i / 2) * (gh + 24);
+        rr(ctx, x, yy, gw, gh, 26); ctx.fillStyle = "rgba(227,194,122,.07)"; ctx.fill(); ctx.strokeStyle = "rgba(227,194,122,.35)"; ctx.stroke();
+        ctx.fillStyle = "#A6A39B"; ctx.font = "600 24px Figtree"; ctx.fillText(l, x + gw / 2, yy + 46);
+        ctx.fillStyle = i === 3 ? GOLD(ctx, x, 0, x + gw, 0) : "#F5F3EE"; ctx.font = `800 ${story ? 76 : 68}px Sora`; ctx.fillText(v, x + gw / 2, yy + gh - (story ? 36 : 30));
       });
-      if (!list.length) { ctx.fillStyle = "#8C897F"; ctx.font = "500 30px Figtree"; ctx.fillText("No settled tips in this period yet.", W / 2, L.y0 + 40); }
-      tipRows(ctx, W, rows, L.y0, L.rowH);
+      if (!s.n) { ctx.fillStyle = "#8C897F"; ctx.font = "500 28px Figtree"; ctx.fillText("No settled tips in this period yet.", W / 2, cy + ch - 40); }
+      else if (pages > 1) { ctx.fillStyle = "#8C897F"; ctx.font = "600 24px Figtree"; ctx.fillText(`All ${s.n} tips  ·  swipe →`, W / 2, cy + ch - (story ? 50 : 34)); }
     } else {
       let y = story ? 200 : 70; const cs = story ? 110 : 90;
       if (crest) ctx.drawImage(crest, W / 2 - cs / 2, y, cs, cs);
       y += cs + (story ? 110 : 95); pill(ctx, W, per.title, y);
       ctx.textAlign = "center"; ctx.fillStyle = "#C9C6BD"; ctx.font = "500 30px Figtree"; ctx.fillText(per.label, W / 2, y + 56);
       tipCards(ctx, W, rows, L.yL, L.cardH, L.gap, story);
+      const yy = L.yL + rows.length * (L.cardH + L.gap) + 30; ctx.textAlign = "center"; ctx.fillStyle = "#8C897F"; ctx.font = "600 24px Figtree";
+      ctx.fillText(page < pages - 1 ? `${page + 1} / ${pages}  ·  swipe for more →` : `${page + 1} / ${pages}`, W / 2, yy);
     }
-    if (pages > 1) { const y = page === 0 ? L.y0 + rows.length * L.rowH + 26 : L.yL + rows.length * (L.cardH + L.gap) + 30; ctx.textAlign = "center"; ctx.fillStyle = "#8C897F"; ctx.font = "600 24px Figtree"; ctx.fillText(page < pages - 1 ? `${page + 1} / ${pages}  ·  swipe for more →` : `${page + 1} / ${pages}`, W / 2, y); }
     ctx.textAlign = "center";
     ctx.fillStyle = GOLD(ctx, W / 2 - 160, 0, W / 2 + 160, 0); ctx.font = "700 34px Sora"; ctx.fillText("tiprion.com", W / 2, H - (story ? 190 : 92));
     ctx.fillStyle = "#6E6B64"; ctx.font = "500 24px Figtree"; ctx.fillText("18+ · Bet responsibly · Every result public", W / 2, H - (story ? 145 : 52));
