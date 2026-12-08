@@ -244,7 +244,7 @@ const IG = (() => {
   const LAY = (story) => story ? { y0: 1050, yL: 560, rowH: 70, cardH: 190, gap: 20, footY: 1670 } : { y0: 805, yL: 340, rowH: 60, cardH: 150, gap: 16, footY: 1230 };
   const cap = () => ({ c0: 5, c1: 5 }); // 8. 12. 2026 (Michal): po 5 tipov na každý obrázok
   // 8. 12. 2026 (Michal): 3 – 5 tipov na obrázok, prednostne po 5
-  const pageSizes = (n) => { if (n <= 5) return n ? [n] : []; const a = Array(Math.floor(n / 5)).fill(5), r = n % 5; if (r === 1) a[a.length - 1] = 6; else if (r === 2) { if (a.length >= 2) { a[a.length - 1] = 6; a[a.length - 2] = 6; } else a.push(2); } else if (r) a.push(r); return a; }; // Michal: po 5; zvyšok 1 → posledný 6, zvyšok 2 → posledné dva po 6 (12 = 6 + 6), inak zvyšok na koniec
+  const pageSizes = (n) => { if (!n) return []; const k = Math.floor(n / 5), r = n % 5, a = Array(k).fill(5); if (r && r <= k) for (let i = 0; i < r; i++) a[i] = 6; else if (r) a.push(r); return a; }; // Michal: po 5; ak zvyšok ≤ počet päťok, rozdelí sa po 1 na prvé obrázky (11 = 6+5, 17 = 6+6+5), inak ide na koniec (13 = 5+5+3)
   const statsPages = (per) => 1 + pageSizes(settledIn(per.from, per.to).length).length; // 8. 12. 2026 (Michal): 1. obrázok len štatistiky, potom po 5 tipov
   function bgStars(ctx, W, H, story) {
     ctx.fillStyle = "#0A0A0B"; ctx.fillRect(0, 0, W, H);
