@@ -137,7 +137,7 @@ td.num, th.num { text-align: right; }
   <section class="panel"><h2>Tipy</h2><p class="muted small" style="margin:-4px 0 10px">Čakajúce aj vyhodnotené, najnovšie hore. Vklad 1 jednotka na každý tip.</p><div class="scroll"><table id="picks"></table></div></section>
 </div>
 <div id="igModal" hidden><div class="igbox">
-  <div><div id="igFmt"><button class="igb on" data-f="post">Príspevok 4:5</button><button class="igb" data-f="story">Príbeh 9:16</button></div><img id="igImg" alt="Náhľad obrázka tipu"></div>
+  <div><div id="igFmt"><button class="igb on" data-f="post">Príspevok 4:5</button><button class="igb" data-f="story">Príbeh 9:16</button></div><img id="igImg" alt="Náhľad obrázka tipu"><div id="igPages" class="tipbtns" hidden style="align-items:center;margin-top:10px"></div></div>
   <div><h2>Obrázok na Instagram</h2><p class="muted small" style="margin:-4px 0 10px">Po anglicky, s kurzom presne ako TIPRION. Pri vyhodnotenom tipe je na obrázku aj výsledok.</p>
     <textarea id="igCap" aria-label="Popis príspevku"></textarea>
     <div class="igact"><button class="send" id="igDl">Stiahnuť obrázok</button><button class="igb" id="igCopy">Kopírovať popis</button><button class="igb" id="igShare" hidden>Zdieľať…</button><button class="igb" id="igClose">Zavrieť</button></div>
@@ -240,53 +240,83 @@ const IG = (() => {
   const settledIn = (from, to) => (LAST ? LAST.picks : []).filter((p) => ["won", "lost", "void"].includes(p.status)).filter((p) => { const k = skKey(new Date(p.matchDate)); return k >= from && k <= to; }).sort((a, b) => a.matchDate.localeCompare(b.matchDate));
   const sumOf = (list) => { const won = list.filter((p) => p.status === "won").length, lost = list.filter((p) => p.status === "lost").length, voids = list.length - won - lost; const profit = list.reduce((a, p) => a + (p.status === "won" ? p.odds - 1 : p.status === "lost" ? -1 : 0), 0); const dec = won + lost; return { n: list.length, won, lost, voids, profit, rate: dec ? Math.round(won / dec * 100) : 0, avg: list.length ? list.reduce((a, p) => a + Number(p.odds), 0) / list.length : 0 }; };
   const u = (x) => (x > 0 ? "+" : x < 0 ? "−" : "") + Math.abs(x).toFixed(2) + "u";
-  async function drawStats(per, story) {
-    await Promise.all([fonts(), loadCrest()]);
-    const W = 1080, H = story ? 1920 : 1350, cv = document.createElement("canvas"); cv.width = W; cv.height = H;
-    const ctx = cv.getContext("2d"); ctx.textBaseline = "alphabetic";
+  // rozloženie: 1. obrázok = súhrn + prvé tipy, ďalšie obrázky = pokračovanie zoznamu (všetky zápasy obdobia)
+  const LAY = (story) => story ? { y0: 1050, yL: 560, rowH: 70, cardH: 190, gap: 20, footY: 1670 } : { y0: 805, yL: 340, rowH: 60, cardH: 150, gap: 16, footY: 1230 };
+  const cap = () => ({ c0: 5, c1: 5 }); // 8. 12. 2026 (Michal): po 5 tipov na každý obrázok
+  const statsPages = (per, story) => { const n = settledIn(per.from, per.to).length, c = cap(story); return n <= c.c0 ? 1 : 1 + Math.ceil((n - c.c0) / c.c1); };
+  function bgStars(ctx, W, H, story) {
     ctx.fillStyle = "#0A0A0B"; ctx.fillRect(0, 0, W, H);
-    let g = ctx.createRadialGradient(W / 2, -H * 0.05, 10, W / 2, -H * 0.05, H * 0.75); g.addColorStop(0, "rgba(201,162,74,.22)"); g.addColorStop(1, "rgba(201,162,74,0)"); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    const g = ctx.createRadialGradient(W / 2, -H * 0.05, 10, W / 2, -H * 0.05, H * 0.75); g.addColorStop(0, "rgba(201,162,74,.22)"); g.addColorStop(1, "rgba(201,162,74,0)"); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
     let seed = 4242; const rnd = () => { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; };
     for (let i = 0; i < (story ? 130 : 95); i++) { ctx.globalAlpha = 0.12 + rnd() * 0.4; ctx.fillStyle = "#F6E7C0"; ctx.beginPath(); ctx.arc(rnd() * W, rnd() * H, rnd() > 0.9 ? 2 : 1.1, 0, 6.3); ctx.fill(); }
     ctx.globalAlpha = 1;
-    const list = settledIn(per.from, per.to), s = sumOf(list);
-    let y = story ? 190 : 70; const cs = story ? 150 : 120;
-    if (crest) ctx.drawImage(crest, W / 2 - cs / 2, y, cs, cs);
-    ctx.textAlign = "left"; ctx.fillStyle = "#F5F3EE"; ctx.font = "800 40px Sora"; spaced(ctx, "TIPRION", W / 2, y + cs + 58, 12);
-    y += cs + (story ? 150 : 125);
-    // štítok obdobia
-    ctx.font = "700 24px Figtree"; const tw = ctx.measureText(per.title).width + 8 * per.title.length + 40;
+  }
+  function pill(ctx, W, txt, y) {
+    ctx.textAlign = "left"; ctx.font = "700 24px Figtree"; const tw = ctx.measureText(txt).width + 8 * txt.length + 40;
     rr(ctx, W / 2 - tw / 2, y - 34, tw, 48, 24); ctx.fillStyle = "#0A0A0B"; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = "rgba(227,194,122,.55)"; ctx.stroke();
-    ctx.fillStyle = GOLD(ctx, W / 2 - tw / 2, 0, W / 2 + tw / 2, 0); spaced(ctx, per.title, W / 2, y - 1, 8);
-    ctx.textAlign = "center"; ctx.fillStyle = "#C9C6BD"; ctx.font = "500 34px Figtree"; ctx.fillText(per.label, W / 2, y + 62);
-    // zisk
-    y += story ? 250 : 215;
-    ctx.fillStyle = !s.n ? "#A6A39B" : s.profit >= 0 ? "#4ADE9B" : "#FF7A6B"; ctx.font = `800 ${story ? 170 : 150}px Sora`; ctx.fillText(s.n ? u(s.profit) : "–", W / 2, y);
-    ctx.fillStyle = "#8C897F"; ctx.font = "600 24px Figtree"; ctx.fillText("PROFIT  ·  1 UNIT PER TIP", W / 2, y + 50);
-    // 4 čísla
-    y += story ? 110 : 95; const kw = (W - 160 - 3 * 20) / 4, kh = 130;
-    [["TIPS", String(s.n)], ["WON – LOST", `${s.won}–${s.lost}`], ["WIN RATE", s.won + s.lost ? s.rate + "%" : "–"], ["AVG ODDS", s.n ? s.avg.toFixed(2) : "–"]].forEach(([l, v], i) => {
-      const x = 80 + i * (kw + 20); rr(ctx, x, y, kw, kh, 22); ctx.fillStyle = "#141416"; ctx.fill(); ctx.strokeStyle = "rgba(227,194,122,.3)"; ctx.stroke();
-      ctx.fillStyle = "#8C897F"; ctx.font = "600 19px Figtree"; ctx.fillText(l, x + kw / 2, y + 42);
-      ctx.fillStyle = i === 3 ? GOLD(ctx, x, 0, x + kw, 0) : "#F5F3EE"; ctx.font = "800 46px Sora"; ctx.fillText(v, x + kw / 2, y + 100);
-    });
-    // zoznam tipov
-    y += kh + (story ? 70 : 50);
-    const rowH = story ? 70 : 60, footY = H - (story ? 250 : 120), maxRows = Math.max(0, Math.floor((footY - y - 50) / rowH));
-    const shown = list.length > maxRows ? list.slice(-(maxRows - 1)) : list;
-    if (!list.length) { ctx.fillStyle = "#8C897F"; ctx.font = "500 30px Figtree"; ctx.fillText("No settled tips in this period yet.", W / 2, y + 40); }
-    shown.forEach((p, i) => {
+    ctx.fillStyle = GOLD(ctx, W / 2 - tw / 2, 0, W / 2 + tw / 2, 0); spaced(ctx, txt, W / 2, y - 1, 8);
+  }
+  function tipRows(ctx, W, rows, y, rowH, startNo) {
+    rows.forEach((p, i) => {
       const ry = y + i * rowH; const won = p.status === "won", lost = p.status === "lost";
       ctx.strokeStyle = "rgba(227,194,122,.16)"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(80, ry + rowH - 14); ctx.lineTo(W - 80, ry + rowH - 14); ctx.stroke();
       ctx.beginPath(); ctx.arc(100, ry + rowH / 2 - 22, 17, 0, 6.3); ctx.fillStyle = won ? "rgba(74,222,155,.18)" : lost ? "rgba(255,122,107,.18)" : "rgba(255,255,255,.08)"; ctx.fill();
       ctx.textAlign = "center"; ctx.fillStyle = won ? "#4ADE9B" : lost ? "#FF7A6B" : "#A6A39B"; ctx.font = "800 20px Sora"; ctx.fillText(won ? "✓" : lost ? "✕" : "↺", 100, ry + rowH / 2 - 15);
-      ctx.textAlign = "right"; const right = `${p.selectionEn || p.selection} @ ${Number(p.odds).toFixed(2)}`; ctx.font = "600 25px Figtree"; const rw = Math.min(ctx.measureText(right).width, 360);
-      ctx.fillStyle = "#A6A39B"; fit(ctx, right, "600 {s} Figtree", 25, 360, 18); ctx.fillText(right, W - 80, ry + rowH / 2 - 13);
-      ctx.textAlign = "left"; const teams = `${p.homeTeam} – ${p.awayTeam}`; const ts = fit(ctx, teams, "700 {s} Figtree", 28, W - 160 - 50 - rw - 30, 18); ctx.font = `700 ${ts}px Figtree`; ctx.fillStyle = "#F5F3EE";
-      let t = teams; while (ctx.measureText(t).width > W - 160 - 50 - rw - 30 && t.length > 4) t = t.slice(0, -2); if (t !== teams) t = t.trimEnd() + "…";
-      ctx.fillText(t, 135, ry + rowH / 2 - 13);
+      ctx.textAlign = "right"; const right = `${p.selectionEn || p.selection} @ ${Number(p.odds).toFixed(2)}`;
+      fit(ctx, right, "600 {s} Figtree", 25, 340, 18); const rw = ctx.measureText(right).width; ctx.fillStyle = "#A6A39B"; ctx.fillText(right, W - 80, ry + rowH / 2 - 13);
+      ctx.textAlign = "left"; const d = new Date(p.matchDate).toLocaleDateString("en-GB", { timeZone: "Europe/Bratislava", day: "numeric", month: "short" });
+      ctx.font = "600 22px Figtree"; ctx.fillStyle = "#6E6B64"; ctx.fillText(d, 135, ry + rowH / 2 - 13); const dw = ctx.measureText(d).width + 16;
+      const maxW = W - 160 - 55 - dw - rw - 30, teams = `${p.homeTeam} – ${p.awayTeam}`; const ts = fit(ctx, teams, "700 {s} Figtree", 28, maxW, 20); ctx.font = `700 ${ts}px Figtree`; ctx.fillStyle = "#F5F3EE";
+      let t = teams; while (ctx.measureText(t).width > maxW && t.length > 4) t = t.slice(0, -2); if (t !== teams) t = t.trimEnd() + "…";
+      ctx.fillText(t, 135 + dw, ry + rowH / 2 - 13);
     });
-    if (list.length > shown.length) { ctx.textAlign = "center"; ctx.fillStyle = "#8C897F"; ctx.font = "500 24px Figtree"; ctx.fillText(`+ ${list.length - shown.length} earlier tips · all on tiprion.com`, W / 2, y + shown.length * rowH + 22); }
+  }
+  function tipCards(ctx, W, rows, y, h, gap, story) {
+    rows.forEach((p, i) => {
+      const cy = y + i * (h + gap), won = p.status === "won", lost = p.status === "lost";
+      rr(ctx, 80, cy, W - 160, h, 24); ctx.fillStyle = won ? "rgba(46,170,105,.16)" : lost ? "rgba(214,64,52,.16)" : "#141416"; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = won ? "rgba(74,222,155,.55)" : lost ? "rgba(255,122,107,.55)" : "rgba(227,194,122,.3)"; ctx.stroke();
+      const res = won ? `+${(p.odds - 1).toFixed(2)}u` : lost ? "−1.00u" : "VOID";
+      ctx.textAlign = "right"; ctx.font = `800 ${story ? 44 : 38}px Sora`; ctx.fillStyle = won ? "#4ADE9B" : lost ? "#FF7A6B" : "#A6A39B"; ctx.fillText(res, W - 115, cy + h / 2 + 14); const rw = ctx.measureText(res).width;
+      ctx.textAlign = "left"; const x = 115, maxW = W - 160 - 70 - rw - 40;
+      const teams = `${p.homeTeam} – ${p.awayTeam}`; const ts = fit(ctx, teams, "800 {s} Sora", story ? 34 : 30, maxW, 20); ctx.font = `800 ${ts}px Sora`; ctx.fillStyle = "#F5F3EE";
+      let t = teams; while (ctx.measureText(t).width > maxW && t.length > 4) t = t.slice(0, -2); if (t !== teams) t = t.trimEnd() + "…";
+      ctx.fillText(t, x, cy + h / 2 - (story ? 12 : 8));
+      const d = new Date(p.matchDate).toLocaleDateString("en-GB", { timeZone: "Europe/Bratislava", day: "numeric", month: "short" });
+      const sub = `${d}  ·  ${p.marketEn || p.market}: ${p.selectionEn || p.selection}  ·  @ ${Number(p.odds).toFixed(2)}`;
+      fit(ctx, sub, "500 {s} Figtree", story ? 28 : 25, maxW, 18); ctx.fillStyle = "#A6A39B"; ctx.fillText(sub, x, cy + h / 2 + (story ? 36 : 30));
+    });
+  }
+  async function drawStats(per, story, page = 0) {
+    await Promise.all([fonts(), loadCrest()]);
+    const W = 1080, H = story ? 1920 : 1350, cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+    const ctx = cv.getContext("2d"); ctx.textBaseline = "alphabetic"; bgStars(ctx, W, H, story);
+    const list = settledIn(per.from, per.to), s = sumOf(list), L = LAY(story), C = cap(story), pages = statsPages(per, story);
+    const from = page === 0 ? 0 : C.c0 + (page - 1) * C.c1, rows = list.slice(from, page === 0 ? C.c0 : from + C.c1);
+    if (page === 0) {
+      let y = story ? 190 : 70; const cs = story ? 150 : 120;
+      if (crest) ctx.drawImage(crest, W / 2 - cs / 2, y, cs, cs);
+      ctx.textAlign = "left"; ctx.fillStyle = "#F5F3EE"; ctx.font = "800 40px Sora"; spaced(ctx, "TIPRION", W / 2, y + cs + 58, 12);
+      y += cs + (story ? 150 : 125); pill(ctx, W, per.title, y);
+      ctx.textAlign = "center"; ctx.fillStyle = "#C9C6BD"; ctx.font = "500 34px Figtree"; ctx.fillText(per.label, W / 2, y + 62);
+      y += story ? 250 : 215;
+      ctx.fillStyle = !s.n ? "#A6A39B" : s.profit >= 0 ? "#4ADE9B" : "#FF7A6B"; ctx.font = `800 ${story ? 170 : 150}px Sora`; ctx.fillText(s.n ? u(s.profit) : "–", W / 2, y);
+      ctx.fillStyle = "#8C897F"; ctx.font = "600 24px Figtree"; ctx.fillText("PROFIT  ·  1 UNIT PER TIP", W / 2, y + 50);
+      y += story ? 110 : 95; const kw = (W - 160 - 3 * 20) / 4, kh = 130;
+      [["TIPS", String(s.n)], ["WON – LOST", `${s.won}–${s.lost}`], ["WIN RATE", s.won + s.lost ? s.rate + "%" : "–"], ["AVG ODDS", s.n ? s.avg.toFixed(2) : "–"]].forEach(([l, v], i) => {
+        const x = 80 + i * (kw + 20); rr(ctx, x, y, kw, kh, 22); ctx.fillStyle = "#141416"; ctx.fill(); ctx.strokeStyle = "rgba(227,194,122,.3)"; ctx.stroke();
+        ctx.fillStyle = "#8C897F"; ctx.font = "600 19px Figtree"; ctx.fillText(l, x + kw / 2, y + 42);
+        ctx.fillStyle = i === 3 ? GOLD(ctx, x, 0, x + kw, 0) : "#F5F3EE"; ctx.font = "800 46px Sora"; ctx.fillText(v, x + kw / 2, y + 100);
+      });
+      if (!list.length) { ctx.fillStyle = "#8C897F"; ctx.font = "500 30px Figtree"; ctx.fillText("No settled tips in this period yet.", W / 2, L.y0 + 40); }
+      tipRows(ctx, W, rows, L.y0, L.rowH);
+    } else {
+      let y = story ? 200 : 70; const cs = story ? 110 : 90;
+      if (crest) ctx.drawImage(crest, W / 2 - cs / 2, y, cs, cs);
+      y += cs + (story ? 110 : 95); pill(ctx, W, per.title, y);
+      ctx.textAlign = "center"; ctx.fillStyle = "#C9C6BD"; ctx.font = "500 30px Figtree"; ctx.fillText(per.label, W / 2, y + 56);
+      tipCards(ctx, W, rows, L.yL, L.cardH, L.gap, story);
+    }
+    if (pages > 1) { const y = page === 0 ? L.y0 + rows.length * L.rowH + 26 : L.yL + rows.length * (L.cardH + L.gap) + 30; ctx.textAlign = "center"; ctx.fillStyle = "#8C897F"; ctx.font = "600 24px Figtree"; ctx.fillText(page < pages - 1 ? `${page + 1} / ${pages}  ·  swipe for more →` : `${page + 1} / ${pages}`, W / 2, y); }
     ctx.textAlign = "center";
     ctx.fillStyle = GOLD(ctx, W / 2 - 160, 0, W / 2 + 160, 0); ctx.font = "700 34px Sora"; ctx.fillText("tiprion.com", W / 2, H - (story ? 190 : 92));
     ctx.fillStyle = "#6E6B64"; ctx.font = "500 24px Figtree"; ctx.fillText("18+ · Bet responsibly · Every result public", W / 2, H - (story ? 145 : 52));
@@ -314,6 +344,19 @@ const IG = (() => {
   }
   const slug = (s) => s.toLowerCase().normalize("NFD").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
   const toBlob = (cv) => new Promise((ok) => cv.toBlob(ok, "image/png"));
+  async function saveMany(makeFiles, zipName, btn, text) {
+    if (btn._files) { try { await navigator.share({ files: btn._files }); } catch (e) {} btn._files = null; btn.textContent = btn.dataset.label; return; }
+    const old = btn.textContent; btn.disabled = true; btn.textContent = "Pripravujem…";
+    try {
+      const files = await makeFiles();
+      if (navigator.canShare && navigator.canShare({ files })) { btn._files = files; btn.disabled = false; btn.textContent = "✓ Pripravené – ťukni a ulož"; return; }
+      const zf = await Promise.all(files.map(async (f) => ({ name: f.name, data: new Uint8Array(await f.arrayBuffer()) })));
+      if (text) zf.push({ name: "popis.txt", data: new TextEncoder().encode(text) });
+      const a = document.createElement("a"); a.href = URL.createObjectURL(makeZip(zf)); a.download = zipName; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 8000);
+      btn.textContent = "✓ Stiahnuté"; setTimeout(() => { btn.textContent = btn.dataset.label || old; }, 3000);
+    } catch (e) { alert("Nepodarilo sa: " + e.message); btn.textContent = old; }
+    btn.disabled = false;
+  }
   async function bulk(list, story, dayKey, btn) {
     const old = btn.textContent;
     if (btn._files) { // druhé ťuknutie – zdieľanie (iPhone vyžaduje čerstvé ťuknutie)
@@ -334,25 +377,36 @@ const IG = (() => {
     btn.disabled = false;
   }
   async function openGen(o) {
-    let story = false;
+    let story = false, page = 0;
     const m = document.getElementById("igModal");
-    const fname = () => `${o.name}-${story ? "pribeh" : "prispevok"}.png`;
+    const npages = () => o.pages ? o.pages(story) : 1;
+    const fname = (pg = page) => `${o.name}-${story ? "pribeh" : "prispevok"}${npages() > 1 ? "-" + (pg + 1) : ""}.png`;
     const show = async () => {
-      const cv = await o.draw(story);
+      if (page >= npages()) page = npages() - 1;
+      const cv = await o.draw(story, page);
       const img = document.getElementById("igImg"); img.src = cv.toDataURL("image/png");
       document.getElementById("igCap").value = o.caption();
       document.querySelectorAll("#igFmt button").forEach((b) => b.classList.toggle("on", (b.dataset.f === "story") === story));
+      // 8. 12. 2026: viac obrázkov (štatistiky s veľa tipmi) – listovanie a uloženie všetkých naraz
+      const pg = document.getElementById("igPages"), n = npages();
+      pg.hidden = n < 2;
+      if (n > 1) {
+        pg.innerHTML = `<button class="igb" id="igPrev" ${page === 0 ? "disabled" : ""}>◀</button><span class="muted small">Obrázok ${page + 1} z ${n}</span><button class="igb" id="igNext" ${page >= n - 1 ? "disabled" : ""}>▶</button><button class="send" id="igAll" data-label="Uložiť všetky (${n})">Uložiť všetky (${n})</button>`;
+        document.getElementById("igPrev").onclick = () => { page--; show(); };
+        document.getElementById("igNext").onclick = () => { page++; show(); };
+        document.getElementById("igAll").onclick = (e) => saveMany(async () => { const fs = []; for (let k = 0; k < n; k++) fs.push(new File([await toBlob(await o.draw(story, k))], fname(k), { type: "image/png" })); return fs; }, `${o.name}-${story ? "pribehy" : "prispevky"}.zip`, e.currentTarget, o.caption());
+      }
       document.getElementById("igDl").onclick = () => cv.toBlob((bl) => { const a = document.createElement("a"); a.href = URL.createObjectURL(bl); a.download = fname(); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); });
       const sh = document.getElementById("igShare");
       sh.hidden = !(navigator.canShare && navigator.canShare({ files: [new File([""], "x.png", { type: "image/png" })] }));
       sh.onclick = () => cv.toBlob(async (bl) => { try { await navigator.clipboard.writeText(o.caption()); } catch (e) {} try { await navigator.share({ files: [new File([bl], fname(), { type: "image/png" })], text: o.caption() }); } catch (e) {} });
     };
-    document.querySelectorAll("#igFmt button").forEach((b) => b.onclick = () => { story = b.dataset.f === "story"; show(); });
+    document.querySelectorAll("#igFmt button").forEach((b) => b.onclick = () => { story = b.dataset.f === "story"; page = 0; show(); });
     document.getElementById("igCopy").onclick = async (e) => { try { await navigator.clipboard.writeText(document.getElementById("igCap").value); e.target.textContent = "✓ Skopírované"; setTimeout(() => e.target.textContent = "Kopírovať popis", 1500); } catch (err) { document.getElementById("igCap").select(); } };
     m.hidden = false; await show();
   }
   const open = (p) => openGen({ draw: (story) => draw(p, story), caption: () => caption(p), name: `tiprion-${slug(p.homeTeam + "-" + p.awayTeam)}` });
-  const openStats = (per) => openGen({ draw: (story) => drawStats(per, story), caption: () => statsCaption(per), name: `tiprion-${per.kind === "w" ? "tyzden" : "mesiac"}-${per.from}` });
+  const openStats = (per) => openGen({ pages: (story) => statsPages(per, story), draw: (story, page) => drawStats(per, story, page), caption: () => statsCaption(per), name: `tiprion-${per.kind === "w" ? "tyzden" : "mesiac"}-${per.from}` });
   document.addEventListener("click", (e) => { if (e.target.id === "igModal" || e.target.id === "igClose") document.getElementById("igModal").hidden = true; });
   return { open, draw, caption, openStats, bulk };
 })();
