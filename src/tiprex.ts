@@ -835,7 +835,7 @@ export async function sendTiprexPick(id: string, imageDataUrl?: string, tipNo?: 
   if (!chat) throw new Error("Telegram kanál TIPRION ešte nie je pripojený – hore klikni na „Pripojiť kanál“.");
   const f = await findPick(id);
   if (!f) throw new Error("Tip sa nenašiel.");
-  if (!f.p.tipNo && tipNo && tipNo > 0 && tipNo < 100) f.p.tipNo = Math.round(tipNo);
+  if (tipNo && tipNo > 0 && tipNo < 100) f.p.tipNo = Math.round(tipNo); // 9. 12.: číslo podľa poradia výkopu v deň
   try {
     // 7. 12. 2026 (Michal): ak appka pošle obrázok tipu (ten istý ako na IG), ide do kanála fotka s textom pod ňou
     var isResult = f.p.status === "won" || f.p.status === "lost" || f.p.status === "void";
