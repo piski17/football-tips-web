@@ -448,10 +448,17 @@ const IG = (() => {
 })();
 
 // 7. 12. 2026 (Michal): poradové číslo tipu v daný deň – „TIPRION TIP 1, 2…“ (podľa poradia posielania)
+// poradie tipov dňa = presne ako zoznam v appke (podľa výkopu, pri rovnakom zápase v poradí z API)
+function dayPicks(k) {
+  const l = LAST.picks.filter((x) => skKey(new Date(x.matchDate)) === k).sort((a, b) => a.matchDate.localeCompare(b.matchDate));
+  const g = new Map(); for (const p of l) { if (!g.has(p.fixtureId)) g.set(p.fixtureId, []); g.get(p.fixtureId).push(p); }
+  return [...g.values()].flat(); // tipy toho istého zápasu spolu, ako v zozname
+}
 function tipNoOf(p) {
   // 9. 12. 2026 22:36 (Michal): každý deň od 1, postupne podľa času výkopu (aj už poslané tipy)
   const k = skKey(new Date(p.matchDate));
-  const day = LAST.picks.filter((x) => skKey(new Date(x.matchDate)) === k).sort((a, b) => a.matchDate.localeCompare(b.matchDate) || String(a.recordedAt || "").localeCompare(String(b.recordedAt || "")) || String(a.id).localeCompare(String(b.id)));
+  const day = dayPicks(k); // rovnaké poradie ako v zozname dňa
+
   const i = day.findIndex((x) => x.id === p.id);
   return i >= 0 ? i + 1 : (p.tipNo || 1);
 }
@@ -477,7 +484,7 @@ function renderToday() {
   const key = DAYK;
   const DAY = key === todayK ? 0 : key > todayK ? 1 : -1;
   const tm = (iso) => new Date(iso).toLocaleTimeString("sk-SK", { timeZone: "Europe/Bratislava", hour: "2-digit", minute: "2-digit" });
-  const list = d.picks.filter((p) => skKey(new Date(p.matchDate)) === key).sort((a, b) => a.matchDate.localeCompare(b.matchDate));
+  const list = dayPicks(key);
   const groups = new Map();
   for (const p of list) { if (!groups.has(p.fixtureId)) groups.set(p.fixtureId, []); groups.get(p.fixtureId).push(p); }
   const waiting = DAY === 0 ? (d.fixtures || []).filter((f) => !f.analyzedAt && f.books >= 2).length : 0;
