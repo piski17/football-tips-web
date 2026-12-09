@@ -247,9 +247,8 @@ const IG = (() => {
   const pageSizes = (n) => { if (n <= 5) return n ? [n] : []; const r = n % 5, k = Math.ceil(n / 5); if (!r || r >= 3) return [...Array(k - 1).fill(5), r || 5]; const m = n - 3, p = k - 1, b = Math.floor(m / p), e = m % p; return [...Array.from({ length: p }, (_, i) => b + (i < e ? 1 : 0)), 3]; }; // Michal 21:40: 3 – 5 tipov na obrázok, väčšie počty vpredu (6 = 3+3, 11 = 4+4+3, 26 = 5+5+5+4+4+3)
   // 9. 12. 2026 (Michal): pri mesiaci namiesto zápasov dni – zisk/strata dňa v jednotkách, najviac 8 dní na obrázok
   const daysIn = (from, to) => { const m = new Map(); settledIn(from, to).forEach((p) => { const k = skKey(new Date(p.matchDate)); if (!m.has(k)) m.set(k, []); m.get(k).push(p); }); return [...m.entries()].map(([k, l]) => ({ day: k, ...sumOf(l) })); };
-  const daySizes = (n) => { if (!n) return []; const k = Math.ceil(n / 8), b = Math.floor(n / k), e = n % k; return Array.from({ length: k }, (_, i) => b + (i < e ? 1 : 0)); };
   const itemsOf = (per) => per.kind === "m" ? daysIn(per.from, per.to) : settledIn(per.from, per.to);
-  const sizesOf = (per, n) => per.kind === "m" ? daySizes(n) : pageSizes(n);
+  const sizesOf = (per, n) => pageSizes(n); // 9. 12. 21:42 (Michal): aj dni po 3 – 5 ako tipy
   const statsPages = (per) => 1 + sizesOf(per, itemsOf(per).length).length; // 8. 12. 2026 (Michal): 1. obrázok len štatistiky, potom po 5 tipov
   function bgStars(ctx, W, H, story) {
     ctx.fillStyle = "#0A0A0B"; ctx.fillRect(0, 0, W, H);
@@ -297,10 +296,10 @@ const IG = (() => {
     rows.forEach((d, i) => {
       const cy = y + i * (h + gap), pos = d.profit > 0.001, neg = d.profit < -0.001;
       rr(ctx, 80, cy, W - 160, h, 22); ctx.fillStyle = pos ? "rgba(46,170,105,.16)" : neg ? "rgba(214,64,52,.16)" : "#141416"; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = pos ? "rgba(74,222,155,.55)" : neg ? "rgba(255,122,107,.55)" : "rgba(227,194,122,.3)"; ctx.stroke();
-      ctx.textAlign = "right"; ctx.font = `800 ${story ? 46 : 40}px Sora`; ctx.fillStyle = pos ? "#4ADE9B" : neg ? "#FF7A6B" : "#A6A39B"; ctx.fillText(u(d.profit), W - 115, cy + h / 2 + 14);
+      ctx.textAlign = "right"; ctx.font = `800 ${story ? 52 : 46}px Sora`; ctx.fillStyle = pos ? "#4ADE9B" : neg ? "#FF7A6B" : "#A6A39B"; ctx.fillText(u(d.profit), W - 115, cy + h / 2 + 14);
       ctx.textAlign = "left"; const dt = new Date(d.day + "T12:00:00Z").toLocaleDateString("en-GB", { timeZone: "UTC", weekday: "short", day: "numeric", month: "short" });
-      ctx.font = `800 ${story ? 36 : 32}px Sora`; ctx.fillStyle = "#F5F3EE"; ctx.fillText(dt, 115, cy + h / 2 - (story ? 6 : 4));
-      ctx.font = `500 ${story ? 27 : 24}px Figtree`; ctx.fillStyle = "#A6A39B"; ctx.fillText(`${d.n} ${d.n === 1 ? "tip" : "tips"}  ·  ${d.won} - ${d.lost}${d.voids ? `  ·  ${d.voids} void` : ""}`, 115, cy + h / 2 + (story ? 34 : 28));
+      ctx.font = `800 ${story ? 44 : 40}px Sora`; ctx.fillStyle = "#F5F3EE"; ctx.fillText(dt, 115, cy + h / 2 - (story ? 8 : 6));
+      ctx.font = `500 ${story ? 30 : 27}px Figtree`; ctx.fillStyle = "#A6A39B"; ctx.fillText(`${d.n} ${d.n === 1 ? "tip" : "tips"}  ·  ${d.won} - ${d.lost}${d.voids ? `  ·  ${d.voids} void` : ""}`, 115, cy + h / 2 + (story ? 42 : 36));
     });
   }
   async function drawStats(per, story, page = 0) {
@@ -336,7 +335,7 @@ const IG = (() => {
       y += cs + (story ? 110 : 95); pill(ctx, W, per.title, y);
       ctx.textAlign = "center"; ctx.fillStyle = "#C9C6BD"; ctx.font = "500 30px Figtree"; ctx.fillText(per.label, W / 2, y + 56);
       if (per.kind === "m") {
-        const dh = story ? 118 : 88, dg = story ? 16 : 12, y0 = L.yL + (8 - rows.length) * (dh + dg) / 2;
+        const dh = L.cardH, dg = L.gap, y0 = L.yL + (5 - rows.length) * (dh + dg) / 2;
         dayCards(ctx, W, rows, y0, dh, dg, story);
         const yy = y0 + rows.length * (dh + dg) + 30; ctx.textAlign = "center"; ctx.fillStyle = "#8C897F"; ctx.font = "600 24px Figtree";
         ctx.fillText(`${page + 1} / ${pages}`, W / 2, yy);
