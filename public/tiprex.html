@@ -522,10 +522,14 @@ async function loadTg() {
   const kd = (t) => new Date(t).toISOString().slice(0, 10), T = (k) => new Date(k + "T12:00:00Z").getTime();
   const today = skKey(new Date()), START = "2026-11-18";
   const weeks = []; let t = T(today); t -= ((new Date(t).getUTCDay() + 6) % 7) * 86400000;
+  // 9. 12. 2026 (Michal): týždeň cez prelom mesiacov sa rozdelí – nový mesiac sa ráta od 1. dňa
+  const addWeek = (a, b) => { const [ay, am, ad] = a.split("-").map(Number), [by, bm, bd] = b.split("-").map(Number);
+    const label = a === b ? `${ad} ${MON[am - 1]} ${ay}` : am === bm ? `${ad}–${bd} ${MON[bm - 1]} ${by}` : `${ad} ${MON[am - 1]} – ${bd} ${MON[bm - 1]} ${by}`;
+    weeks.push({ kind: "w", from: a, to: b, title: "WEEKLY RESULTS", label, sk: `${a === b ? `${ad}. ${am}. ${ay}` : `${ad}. ${am}. – ${bd}. ${bm}. ${by}`}${a <= today && today <= b ? " (tento týždeň)" : ""}` }); };
   for (; kd(t + 6 * 86400000) >= START; t -= 7 * 86400000) {
-    const a = kd(t), b = kd(t + 6 * 86400000), [ay, am, ad] = a.split("-").map(Number), [by, bm, bd] = b.split("-").map(Number);
-    const label = am === bm ? `${ad}–${bd} ${MON[bm - 1]} ${by}` : `${ad} ${MON[am - 1]} – ${bd} ${MON[bm - 1]} ${by}`;
-    weeks.push({ kind: "w", from: a, to: b, title: "WEEKLY RESULTS", label, sk: `${ad}. ${am}. – ${bd}. ${bm}. ${by}${a <= today && today <= b ? " (tento týždeň)" : ""}` });
+    const a = kd(t), b = kd(t + 6 * 86400000);
+    if (a.slice(0, 7) === b.slice(0, 7)) { addWeek(a, b); continue; }
+    const first = b.slice(0, 8) + "01"; addWeek(first, b); if (kd(T(first) - 86400000) >= START) addWeek(a, kd(T(first) - 86400000));
   }
   const months = []; for (let [y, m] = today.split("-").map(Number); `${y}-${String(m).padStart(2, "0")}` >= START.slice(0, 7); m === 1 ? (m = 12, y--) : m--) {
     const mm = String(m).padStart(2, "0"), last = new Date(Date.UTC(y, m, 0)).getUTCDate();
