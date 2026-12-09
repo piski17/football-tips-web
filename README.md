@@ -1,17 +1,25 @@
 # TipRadar – história všetkých tipov
 
-Automatická záloha z tipradar.eu · naposledy aktualizované **8. 12. 2026 19:57:44**
+Automatická záloha z tipradar.eu · naposledy aktualizované **9. 12. 2026 22:34:43**
 
 | Tipov | Vyšlo | Nevyšlo | Vrátené | Úspešnosť | Zisk |
 |---|---|---|---|---|---|
-| 195 | 145 | 50 | 0 | 74 % | **+37,28 j.** |
+| 203 | 151 | 52 | 0 | 74 % | **+38,65 j.** |
 
 Zisk je v jednotkách (1 jednotka = vklad na jeden tip). Súbory: [tipy.csv](tipy.csv) (Excel) · [tipy.json](tipy.json)
 
-## december 2026 · 41 tipov · 28 vyšlo · +6,74 j.
+## december 2026 · 49 tipov · 34 vyšlo · +8,11 j.
 
 | Deň | Zápas | Tip | Kurz | Skóre | Výsledok | Zisk |
 |---|---|---|---|---|---|---|
+| 9. 12. 2026 | Slovan Bratislava – Šachtar Doneck | Góly domácich: Nad 0,5 | 1,63 | 0:3 | ❌ nevyšiel | -1,00 |
+| 8. 12. 2026 | Viking – Feyenoord Rotterdam | Góly v 2. polčase: Nad 1,5 | 1,65 | 3:2 | ✅ vyšiel | +0,65 |
+| 8. 12. 2026 | Viking – Feyenoord Rotterdam | Fauly: Pod 24,5 | 1,70 | 3:2 | ❌ nevyšiel | -1,00 |
+| 8. 12. 2026 | FC Barcelona – Manchester City | Góly v 2. polčase: Nad 1,5 | 1,50 | 2:1 | ✅ vyšiel | +0,50 |
+| 8. 12. 2026 | Birmingham – Watford | Góly domácich: Nad 1,5 | 1,52 | 3:3 | ✅ vyšiel | +0,52 |
+| 8. 12. 2026 | Aston Villa – Paríž Saint-Germain | Fauly: Pod 21,5 | 1,70 | 1:1 | ✅ vyšiel | +0,70 |
+| 8. 12. 2026 | AEK Atény – Galatasaray Istanbul | Fauly: Pod 27,5 | 1,50 | 3:3 | ✅ vyšiel | +0,50 |
+| 8. 12. 2026 | SSC Neapol – Club Bruggy | Fauly: Pod 21,5 | 1,50 | 2:1 | ✅ vyšiel | +0,50 |
 | 6. 12. 2026 | Burnley – Preston | Handicap: Preston +1 | 1,63 | 1:1 | ✅ vyšiel | +0,63 |
 | 6. 12. 2026 | FC Midtjylland – Silkeborg IF | Handicap: FC Midtjylland −1,5 | 1,82 | 3:1 | ✅ vyšiel | +0,82 |
 | 6. 12. 2026 | Estac Troyes – Olympique Lyon | Fauly: Nad 24,5 | 1,79 | 1:2 | ✅ vyšiel | +0,79 |
