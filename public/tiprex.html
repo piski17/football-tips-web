@@ -448,10 +448,15 @@ const IG = (() => {
 })();
 
 // 7. 12. 2026 (Michal): poradové číslo tipu v daný deň – „TIPRION TIP 1, 2…“ (podľa poradia posielania)
-function tipNoOf(p) {
+function tipNoOf(p, forSend) {
   if (p.tipNo) return p.tipNo;
   const k = skKey(new Date(p.matchDate));
-  return 1 + Math.max(0, ...LAST.picks.filter((x) => x.tipNo && skKey(new Date(x.matchDate)) === k).map((x) => x.tipNo));
+  const day = LAST.picks.filter((x) => skKey(new Date(x.matchDate)) === k), top = Math.max(0, ...day.filter((x) => x.tipNo).map((x) => x.tipNo));
+  if (forSend) return top + 1; // pri posielaní ďalšie číslo v poradí posielania
+  // 9. 12. 2026 (Michal): neposlané tipy (napr. staršie dni) číslovať postupne podľa výkopu – 1, 2, 3…
+  const rest = day.filter((x) => !x.tipNo).sort((a, b) => a.matchDate.localeCompare(b.matchDate) || String(a.recordedAt || "").localeCompare(String(b.recordedAt || "")) || String(a.id).localeCompare(String(b.id)));
+  const i = rest.findIndex((x) => x.id === p.id);
+  return top + 1 + Math.max(0, i);
 }
 // 6. 12. 2026 (Michal): menu „Dnes“ – zápasy dňa s tipmi TIPRION a tlačidlo Poslať do Telegramu
 let LAST = null, DAYK = "";
@@ -513,7 +518,7 @@ function renderToday() {
     b.disabled = true; const old = b.textContent; b.textContent = "Posielam…";
     try {
       // 7. 12. 2026 (Michal): do Telegramu ide aj obrázok tipu (príspevok 4:5) s textom pod ním
-      let image, pkNo; try { const pk = LAST.picks.find((x) => x.id === b.dataset.id); if (pk && !pk.tipNo) pk.tipNo = pkNo = tipNoOf(pk); else if (pk) pkNo = pk.tipNo; if (pk) image = (await IG.draw(pk, false)).toDataURL("image/jpeg", 0.9); } catch (e) { image = undefined; }
+      let image, pkNo; try { const pk = LAST.picks.find((x) => x.id === b.dataset.id); if (pk && !pk.tipNo) pk.tipNo = pkNo = tipNoOf(pk, true); else if (pk) pkNo = pk.tipNo; if (pk) image = (await IG.draw(pk, false)).toDataURL("image/jpeg", 0.9); } catch (e) { image = undefined; }
       const r = await fetch("/api/tiprex/send", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: b.dataset.id, image, tipNo: pkNo }) });
       const j = await r.json();
       if (!r.ok) throw new Error(j.error || "Chyba");
