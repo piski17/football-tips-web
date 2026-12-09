@@ -828,7 +828,7 @@ export async function tiprionTelegramConnect(): Promise<{ id: string; title: str
 }
 
 /** Pošle tip do kanála TIPRION a zapíše, kedy bol poslaný. */
-export async function sendTiprexPick(id: string, imageDataUrl?: string, tipNo?: number): Promise<TiprexPick> {
+export async function sendTiprexPick(id: string, imageDataUrl?: string, tipNo?: number, asTip = false): Promise<TiprexPick> {
   const token = tgToken();
   const chat = (await storedTgChat())?.id;
   if (!token) throw new Error("Na serveri chýba token bota.");
@@ -838,19 +838,21 @@ export async function sendTiprexPick(id: string, imageDataUrl?: string, tipNo?: 
   if (tipNo && tipNo > 0 && tipNo < 100) f.p.tipNo = Math.round(tipNo); // 9. 12.: číslo podľa poradia výkopu v deň
   try {
     // 7. 12. 2026 (Michal): ak appka pošle obrázok tipu (ten istý ako na IG), ide do kanála fotka s textom pod ňou
-    var isResult = f.p.status === "won" || f.p.status === "lost" || f.p.status === "void";
+    // 9. 12. 2026 (Michal): pri odohranom zápase sa dá poslať aj samotný tip (ako pred zápasom), výsledok potom ako odpoveď
+    var isResult = !asTip && (f.p.status === "won" || f.p.status === "lost" || f.p.status === "void");
+    const txt = tiprexTelegramText(asTip ? { ...f.p, status: "pending" } as TiprexPick : f.p);
     var msgId: number | undefined;
     const m = /^data:image\/(png|jpeg);base64,(.+)$/.exec(imageDataUrl || "");
     if (m) {
       const fd = new FormData();
       fd.append("chat_id", String(chat));
-      fd.append("caption", tiprexTelegramText(f.p));
+      fd.append("caption", txt);
       fd.append("parse_mode", "HTML");
       fd.append("photo", new Blob([Buffer.from(m[2], "base64")], { type: `image/${m[1]}` }), `tiprion-tip.${m[1] === "png" ? "png" : "jpg"}`);
       if (isResult && f.p.tgMessageId) { fd.append("reply_to_message_id", String(f.p.tgMessageId)); fd.append("allow_sending_without_reply", "true"); }
       msgId = (await axios.post(`https://api.telegram.org/bot${token}/sendPhoto`, fd, { timeout: 30000 })).data?.result?.message_id;
     } else {
-      msgId = (await axios.post(`https://api.telegram.org/bot${token}/sendMessage`, { chat_id: chat, text: tiprexTelegramText(f.p), parse_mode: "HTML", disable_web_page_preview: true,
+      msgId = (await axios.post(`https://api.telegram.org/bot${token}/sendMessage`, { chat_id: chat, text: txt, parse_mode: "HTML", disable_web_page_preview: true,
         ...(isResult && f.p.tgMessageId ? { reply_to_message_id: f.p.tgMessageId, allow_sending_without_reply: true } : {}) }, { timeout: 15000 })).data?.result?.message_id;
     }
   } catch (err: any) {

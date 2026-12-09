@@ -495,13 +495,17 @@ function renderToday() {
         const res = p.status === "pending" ? "" : ` <span class="st ${p.status}">${ST[p.status]}</span>`;
         // 7. 12. 2026 (Michal): pred zápasom sa posiela tip, po vyhodnotení výsledok (obrázok RESULT, ako odpoveď na pôvodný tip)
         const settled = p.status === "won" || p.status === "lost" || p.status === "void";
-        const btn = settled
+        // 9. 12. 2026 (Michal): aj pri odohranom zápase tlačidlo poslať tip (ako pred zápasom)
+        const tipBtn = settled ? (p.sentAt
+              ? `<button class="send done" data-id="${esc(p.id)}" data-astip="1" title="Klikni pre opätovné poslanie">✓ Tip poslaný ${tm(p.sentAt)}</button>`
+              : `<button class="send" data-id="${esc(p.id)}" data-astip="1">Poslať tip do Telegramu</button>`) : "";
+        const btn = tipBtn + (settled
           ? (p.resultSentAt
               ? `<button class="send done" data-id="${esc(p.id)}" title="Klikni pre opätovné poslanie">✓ Výsledok poslaný ${tm(p.resultSentAt)}</button>`
               : `<button class="send" data-id="${esc(p.id)}">Poslať výsledok do Telegramu</button>`)
           : p.sentAt
             ? `<button class="send done" data-id="${esc(p.id)}" title="Klikni pre opätovné poslanie">✓ Poslané ${tm(p.sentAt)}</button>`
-            : `<button class="send" data-id="${esc(p.id)}">Poslať do Telegramu</button>`;
+            : `<button class="send" data-id="${esc(p.id)}">Poslať do Telegramu</button>`);
         return `<div class="tiprow"><div>${esc(p.market)}: <b>${esc(p.selection)}</b> <span class="muted small">kurz</span> <b>${nf(p.odds)}</b> <span class="muted small">· šanca ${Math.round(p.p)} %</span>${res}</div><div class="tipbtns"><button class="igb" data-ig="${esc(p.id)}">📷 ${settled ? "Obrázok výsledku" : "Obrázok na IG"}</button>${settled ? `<button class="igb" data-igtip="${esc(p.id)}">📷 Obrázok tipu</button>` : ""}${btn}</div></div>`;
       }).join("") + `</div>`;
   }).join("");
@@ -522,8 +526,8 @@ function renderToday() {
     b.disabled = true; const old = b.textContent; b.textContent = "Posielam…";
     try {
       // 7. 12. 2026 (Michal): do Telegramu ide aj obrázok tipu (príspevok 4:5) s textom pod ním
-      let image, pkNo; try { const pk = LAST.picks.find((x) => x.id === b.dataset.id); if (pk) pk.tipNo = pkNo = tipNoOf(pk); if (pk) image = (await IG.draw(pk, false)).toDataURL("image/jpeg", 0.9); } catch (e) { image = undefined; }
-      const r = await fetch("/api/tiprex/send", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: b.dataset.id, image, tipNo: pkNo }) });
+      let image, pkNo; try { const pk = LAST.picks.find((x) => x.id === b.dataset.id); if (pk) pk.tipNo = pkNo = tipNoOf(pk); if (pk) image = (await IG.draw(b.dataset.astip ? { ...pk, status: "pending" } : pk, false)).toDataURL("image/jpeg", 0.9); } catch (e) { image = undefined; }
+      const r = await fetch("/api/tiprex/send", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: b.dataset.id, image, tipNo: pkNo, asTip: !!b.dataset.astip }) });
       const j = await r.json();
       if (!r.ok) throw new Error(j.error || "Chyba");
       const p = LAST.picks.find((x) => x.id === b.dataset.id); if (p) { p.sentAt = j.sentAt; p.resultSentAt = j.resultSentAt; if (j.tipNo) p.tipNo = j.tipNo; }
