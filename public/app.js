@@ -3301,6 +3301,7 @@ function tipBadges(t) {
   // 23. 11. 2026 (Michal sa pýtal, či tip išiel klientom): sledovaný tip musí byť na prvý pohľad odlíšený.
   if (t.watchOnly && t.h2hAgainst) b += ` <span class="tag warn" title="${escapeHtml("Vzájomné zápasy – " + t.h2hAgainst)}">vzájomné zápasy proti · len sledovaný</span>`;
   else if (t.watchOnly && t.autoWatch) b += ` <span class="tag" title="Server ukladá sám len do sledovaných – klientom ide tip, až keď ho uložíte vy.">len sledovaný · klientom nešiel</span>`;
+  if (t.cupFoulsMoved) b += ` <span class="tag" title="9. 12. 2026: fauly z Ligy majstrov a Európskej ligy sa klientom neodporúčajú a do štatistík sa nerátajú.">fauly LM / EL · sledovaný</span>`;
   if (t.oldFoulsMoved) b += ` <span class="tag" title="8. 11. 2026: fauly majú nové hranice podľa zápasu – starý tip na fauly sa do štatistík neráta.">staré fauly · sledovaný</span>`;
   if (t.sameTypeMoved) b += ` <span class="tag" title="Zo zápasu ide klientom najviac 1 tip (od 21. 11. 2026; predtým 1 z typu) – tento je len v sledovaných.">2. tip zo zápasu · sledovaný</span>`;
   if (t.lateAdd) b += t.lateFromAnalysis

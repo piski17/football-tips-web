@@ -44,11 +44,11 @@ import {
   getRestInfo,
   getFixtureCornersAndCards,
 } from "./apiClient";
-import { FOULS_ONLY_LEAGUE_IDS, isFoulMarketName, predictMatch, predictPlayerGoal, DEFAULT_WEIGHTS, MODEL_VERSION, MarketAdjustments, marketCategory, tipType, h2hAgainstFor, h2hMinFor, H2H_CHECK_MARKETS, passesStrict, STRICT_CHECK_ON, ONE_TIP_PER_MATCH } from "./predictor";
+import { FOULS_ONLY_LEAGUE_IDS, CUP_FOUL_LEAGUE_IDS, isFoulMarketName, predictMatch, predictPlayerGoal, DEFAULT_WEIGHTS, MODEL_VERSION, MarketAdjustments, marketCategory, tipType, h2hAgainstFor, h2hMinFor, H2H_CHECK_MARKETS, passesStrict, STRICT_CHECK_ON, ONE_TIP_PER_MATCH } from "./predictor";
 import { newModelInputs } from "./newModel";
 import { computeMarketHealth, marketChangesText, clvOf, CLV_TIE } from "./marketHealth";
 import { LeaguePreset, SavedTip } from "./types";
-import { saveTip, listTips, updateTip, deleteTip, clearAllTips, splitMarketText, restoreBelow160AndBand70Once, moveLateAddsOnce, restoreLateMovedOnce, returnStrictFailedOnce, moveStrictFailedBackOnce, moveSameTypeOnce, SAME_TYPE_KEY_1123, moveOldFoulTipsOnce, moveFoulPossWatchOnce, deleteAutoFoulPossOnce, moveLmFoulsToWatchOnce, restoreLmFoulsOnce, retroApplyRules1121Once, deleteFoulWatchOnce, deleteAllFoulWatchOnce, deleteConferenceTipsOnce, restoreHcpTypeOnce, deleteWatch1122Once, syncBand65Trial, restoreDeletedWatchOnce } from "./tipsStore";
+import { saveTip, listTips, updateTip, deleteTip, clearAllTips, splitMarketText, restoreBelow160AndBand70Once, moveLateAddsOnce, restoreLateMovedOnce, returnStrictFailedOnce, moveStrictFailedBackOnce, moveSameTypeOnce, SAME_TYPE_KEY_1123, moveOldFoulTipsOnce, moveFoulPossWatchOnce, deleteAutoFoulPossOnce, moveLmFoulsToWatchOnce, restoreLmFoulsOnce, moveCupFoulsToWatchOnce, retroApplyRules1121Once, deleteFoulWatchOnce, deleteAllFoulWatchOnce, deleteConferenceTipsOnce, restoreHcpTypeOnce, deleteWatch1122Once, syncBand65Trial, restoreDeletedWatchOnce } from "./tipsStore";
 import { computeTicketStatus, settleBet, settleFixtureBets, tipHasStartedMatch, MATCH_STARTED_MESSAGE, buildTipEdit, isStatsMarket } from "./tipEvaluator";
 import {
   sendTipToTelegram,
@@ -1409,6 +1409,13 @@ app.post("/api/tips", async (req, res) => {
       }
     } else {
       await applySameTypeRule(tip);
+    }
+    // 9. 12. 2026 (Michal): fauly z Ligy majstrov a Európskej ligy klientom nikdy – vždy len do sledovaných (platí aj pri CLIENT_TIP_STAYS).
+    if (!(tip.legs && tip.legs.length) && isFoulMarketName(String(tip.market)) && CUP_FOUL_LEAGUE_IDS.includes(Number(tip.leagueId))) {
+      tip.watchOnly = true;
+      tip.cupFoulsMoved = true;
+      tip.strongOfDay = undefined;
+      tip.keptForClients = undefined;
     }
     // 12. 11. 2026: skúška pásma 65 – 80 % – tip 65 – 69 %, ktorý ide klientom, dostane značku (na vyhodnotenie / návrat).
     if (BAND_65_TRIAL && !tip.watchOnly && !(tip.legs && tip.legs.length) && typeof tip.probability === "number" && tip.probability < 70) tip.band65Trial = true;
@@ -5006,6 +5013,10 @@ app.listen(PORT, () => {
     .then(() => restoreLmFoulsOnce())
     .then((n) => { if (n) console.log(`Fauly v Lige majstrov vrátené klientom: ${n}`); })
     .catch((err) => console.error("Vrátenie faulov v Lige majstrov zlyhalo:", err))
+    // 9. 12. 2026 (Michal): všetky tipy na fauly z LM a EL raz do sledovaných (po restoreLmFoulsOnce, aby ich nevrátil).
+    .then(() => moveCupFoulsToWatchOnce())
+    .then((n) => { if (n) console.log(`Fauly z Ligy majstrov a Európskej ligy presunuté do sledovaných: ${n}`); })
+    .catch((err) => console.error("Presun faulov z LM a EL zlyhal:", err))
     .then(() => moveFoulPossWatchOnce())
     .then((n) => { if (n) console.log(`Fauly / držanie lopty: presunuté do sledovaných ${n}`); })
     .catch((err) => console.error("Presun faulov a držania lopty zlyhal:", err))

@@ -990,7 +990,9 @@ export const TEAM_FOUL_LEAGUE_IDS = [39, 78];
 /** Top 5 líg + Liga majstrov – handicap rohov. */
 export const FOUL_LEAGUE_IDS = [39, 140, 135, 78, 61, 2];
 /** 24. 11. 2026 (Michal): fauly len v top 5 ligách – Liga majstrov vyradená. */
-export const FOULS_ONLY_LEAGUE_IDS = [39, 140, 135, 78, 61, 2]; // 24. 11. 2026 19:30 (Michal): Liga majstrov späť – fauly zo vzájomných zápasov / 5 zápasov v súťaži
+export const FOULS_ONLY_LEAGUE_IDS = [39, 140, 135, 78, 61]; // 9. 12. 2026 (Michal): Liga majstrov aj Európska liga BEZ faulov (CUP_FOUL_LEAGUE_IDS) // 24. 11. 2026 19:30 (Michal): Liga majstrov späť – fauly zo vzájomných zápasov / 5 zápasov v súťaži
+/** 9. 12. 2026 (Michal): tipy na fauly z Ligy majstrov (2) a Európskej ligy (3) klientom nejdú a do štatistík sa nerátajú. */
+export const CUP_FOUL_LEAGUE_IDS = [2, 3];
 const STAT_GAMES_FOR_FOULS = 5;
 export const isFoulMarketName = (market: string): boolean => market === "Fauly" || market.startsWith("Fauly ");
 const isFoulMarket = (market: string): boolean => market === "Fauly" || market.startsWith("Fauly ");

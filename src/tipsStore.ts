@@ -867,6 +867,33 @@ export async function moveLmFoulsToWatchOnce(): Promise<number> {
   });
 }
 
+/** 9. 12. 2026 (Michal): všetky tipy na fauly z Ligy majstrov (2) a Európskej ligy (3) jednorazovo do sledovaných – do štatistík, na web ani do banku sa nerátajú. Nič sa nemaže. */
+const CUP_FOULS_WATCH_KEY = "tipradar_migr_cup_fouls_1209_done";
+export async function moveCupFoulsToWatchOnce(): Promise<number> {
+  if (!useUpstash) return 0;
+  const auth = { headers: { Authorization: `Bearer ${UPSTASH_TOKEN}` } };
+  const done = (await upstashClient().get(`${UPSTASH_URL}/get/${CUP_FOULS_WATCH_KEY}`, auth)).data?.result;
+  if (done) return 0;
+  return withWriteLock(async () => {
+    const tips = await readAll();
+    let moved = 0;
+    for (const t of tips) {
+      if (!(t.legs && t.legs.length) && !t.watchOnly && [2, 3].includes(Number(t.leagueId)) && /^Fauly/.test(String(t.market || ""))) {
+        t.watchOnly = true;
+        t.cupFoulsMoved = true;
+        t.strongOfDay = undefined;
+        t.keptForClients = undefined;
+        moved++;
+      }
+    }
+    if (moved) await writeAll(tips);
+    await upstashClient().post(`${UPSTASH_URL}/set/${CUP_FOULS_WATCH_KEY}`, new Date().toISOString(), {
+      headers: { ...auth.headers, "Content-Type": "text/plain" },
+    });
+    return moved;
+  });
+}
+
 /** 24. 11. 2026 19:35 (Michal): dnešné tipy na fauly v LM, ktoré uložil klientom a moveLmFoulsToWatchOnce ich dal do sledovaných – späť klientom. */
 const LM_FOULS_RESTORE_KEY = "tipradar_migr_lm_fouls_restore_1124_done";
 export async function restoreLmFoulsOnce(): Promise<number> {
