@@ -140,7 +140,7 @@ td.num, th.num { text-align: right; }
   <div><div id="igFmt"><button class="igb on" data-f="post">Príspevok 4:5</button><button class="igb" data-f="story">Príbeh 9:16</button></div><img id="igImg" alt="Náhľad obrázka tipu"><div id="igPages" class="tipbtns" hidden style="align-items:center;margin-top:10px"></div></div>
   <div><h2>Obrázok na Instagram</h2><p class="muted small" style="margin:-4px 0 10px">Po anglicky, s kurzom presne ako TIPRION. Pri vyhodnotenom tipe je na obrázku aj výsledok.</p>
     <textarea id="igCap" aria-label="Popis príspevku"></textarea>
-    <div class="igact"><button class="send" id="igDl">Stiahnuť obrázok</button><button class="igb" id="igCopy">Kopírovať popis</button><button class="igb" id="igShare" hidden>Zdieľať…</button><button class="igb" id="igClose">Zavrieť</button></div>
+    <div class="igact"><button class="send" id="igDl">Stiahnuť obrázok</button><button class="igb" id="igCopy">Kopírovať popis</button><button class="igb" id="igCopyTg">Kopírovať pre Telegram</button><button class="igb" id="igShare" hidden>Zdieľať…</button><button class="igb" id="igClose">Zavrieť</button></div>
   </div></div></div>
 <script>
 const nf = (n, d = 2) => n == null ? "–" : Number(n).toLocaleString("sk-SK", { minimumFractionDigits: d, maximumFractionDigits: d });
@@ -433,10 +433,16 @@ const IG = (() => {
     };
     document.querySelectorAll("#igFmt button").forEach((b) => b.onclick = () => { story = b.dataset.f === "story"; page = 0; show(); });
     document.getElementById("igCopy").onclick = async (e) => { try { await navigator.clipboard.writeText(document.getElementById("igCap").value); e.target.textContent = "✓ Skopírované"; setTimeout(() => e.target.textContent = "Kopírovať popis", 1500); } catch (err) { document.getElementById("igCap").select(); } };
+    // 9. 12. 2026 (Michal): do Telegramu popis bez hashtagov (+ pri štatistikách šípka na ďalšie obrázky)
+    document.getElementById("igCopyTg").onclick = async (e) => {
+      let t = document.getElementById("igCap").value.split("\n").filter((l) => !/^\s*#/.test(l)).join("\n").replace(/\n{3,}/g, "\n\n").trim();
+      if (o.tgTail && npages() > 1) t += "\n\n" + o.tgTail;
+      try { await navigator.clipboard.writeText(t); e.target.textContent = "✓ Skopírované"; setTimeout(() => e.target.textContent = "Kopírovať pre Telegram", 1500); } catch (err) { document.getElementById("igCap").value = t; document.getElementById("igCap").select(); }
+    };
     m.hidden = false; await show();
   }
   const open = (p) => openGen({ draw: (story) => draw(p, story), caption: () => caption(p), name: `tiprion-${slug(p.homeTeam + "-" + p.awayTeam)}` });
-  const openStats = (per) => openGen({ pages: (story) => statsPages(per, story), draw: (story, page) => drawStats(per, story, page), caption: () => statsCaption(per), name: `tiprion-${per.kind === "w" ? "tyzden" : "mesiac"}-${per.from}` });
+  const openStats = (per) => openGen({ pages: (story) => statsPages(per, story), draw: (story, page) => drawStats(per, story, page), caption: () => statsCaption(per), tgTail: per.kind === "m" ? "👇 Day by day below" : "👇 All settled tips below", name: `tiprion-${per.kind === "w" ? "tyzden" : "mesiac"}-${per.from}` });
   document.addEventListener("click", (e) => { if (e.target.id === "igModal" || e.target.id === "igClose") document.getElementById("igModal").hidden = true; });
   return { open, draw, caption, openStats, bulk };
 })();
