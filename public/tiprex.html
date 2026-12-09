@@ -549,7 +549,7 @@ async function loadTg() {
   // 9. 12. 2026 (Michal): samotný 1 deň na prelome sa pripojí k susednému týždňu toho istého mesiaca
   const segs = [];
   for (; kd(t + 6 * 86400000) >= START; t -= 7 * 86400000) {
-    const a = kd(t), b = kd(t + 6 * 86400000);
+    const a = kd(t) < START ? START : kd(t), b = kd(t + 6 * 86400000); // 9. 12. (Michal): prvý týždeň od 18. 11. (spustenie)
     if (a.slice(0, 7) === b.slice(0, 7)) { segs.push([a, b]); continue; }
     const first = b.slice(0, 8) + "01", prev = kd(T(first) - 86400000); segs.push([first, b]); if (prev >= START) segs.push([a, prev]);
   }
