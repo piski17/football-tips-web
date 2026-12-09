@@ -493,15 +493,20 @@ function renderToday() {
           : p.sentAt
             ? `<button class="send done" data-id="${esc(p.id)}" title="Klikni pre opätovné poslanie">✓ Poslané ${tm(p.sentAt)}</button>`
             : `<button class="send" data-id="${esc(p.id)}">Poslať do Telegramu</button>`;
-        return `<div class="tiprow"><div>${esc(p.market)}: <b>${esc(p.selection)}</b> <span class="muted small">kurz</span> <b>${nf(p.odds)}</b> <span class="muted small">· šanca ${Math.round(p.p)} %</span>${res}</div><div class="tipbtns"><button class="igb" data-ig="${esc(p.id)}">📷 Obrázok na IG</button>${btn}</div></div>`;
+        return `<div class="tiprow"><div>${esc(p.market)}: <b>${esc(p.selection)}</b> <span class="muted small">kurz</span> <b>${nf(p.odds)}</b> <span class="muted small">· šanca ${Math.round(p.p)} %</span>${res}</div><div class="tipbtns"><button class="igb" data-ig="${esc(p.id)}">📷 ${settled ? "Obrázok výsledku" : "Obrázok na IG"}</button>${settled ? `<button class="igb" data-igtip="${esc(p.id)}">📷 Obrázok tipu</button>` : ""}${btn}</div></div>`;
       }).join("") + `</div>`;
   }).join("");
   // 8. 12. 2026 (Michal): všetky obrázky dňa naraz (príspevky / príbehy)
-  if (html) html = `<div class="tipbtns bulkbar"><button class="igb" data-bulk="post" data-label="📦 Všetky obrázky dňa – príspevky">📦 Všetky obrázky dňa – príspevky</button><button class="igb" data-bulk="story" data-label="📦 Všetky obrázky dňa – príbehy">📦 Všetky obrázky dňa – príbehy</button></div>` + html;
+  // 9. 12. 2026 (Michal): pri vyhodnotených tipoch aj obrázky tipov (ako pred zápasom)
+  const anySettled = list.some((p) => ["won", "lost", "void"].includes(p.status));
+  if (html) html = `<div class="tipbtns bulkbar"><button class="igb" data-bulk="post" data-label="📦 Všetky obrázky dňa – príspevky">📦 Všetky obrázky dňa – príspevky</button><button class="igb" data-bulk="story" data-label="📦 Všetky obrázky dňa – príbehy">📦 Všetky obrázky dňa – príbehy</button></div>` +
+    (anySettled ? `<div class="tipbtns bulkbar"><button class="igb" data-bulk="post" data-astip="1" data-label="📦 Tipy dňa (pred zápasom) – príspevky">📦 Tipy dňa (pred zápasom) – príspevky</button><button class="igb" data-bulk="story" data-astip="1" data-label="📦 Tipy dňa (pred zápasom) – príbehy">📦 Tipy dňa (pred zápasom) – príbehy</button></div>` : "") + html;
   if (!html) html = `<p class="muted">${DAY === 0 ? "Dnes zatiaľ žiadny tip. Tipy pribúdajú asi hodinu pred výkopom." : DAY > 0 ? "Na zajtra ešte nie sú tipy – vyberajú sa asi hodinu pred výkopom." : "V tento deň nebol žiadny tip."}</p>`;
   if (waiting) html += `<p class="muted small">Ešte ${waiting} ${waiting === 1 ? "dnešný zápas čaká" : waiting < 5 ? "dnešné zápasy čakajú" : "dnešných zápasov čaká"} na analýzu – stránka sa obnovuje sama každé 2 minúty.</p>`;
   document.getElementById("todayList").innerHTML = html;
-  document.querySelectorAll("#todayList [data-bulk]").forEach((b) => b.onclick = () => IG.bulk(list, b.dataset.bulk === "story", key, b));
+  const asTip = (p) => ({ ...p, status: "pending" });
+  document.querySelectorAll("#todayList [data-bulk]").forEach((b) => b.onclick = () => b.dataset.astip ? IG.bulk(list.map(asTip), b.dataset.bulk === "story", key + "-tipy", b) : IG.bulk(list, b.dataset.bulk === "story", key, b));
+  document.querySelectorAll("#todayList [data-igtip]").forEach((b) => b.onclick = () => { const p = LAST.picks.find((x) => x.id === b.dataset.igtip); if (p) IG.open(asTip(p)); });
   document.querySelectorAll("#todayList [data-ig]").forEach((b) => b.onclick = () => { const p = LAST.picks.find((x) => x.id === b.dataset.ig); if (p) IG.open(p); });
   document.querySelectorAll("#todayList .send").forEach((b) => b.onclick = async () => {
     if (b.classList.contains("done") && !confirm("Toto už bolo poslané. Poslať znova?")) return;
