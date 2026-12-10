@@ -757,6 +757,8 @@ async function findPick(id: string): Promise<{ b: Bucket; p: TiprexPick } | null
 export function tiprexTelegramText(p: TiprexPick): string {
   const e = (x: string) => String(x ?? "").replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c] as string));
   const ko = new Date(p.matchDate).toLocaleTimeString("en-GB", { timeZone: "Europe/Bratislava", hour: "2-digit", minute: "2-digit" });
+  // 10. 12. 2026 (Michal): aj deň zápasu, napr. „Thu 10 Dec“
+  const dt = new Date(p.matchDate).toLocaleDateString("en-GB", { timeZone: "Europe/Bratislava", weekday: "short", day: "numeric", month: "short" }).replace(",", "");
   // 7. 12. 2026 (Michal): po zápase sa posiela výsledok tipu
   if (p.status === "won" || p.status === "lost" || p.status === "void") {
     const head = p.status === "won" ? `✅ <b>WON</b> · +${(p.odds - 1).toFixed(2)}u` : p.status === "lost" ? "❌ <b>LOST</b> · −1.00u" : "↺ <b>VOID</b> · stake returned";
@@ -766,7 +768,7 @@ export function tiprexTelegramText(p: TiprexPick): string {
       head,
       "",
       `⚽ <b>${e(p.homeTeam)} – ${e(p.awayTeam)}</b>`,
-      `🏆 ${e(p.league)}${p.country ? ` (${e(countryEn(p.country))})` : ""}`,
+      `🏆 ${e(p.league)}${p.country ? ` (${e(countryEn(p.country))})` : ""} · ${dt}`,
       `🎯 ${e(marketEn(p.market))}: <b>${e(selectionEn(p.selection, p.homeTeam, p.awayTeam))}</b> @ <b>${p.odds.toFixed(2)}</b>`,
       "",
       "📊 Every result is public: tiprion.com",
@@ -776,7 +778,7 @@ export function tiprexTelegramText(p: TiprexPick): string {
     `⭐ <b>TIPRION TIP${p.tipNo ? " " + p.tipNo : ""}</b>`,
     "",
     `⚽ <b>${e(p.homeTeam)} – ${e(p.awayTeam)}</b>`,
-    `🏆 ${e(p.league)}${p.country ? ` (${e(countryEn(p.country))})` : ""} · kick-off ${ko} CET`,
+    `🏆 ${e(p.league)}${p.country ? ` (${e(countryEn(p.country))})` : ""} · ${dt}, kick-off ${ko} CET`,
     "",
     `🎯 ${e(marketEn(p.market))}: <b>${e(selectionEn(p.selection, p.homeTeam, p.awayTeam))}</b>`,
     `💰 Odds: <b>${p.odds.toFixed(2)}</b>`,
