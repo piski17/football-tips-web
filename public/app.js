@@ -1887,6 +1887,7 @@ function teamStatCard(name, form, formScore, xg, historyInfo) {
 // =====================================================================
 const dayTipsPaneEl = document.getElementById("dayTipsPane");
 const dtRunBtn = document.getElementById("dtRunBtn");
+const dtAllBtn = document.getElementById("dtAllBtn");
 let dayTips = { items: [], analyzed: 0, failed: 0, date: "", ran: false };
 // Kurzy zadané v Tipoch dňa a už uložené tipy (podľa poradia v zozname); nová analýza ich vynuluje.
 let dayTipOdds = {};
@@ -1912,6 +1913,8 @@ let dayTipsMini = new Set(); // zbalené jednotlivé tipy (poradie v zozname); n
 let strongIdx = -1;
 // Čas výkopu (30. 10. 2026, Michal): analyzovať len zápasy s vybraným časom výkopu, napr. len tie o 15:00. "" = všetky.
 let dayTipsTime = "";
+// 10. 12. 2026 (Michal): „Analyzovať aj odohrané“ – prejde všetky zápasy dňa vrátane začatých a dohratých (len na pozretie).
+let dayTipsPlayed = false;
 
 function kickoffTime(fixture) {
   const d = new Date(fixture?.date);
@@ -1920,7 +1923,7 @@ function kickoffTime(fixture) {
 
 /** Zápasy pred výkopom, ktoré Tipy dňa prejdú – všetky alebo len s vybraným časom výkopu. */
 function dayTipsFixtures() {
-  const all = currentFixtures.filter((f) => !matchHasStarted(f));
+  const all = dayTipsPlayed ? currentFixtures.slice() : currentFixtures.filter((f) => !matchHasStarted(f));
   // Čas, keď sa zápasy už hrajú/skončili, ostáva vybraný – nižšie sa ukážu ich zapísané tipy (1. 11. 2026).
   if (dayTipsTime && !currentFixtures.some((f) => kickoffTime(f) === dayTipsTime)) dayTipsTime = "";
   return dayTipsTime ? all.filter((f) => kickoffTime(f) === dayTipsTime) : all;
@@ -1968,7 +1971,7 @@ async function showDayTips() {
   const fixtures = dayTipsFixtures();
   const date = matchDateInput.value || localToday();
   if (fixtures.length === 0) {
-    dayTips = { items: [], analyzed: 0, failed: 0, date, ran: true, none: true, time: dayTipsTime };
+    dayTips = { items: [], analyzed: 0, failed: 0, date, ran: true, none: true, time: dayTipsTime, played: dayTipsPlayed };
     renderDayTipsView();
     return;
   }
@@ -1994,7 +1997,7 @@ async function showDayTips() {
     if (currentView === "tipy" && !dayTipsDetail) renderDayTipsProgress();
   }
   items.sort((a, b) => b.bet.probability - a.bet.probability);
-  dayTips = { items, analyzed: fixtures.length, failed, failedList, date, ran: true, time: dayTipsTime };
+  dayTips = { items, analyzed: fixtures.length, failed, failedList, date, ran: true, time: dayTipsTime, played: dayTipsPlayed };
   dayTipOdds = {}; dayTipBooks = {}; dayTipBest = {}; dayTipSaved = new Set(); dayTipsMini = new Set();
   dayTipsRun.running = false;
   computeStrongIdx();
@@ -2018,7 +2021,8 @@ function computeStrongIdx() {
 
 function updateDtRunBtn() {
   dtRunBtn.disabled = dayTipsRun.running;
-  dtRunBtn.textContent = dayTipsRun.running ? "Analyzujem…" : dayTips.ran ? "Analyzovať znova" : "Spustiť analýzu";
+  dtRunBtn.textContent = dayTipsRun.running ? "Analyzujem…" : dayTips.ran && !dayTips.played ? "Analyzovať znova" : "Spustiť analýzu";
+  if (dtAllBtn) dtAllBtn.disabled = dayTipsRun.running;
   const date = dayTips.ran ? dayTips.date : matchDateInput.value || localToday();
   document.getElementById("dtDateLabel").textContent = dayKeyLabel(date);
 }
@@ -2027,7 +2031,7 @@ function renderDayTipsProgress() {
   const p = dayTipsRun;
   const pct = p.total ? (p.done / p.total) * 100 : 0;
   dayTipsPaneEl.innerHTML = `<div class="card progress-card">
-    <b>Analyzujem zápasy${dayTipsTime ? ` o ${escapeHtml(dayTipsTime)}` : " dňa"}… ${p.done} / ${p.total}</b>
+    <b>Analyzujem zápasy${dayTipsTime ? ` o ${escapeHtml(dayTipsTime)}` : " dňa"}${dayTipsPlayed ? " (aj odohrané)" : ""}… ${p.done} / ${p.total}</b>
     <div class="bar big"><i style="width:${pct.toFixed(1)}%"></i></div>
     <p class="faint small">Prvé načítanie chvíľu trvá, ďalšie sú rýchle. Môžeš medzitým prejsť na inú obrazovku.</p>
   </div>`;
@@ -2036,7 +2040,7 @@ function renderDayTipsProgress() {
 
 function renderDayTipsView() {
   renderDayTipsViewMain();
-  if (dayTipsDetail || dayTipsRun.running || !dayTipsTime) return;
+  if (dayTipsDetail || dayTipsRun.running || !dayTipsTime || dayTips.played) return;
   const box = document.createElement("div");
   box.setAttribute("data-dt-late", "");
   dayTipsPaneEl.appendChild(box);
@@ -2146,7 +2150,7 @@ function renderDayTipsViewMain() {
     return;
   }
   if (dayTips.none) {
-    dayTipsPaneEl.innerHTML = `${dayTipsTimeBarHtml()}${dayTips.time ? "" : `<div class="empty-card">V tento deň (${escapeHtml(dayKeyLabel(dayTips.date))}) už nie sú žiadne zápasy pred výkopom.</div>`}`;
+    dayTipsPaneEl.innerHTML = `${dayTipsTimeBarHtml()}${dayTips.time ? "" : `<div class="empty-card">V tento deň (${escapeHtml(dayKeyLabel(dayTips.date))}) už nie sú žiadne zápasy pred výkopom.${dayTips.played ? "" : ` Hore cez <b>Analyzovať aj odohrané</b> môžeš prejsť všetky zápasy dňa.`}</div>`}`;
     bindDayTipsTimeBar();
     return;
   }
@@ -2206,10 +2210,11 @@ function renderDayTipsViewMain() {
     .join("");
   dayTipsPaneEl.innerHTML = `${dayTipsTimeBarHtml()}
     <p class="muted small dt-meta">
-      ${plural(dayTips.items.length, "tip", "tipy", "tipov")} · analyzované: ${plural(dayTips.analyzed, "zápas", "zápasy", "zápasov")} ${dayTips.time ? `s výkopom o ${escapeHtml(dayTips.time)}` : "pred výkopom"} · zoradené od najvyššej dôvery${
+      ${plural(dayTips.items.length, "tip", "tipy", "tipov")} · analyzované: ${plural(dayTips.analyzed, "zápas", "zápasy", "zápasov")} ${dayTips.time ? `s výkopom o ${escapeHtml(dayTips.time)}` : dayTips.played ? "dňa vrátane odohraných" : "pred výkopom"} · zoradené od najvyššej dôvery${
         dayTips.failed ? ` · <span class="loss">${dayTips.failed} sa nepodarilo analyzovať</span>` : ""
       }${otherDate ? ` · <span class="gold">výsledky sú pre ${escapeHtml(dayKeyLabel(dayTips.date))}</span>` : ""}
     </p>
+    ${dayTips.played ? `<p class="faint small">Analýza aj odohraných zápasov je len na pozretie: pri dohratom zápase už štatistiky môžu obsahovať aj samotný zápas a uložiť sa dá len tip k zápasu, ktorý sa ešte hrá.</p>` : ""}
     ${(dayTips.failedList || []).length ? `<p class="muted small dt-failed">Neanalyzované: ${dayTips.failedList.map((x) => `<b>${escapeHtml(x.match)}</b> (${escapeHtml(x.why)})`).join(", ")}. Skús „Analyzovať znova“, často ide len o chvíľkový výpadok dát.</p>` : ""}
     ${rows ? `${rows}` : `<div class="empty-card">${dayTips.time ? `Pri zápasoch o ${escapeHtml(dayTips.time)}` : "V tento deň"} nie je žiadny tip, ktorý by prešiel pravidlami (${WATCH_BELOW_LABEL} – 80${NB}% a kontrola kurzu).</div>`}`;
 
@@ -2460,7 +2465,8 @@ function renderDayTipDetail(r) {
   }
 }
 
-dtRunBtn.addEventListener("click", () => showDayTips());
+dtRunBtn.addEventListener("click", () => { dayTipsPlayed = false; showDayTips(); });
+if (dtAllBtn) dtAllBtn.addEventListener("click", () => { dayTipsPlayed = true; showDayTips(); });
 
 // =====================================================================
 // HISTÓRIA TIPOV
