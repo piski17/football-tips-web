@@ -159,10 +159,8 @@ p{margin:0}
 
 /* môj príbeh */
 .story{display:grid;grid-template-columns:.85fr 1.15fr;gap:clamp(40px,7vw,110px);align-items:start}
-.portrait{position:sticky;top:110px;aspect-ratio:4/5;border-radius:200px 200px 24px 24px;background:var(--k);overflow:hidden;display:grid;place-items:center;color:var(--gold3)}
-.portrait::before{content:"";position:absolute;inset:14px;border:1px solid rgba(226,203,155,.35);border-radius:190px 190px 16px 16px}
-.portrait::after{content:"";position:absolute;inset:0;background:radial-gradient(60% 50% at 50% 30%,rgba(226,203,155,.18),transparent 70%)}
-.portrait .crest{position:relative;z-index:1;width:84%;height:auto;filter:drop-shadow(0 10px 30px rgba(0,0,0,.5))}
+.portrait{position:sticky;top:110px;display:grid;place-items:center;aspect-ratio:1/1}
+.portrait .crest{width:100%;height:auto}
 .portrait .pm{position:relative;z-index:1;text-align:center}
 .portrait .pm b{display:block;font:300 clamp(90px,11vw,150px)/1 var(--h);letter-spacing:.02em;color:#F3EEE4}
 .portrait .pm b em{color:var(--gold3)}
@@ -286,7 +284,7 @@ footer .resp a{color:var(--gold3)!important}
 @media(max-width:980px){
   .htop,.story,.res-grid,.coop,.contact,.shead{grid-template-columns:1fr}
   .stage{max-width:520px}
-  .portrait{position:relative;top:0;max-width:340px;aspect-ratio:1/1.1}
+  .portrait{position:relative;top:0;max-width:340px}
   .nums{grid-template-columns:1fr 1fr}
   .nums>div:nth-child(3){border-left:0;padding-left:0}
   .nums>div:nth-child(n+3){border-top:1px solid var(--line)}
@@ -375,22 +373,22 @@ html[data-page=vysledky] .vys-only{display:inline-flex!important;margin-left:aut
   <div class="story">
     <div class="portrait rv" aria-hidden="true"><svg class="crest" viewBox="0 0 400 400">
   <defs>
-    <linearGradient id="gF" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F6E7C1"/><stop offset=".35" stop-color="#D9B877"/><stop offset=".6" stop-color="#F3DFA8"/><stop offset="1" stop-color="#A8823F"/></linearGradient>
-    <linearGradient id="gS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E2CB9B" stop-opacity=".9"/><stop offset="1" stop-color="#E2CB9B" stop-opacity=".25"/></linearGradient>
+    <linearGradient id="gF" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#C9A96E"/><stop offset=".35" stop-color="#9A7536"/><stop offset=".6" stop-color="#C9A96E"/><stop offset="1" stop-color="#7A5A26"/></linearGradient>
+    <linearGradient id="gS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9A7536" stop-opacity=".7"/><stop offset="1" stop-color="#9A7536" stop-opacity=".2"/></linearGradient>
     <path id="arcT" d="M70 200 A130 130 0 0 1 330 200"/>
     <path id="arcB" d="M62 200 A138 138 0 0 0 338 200"/>
   </defs>
   <circle cx="200" cy="200" r="168" fill="none" stroke="url(#gS)" stroke-width="1"/>
   <circle cx="200" cy="200" r="160" fill="none" stroke="url(#gF)" stroke-width="2.2"/>
-  <circle cx="200" cy="200" r="108" fill="none" stroke="#E2CB9B" stroke-opacity=".35" stroke-width="1"/>
-  <g stroke="#E2CB9B" stroke-opacity=".5" stroke-width="1"><line x1="200" y1="44" x2="200" y2="50" transform="rotate(60.0 200 200)"/><line x1="200" y1="44" x2="200" y2="50" transform="rotate(67.5 200 200)"/><line x1="200" y1="44" x2="200" y2="50" transform="rotate(75.0 200 200)"/><line x1="200" y1="44" x2="200" y2="50" transform="rotate(82.5 200 200)"/><line x1="200" y1="44" x2="200" y2="56" transform="rotate(90.0 200 200)"/><line x1="200" y1="44" x2="200" y2="50" transform="rotate(97.5 200 200)"/><line x1="200" y1="44" x2="200" y2="50" transform="rotate(105.0 200 200)"/><line x1="200" y1="44" x2="200" y2="50" transform="rotate(112.5 200 200)"/><line x1="200" y1="44" x2="200" y2="50" transform="rotate(120.0 200 200)"/><line x1="200" y1="44" x2="200" y2="50" transform="rotate(240.0 200 200)"/><line x1="200" y1="44" x2="200" y2="50" transform="rotate(247.5 200 200)"/><line x1="200" y1="44" x2="200" y2="50" transform="rotate(255.0 200 200)"/><line x1="200" y1="44" x2="200" y2="50" transform="rotate(262.5 200 200)"/><line x1="200" y1="44" x2="200" y2="56" transform="rotate(270.0 200 200)"/><line x1="200" y1="44" x2="200" y2="50" transform="rotate(277.5 200 200)"/><line x1="200" y1="44" x2="200" y2="50" transform="rotate(285.0 200 200)"/><line x1="200" y1="44" x2="200" y2="50" transform="rotate(292.5 200 200)"/><line x1="200" y1="44" x2="200" y2="50" transform="rotate(300.0 200 200)"/></g>
-  <text font-family="Inter,sans-serif" font-size="13" font-weight="600" letter-spacing="7" fill="#E2CB9B"><textPath href="#arcT" startOffset="50%" text-anchor="middle">MICHAL</textPath></text>
-  <text font-family="Inter,sans-serif" font-size="11" font-weight="600" letter-spacing="5" fill="#E2CB9B" fill-opacity=".8"><textPath href="#arcB" startOffset="50%" text-anchor="middle" dominant-baseline="hanging">TIPRADAR · 2026</textPath></text>
+  <circle cx="200" cy="200" r="108" fill="none" stroke="#9A7536" stroke-opacity=".35" stroke-width="1"/>
+  <g stroke="#9A7536" stroke-opacity=".5" stroke-width="1"><line x1="200" y1="44" x2="200" y2="50" transform="rotate(60.0 200 200)"/><line x1="200" y1="44" x2="200" y2="50" transform="rotate(67.5 200 200)"/><line x1="200" y1="44" x2="200" y2="50" transform="rotate(75.0 200 200)"/><line x1="200" y1="44" x2="200" y2="50" transform="rotate(82.5 200 200)"/><line x1="200" y1="44" x2="200" y2="56" transform="rotate(90.0 200 200)"/><line x1="200" y1="44" x2="200" y2="50" transform="rotate(97.5 200 200)"/><line x1="200" y1="44" x2="200" y2="50" transform="rotate(105.0 200 200)"/><line x1="200" y1="44" x2="200" y2="50" transform="rotate(112.5 200 200)"/><line x1="200" y1="44" x2="200" y2="50" transform="rotate(120.0 200 200)"/><line x1="200" y1="44" x2="200" y2="50" transform="rotate(240.0 200 200)"/><line x1="200" y1="44" x2="200" y2="50" transform="rotate(247.5 200 200)"/><line x1="200" y1="44" x2="200" y2="50" transform="rotate(255.0 200 200)"/><line x1="200" y1="44" x2="200" y2="50" transform="rotate(262.5 200 200)"/><line x1="200" y1="44" x2="200" y2="56" transform="rotate(270.0 200 200)"/><line x1="200" y1="44" x2="200" y2="50" transform="rotate(277.5 200 200)"/><line x1="200" y1="44" x2="200" y2="50" transform="rotate(285.0 200 200)"/><line x1="200" y1="44" x2="200" y2="50" transform="rotate(292.5 200 200)"/><line x1="200" y1="44" x2="200" y2="50" transform="rotate(300.0 200 200)"/></g>
+  <text font-family="Inter,sans-serif" font-size="13" font-weight="600" letter-spacing="7" fill="#9A7536"><textPath href="#arcT" startOffset="50%" text-anchor="middle">MICHAL</textPath></text>
+  <text font-family="Inter,sans-serif" font-size="11" font-weight="600" letter-spacing="5" fill="#9A7536" fill-opacity=".8"><textPath href="#arcB" startOffset="50%" text-anchor="middle" dominant-baseline="hanging">TIPRADAR · 2026</textPath></text>
   <g fill="url(#gF)"><path d="M70 200 l5 -5 5 5 -5 5z"/><path d="M320 200 l5 -5 5 5 -5 5z"/></g>
-  <text x="168" y="236" text-anchor="middle" font-family="Fraunces,Georgia,serif" font-size="118" font-weight="300" fill="#F3EEE4">M</text>
+  <text x="168" y="236" text-anchor="middle" font-family="Fraunces,Georgia,serif" font-size="118" font-weight="300" fill="#121212">M</text>
   <text x="236" y="252" text-anchor="middle" font-family="Fraunces,Georgia,serif" font-style="italic" font-size="128" font-weight="300" fill="url(#gF)">P</text>
-  <line x1="150" y1="272" x2="192" y2="272" stroke="#D9B877" stroke-width="1"/><line x1="208" y1="272" x2="250" y2="272" stroke="#D9B877" stroke-width="1"/>
-  <circle cx="200" cy="272" r="2.5" fill="#F3DFA8"/>
+  <line x1="150" y1="272" x2="192" y2="272" stroke="#B08A48" stroke-width="1"/><line x1="208" y1="272" x2="250" y2="272" stroke="#B08A48" stroke-width="1"/>
+  <circle cx="200" cy="272" r="2.5" fill="#9A7536"/>
 </svg></div>
     <div>
       <span class="kick rv"><i>01</i> Môj príbeh</span>
