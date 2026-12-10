@@ -1,11 +1,11 @@
 {
- "updated": "2026-12-09T21:34:43.096Z",
+ "updated": "2026-12-10T20:25:03.184Z",
  "summary": {
-  "tips": 203,
-  "won": 151,
-  "lost": 52,
+  "tips": 200,
+  "won": 149,
+  "lost": 51,
   "void": 0,
-  "profit": 38.65
+  "profit": 38.48
  },
  "tips": [
   {
@@ -1765,33 +1765,6 @@
   },
   {
    "day": "2026-12-08",
-   "match": "SSC Neapol – Club Bruggy",
-   "bet": "Fauly: Pod 21,5",
-   "odds": 1.5,
-   "score": "2:1",
-   "status": "won",
-   "profit": 0.5
-  },
-  {
-   "day": "2026-12-08",
-   "match": "AEK Atény – Galatasaray Istanbul",
-   "bet": "Fauly: Pod 27,5",
-   "odds": 1.5,
-   "score": "3:3",
-   "status": "won",
-   "profit": 0.5
-  },
-  {
-   "day": "2026-12-08",
-   "match": "Aston Villa – Paríž Saint-Germain",
-   "bet": "Fauly: Pod 21,5",
-   "odds": 1.7,
-   "score": "1:1",
-   "status": "won",
-   "profit": 0.7
-  },
-  {
-   "day": "2026-12-08",
    "match": "Birmingham – Watford",
    "bet": "Góly domácich: Nad 1,5",
    "odds": 1.52,
@@ -1811,15 +1784,6 @@
   {
    "day": "2026-12-08",
    "match": "Viking – Feyenoord Rotterdam",
-   "bet": "Fauly: Pod 24,5",
-   "odds": 1.7,
-   "score": "3:2",
-   "status": "lost",
-   "profit": -1
-  },
-  {
-   "day": "2026-12-08",
-   "match": "Viking – Feyenoord Rotterdam",
    "bet": "Góly v 2. polčase: Nad 1,5",
    "odds": 1.65,
    "score": "3:2",
@@ -1834,6 +1798,15 @@
    "score": "0:3",
    "status": "lost",
    "profit": -1
+  },
+  {
+   "day": "2026-12-10",
+   "match": "Stade Rennes – Dinamo Záhreb",
+   "bet": "Góly domácich: Nad 1,5",
+   "odds": 1.53,
+   "score": "2:1",
+   "status": "won",
+   "profit": 0.53
   }
  ]
 }
