@@ -668,7 +668,7 @@ app.post("/api/public/waitlist", express.json({ limit: "10kb" }), async (req, re
   const name = clean(b.name, 80);
   const email = clean(b.email, 120).toLowerCase();
   const note = clean(b.note, 500);
-  const plan = ["clenstvo", "vip", "premium", "kurz", "otazka"].includes(b.plan) ? String(b.plan) : "";
+  const plan = ["clenstvo", "vip", "premium", "kurz", "spolupraca", "otazka"].includes(b.plan) ? String(b.plan) : "";
   if (name.length < 2) { res.status(400).json({ error: "Napíšte, prosím, svoje meno." }); return; }
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { res.status(400).json({ error: "Skontrolujte, prosím, e-mail." }); return; }
   if (!plan) { res.status(400).json({ error: "Vyberte, prosím, čo vás zaujíma." }); return; }
@@ -676,9 +676,9 @@ app.post("/api/public/waitlist", express.json({ limit: "10kb" }), async (req, re
   if (b.consent !== true) { res.status(400).json({ error: "Bez súhlasu so spracovaním údajov vás nemôžeme zapísať." }); return; }
   try {
     // Otázka z dotazníka sa nepočíta do poradovníka VIP – téma ide len do poznámky.
-    const topic = plan === "clenstvo" || plan === "vip" || plan === "premium" ? "Členstvo: " : plan === "kurz" ? "Kurz stávkovania: " : "";
+    const topic = plan === "clenstvo" || plan === "vip" || plan === "premium" ? "Členstvo: " : plan === "kurz" ? "Kurz stávkovania: " : plan === "spolupraca" ? "Spolupráca (75 tipov / 100 €): " : "";
     await recordLead({ chatId: `web:${email}`, plan: "otazka", name, email, note: topic + note, source: "web" });
-    const topicLabel = plan === "clenstvo" || plan === "vip" || plan === "premium" ? "Členstvo" : plan === "kurz" ? "Kurz stávkovania (99 €)" : "Všeobecná otázka";
+    const topicLabel = plan === "clenstvo" || plan === "vip" || plan === "premium" ? "Členstvo" : plan === "kurz" ? "Kurz stávkovania (99 €)" : plan === "spolupraca" ? "Spolupráca – 75 tipov za 100 €" : "Všeobecná otázka";
     sendAdminEmail(`Nová správa z formulára na tipradar.eu – ${name}`, [
       ["Meno", name],
       ["E-mail", email],
