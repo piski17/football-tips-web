@@ -234,8 +234,8 @@ const IG = (() => {
     const done = p.status === "won" || p.status === "lost" || p.status === "void";
     const no = LAST ? tipNoOf(p) : null, nm = `TIPRION TIP${no ? " " + no : ""}`, lg = `🏆 ${p.league}${p.country ? ` (${p.countryEn || p.country})` : ""}`;
     const dt = dateEn(p).replace(",", "");
-    if (done) return [`⭐ ${nm} · RESULT`, "", p.status === "won" ? `✅ WON · +${(p.odds - 1).toFixed(2)}u` : p.status === "lost" ? "❌ LOST · −1.00u" : "↺ VOID · stake returned", "", `⚽ ${p.homeTeam} – ${p.awayTeam}`, `${lg} · ${dt}`, `🎯 ${p.marketEn || p.market}: ${p.selectionEn || p.selection} @ ${Number(p.odds).toFixed(2)}`, "", "📊 Every result is public: tiprion.com"].join("\n");
-    return [`⭐ ${nm}`, "", `⚽ ${p.homeTeam} – ${p.awayTeam}`, `${lg} · ${dt}, kick-off ${ko(p)} CET`, "", `🎯 ${p.marketEn || p.market}: ${p.selectionEn || p.selection}`, `💰 Odds: ${Number(p.odds).toFixed(2)}`, "📊 Stake: 2–3 % of your bankroll", "", "18+ · Bet responsibly."].join("\n");
+    if (done) return [`⭐ ${nm} · RESULT`, "", p.status === "won" ? `✅ WON · +${(p.odds - 1).toFixed(2)}u` : p.status === "lost" ? "❌ LOST · −1.00u" : "↺ VOID · stake returned", "", `⚽ ${p.homeTeam} – ${p.awayTeam}`, lg, `🎯 ${p.marketEn || p.market}: ${p.selectionEn || p.selection} @ ${Number(p.odds).toFixed(2)}`, "", "📊 Every result is public: tiprion.com"].join("\n");
+    return [`⭐ ${nm}`, `📅 ${dt} · kick-off ${ko(p)} CET`, "", `⚽ ${p.homeTeam} – ${p.awayTeam}`, lg, "", `🎯 ${p.marketEn || p.market}: ${p.selectionEn || p.selection}`, `💰 Odds: ${Number(p.odds).toFixed(2)}`, "📊 Stake: 2–3 % of your bankroll", "", "18+ · Bet responsibly."].join("\n");
   }
   function caption(p) {
     const done = p.status === "won" || p.status === "lost" || p.status === "void";

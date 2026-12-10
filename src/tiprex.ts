@@ -768,7 +768,7 @@ export function tiprexTelegramText(p: TiprexPick): string {
       head,
       "",
       `⚽ <b>${e(p.homeTeam)} – ${e(p.awayTeam)}</b>`,
-      `🏆 ${e(p.league)}${p.country ? ` (${e(countryEn(p.country))})` : ""} · ${dt}`,
+      `🏆 ${e(p.league)}${p.country ? ` (${e(countryEn(p.country))})` : ""}`,
       `🎯 ${e(marketEn(p.market))}: <b>${e(selectionEn(p.selection, p.homeTeam, p.awayTeam))}</b> @ <b>${p.odds.toFixed(2)}</b>`,
       "",
       "📊 Every result is public: tiprion.com",
@@ -776,9 +776,10 @@ export function tiprexTelegramText(p: TiprexPick): string {
   }
   return [
     `⭐ <b>TIPRION TIP${p.tipNo ? " " + p.tipNo : ""}</b>`,
+    `📅 ${dt} · kick-off ${ko} CET`,
     "",
     `⚽ <b>${e(p.homeTeam)} – ${e(p.awayTeam)}</b>`,
-    `🏆 ${e(p.league)}${p.country ? ` (${e(countryEn(p.country))})` : ""} · ${dt}, kick-off ${ko} CET`,
+    `🏆 ${e(p.league)}${p.country ? ` (${e(countryEn(p.country))})` : ""}`,
     "",
     `🎯 ${e(marketEn(p.market))}: <b>${e(selectionEn(p.selection, p.homeTeam, p.awayTeam))}</b>`,
     `💰 Odds: <b>${p.odds.toFixed(2)}</b>`,
