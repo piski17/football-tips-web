@@ -735,6 +735,10 @@ app.post("/api/public/coop/:token", express.json({ limit: "10kb" }), async (req,
 app.use(basicAuth);
 app.use(express.json({ limit: "2mb" }));
 app.use(express.static(path.join(__dirname, "..", "public")));
+// Celý kurz Škola stávkovania (11. 12. 2026, Michal) – len v app.tipradar.eu za heslom, aj PDF na stiahnutie.
+app.get(["/skola-stavkovania", "/skola-stavkovania/"], (_req, res) => {
+  res.set("Cache-Control", "no-cache"); res.sendFile(path.join(__dirname, "..", "public", "skola-stavkovania.html"));
+});
 
 // ---- Virtuálny bank (24. 11. 2026, Michal): počiatočný bank + % vkladu, appka „stavia“ na každý tip pre klientov ----
 // Len tipy, ktoré sa rátajú do štatistík (statsTips: bez sledovaných, duplicít a vyradených súťaží). Nič sa nestavia naozaj.
