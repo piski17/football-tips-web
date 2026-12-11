@@ -588,9 +588,10 @@ a.back{display:block;margin-top:22px;color:#8C8476;font-size:14px}</style></head
 ${href ? `<a class="btn" href="${esc(href)}">${esc(button)}</a>` : ""}<a class="back" href="/">Späť na tipradar.eu</a></div></body></html>`;
 }
 
-// Kurz Škola stávkovania (tipradar.eu/kurz) – samostatná stránka, bez hesla.
+// Kurz Škola stávkovania sa od 11. 12. 2026 nepredáva (Michal bude o ňom točiť) – predajná stránka tipradar.eu/kurz (99 €) zrušená,
+// staré odkazy vedú na úvod. Celý kurz je len za heslom v app.tipradar.eu/skola-stavkovania (Nástroje).
 app.get(["/kurz", "/kurz/"], (_req, res) => {
-  res.set("Cache-Control", "no-cache"); res.sendFile(path.join(__dirname, "..", "landing", "kurz.html"));
+  res.redirect(302, "/");
 });
 // Ikonka stránky a obrázok náhľadu pri zdieľaní musia byť dostupné aj bez hesla.
 app.get(["/favicon.svg", "/favicon-32.png", "/favicon-256.png", "/og-image.png"], (req, res) => {
@@ -604,8 +605,6 @@ app.get("/team-names-sk.js", (_req, res) => {
   res.send(TEAM_NAMES_JS);
 });
 
-// Ukážky z kurzu Škola stávkovania na tipradar.eu – bez hesla.
-app.use("/skola", express.static(path.join(__dirname, "..", "landing", "skola"), { maxAge: "30d" }));
 // Obrázky prezentácie (zlaté svetlo v úvode) – bez hesla.
 app.use("/obrazky", express.static(path.join(__dirname, "..", "landing", "obrazky"), { maxAge: "30d" }));
 
