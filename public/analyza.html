@@ -173,7 +173,7 @@ select { width: 100%; font: 500 15px var(--body); color: var(--text); background
 <style>/* PRIVÉ (4. 11. 2026): písmo Manrope ako appka */ body, button, input, select, textarea, h1, h2, h3, h4, b, strong, td, th { font-family: "Manrope", system-ui, -apple-system, "Segoe UI", sans-serif !important; } em, i { font-style: normal; }</style>
 <style>/* PLATINUM (8. 11. 2026): nadpisy a čísla Urbanist ako web */ h1, h2, h3, h4 { font-family: "Urbanist", "Manrope", system-ui, sans-serif !important; letter-spacing: -.025em; } html, body { background-color: #0E0D0C; }</style>
 <style>/* PÍSMO FRAUNCES + FIGTREE (13. 11. 2026) ako web */ body, button, input, select, textarea, b, strong, td, th { font-family: "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif !important; } h1, h2, h3, h4 { font-family: "Fraunces", Georgia, serif !important; font-weight: 350 !important; letter-spacing: -.02em; font-variation-settings: "opsz" 144, "SOFT" 30; }</style>
-<!-- OSOBNÁ ZNAČKA (11. 12. 2026, predtým GALA 5. 12. 2026): Michal – „uprav mi app.tipradar podľa webu“ – písmo a farby ako tipradar.eu (Newsreader + Schibsted Grotesk, teplá čierna + šampanské zlato). Návrat = vrátiť tento blok na PT Serif. -->
+<!-- TERAKOTA (11. 12. 2026, predtým Osobná značka a GALA): Michal – „uprav mi app.tipradar podľa webu“ – písmo a farby ako tipradar.eu (Newsreader + Schibsted Grotesk, teplá čierna + šampanské zlato). Návrat = vrátiť tento blok na PT Serif. -->
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;1,9..144,300;1,9..144,400&amp;family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
 </head>
 <body>
@@ -460,68 +460,57 @@ function render(r) {
 initDays();
 loadDay(curDay);
 </script>
-<style>/* OSOBNÁ ZNAČKA – musí byť posledné, prebije staršie písma a farby (11. 12. 2026, Michal: „uprav mi app.tipradar podľa webu“) */
-:root{color-scheme:light;--bg:#F3EEE4;--bg2:#EDE6DA;--panel:#FAF7F1;--panel2:#F1EBE0;--section:#FAF7F1;--card:#FAF7F1;
-  --line:rgba(18,18,18,.10);--line2:rgba(18,18,18,.24);--gold:#9A7536;--gold-hi:#121212;--gold-lo:#9A7536;--acc:#9A7536;--wine:#9A7536;--plat:#9A7536;
-  --text:#2A2724;--muted:#716A60;--faint:#8E877B;--win:#2F7D55;--loss:#B4483A;--good:#2F7D55;--bad:#B4483A;
-  --tb-line:rgba(18,18,18,.10);--tb-line2:rgba(18,18,18,.24);--tb-grad:#9A7536;--tb-num:#121212;--glass:rgba(243,238,228,.88);
+<style>/* TERAKOTA – musí byť posledné, prebije staršie písma a farby (11. 12. 2026, Michal: „tie farby zmeň na úplne iné“; písmo Fraunces + Inter ako web) */
+:root{color-scheme:light;--bg:#F4F4F1;--bg2:#ECECE7;--panel:#FFFFFF;--panel2:#F0F0EB;--section:#FFFFFF;--card:#FFFFFF;
+  --line:rgba(28,43,57,.10);--line2:rgba(28,43,57,.24);--gold:#C4572E;--gold-hi:#1C2B39;--gold-lo:#C4572E;--acc:#C4572E;--wine:#C4572E;--plat:#C4572E;
+  --text:#2B3640;--muted:#66717B;--faint:#8A939B;--win:#2E7D5B;--loss:#C4572E;--good:#2E7D5B;--bad:#B8432A;
+  --tb-line:rgba(28,43,57,.10);--tb-line2:rgba(28,43,57,.24);--tb-grad:#C4572E;--tb-num:#1C2B39;--glass:rgba(244,244,241,.9);
   --sans:"Inter",system-ui,sans-serif;--display:"Fraunces",Georgia,serif;--serif:"Fraunces",Georgia,serif;--mono:"Inter",system-ui,sans-serif}
+html body{--gold-grad:linear-gradient(180deg,#D86C43,#C4572E);--foil:var(--gold-grad)}
 html body *:not(#_),html body *:not(#_)::before,html body *:not(#_)::after{font-family:"Inter",system-ui,sans-serif !important;font-variant-numeric:lining-nums proportional-nums}
 html body :is(h1,h2,h3.sh,.modal h3,.dn-big,.splash-word,.logo,.lx-logo span,.kpi b,.dn-stat b,.an-kpis b,.per b,.sb-date b,.sb-count b,.sb-cell b,.hero b,.stats b,.tl header b):not(#_),
-html body :is(h1,h2,h3.sh,.modal h3,.dn-big,.splash-word,.logo,.lx-logo span,.hero b) *:not(#_){font-family:"Fraunces",Georgia,serif !important;font-weight:400 !important;letter-spacing:-.015em !important;color:#121212}
-html body :is(h1,h2,.dn-big,.lx-logo span,.logo) em:not(#_){font-style:italic !important;color:#9A7536 !important;-webkit-text-fill-color:currentColor !important;background:none !important}
+html body :is(h1,h2,h3.sh,.modal h3,.dn-big,.splash-word,.logo,.lx-logo span,.hero b) *:not(#_){font-family:"Fraunces",Georgia,serif !important;font-weight:400 !important;letter-spacing:-.015em !important;color:#1C2B39}
+html body :is(h1,h2,.dn-big,.lx-logo span,.logo) em:not(#_){font-style:italic !important;color:#C4572E !important;-webkit-text-fill-color:currentColor !important;background:none !important}
 html body .lx-logo span small:not(#_){font-family:"Inter",system-ui,sans-serif !important;letter-spacing:.02em !important}
-html, html body{background:#F3EEE4 !important;color:#2A2724}
-html body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(900px 600px at 85% -10%,rgba(201,169,110,.12),transparent 60%)}
+html, html body{background:#F4F4F1 !important;color:#2B3640}
+html body::before{content:none}
 html body .lights,html body .lights::before,html body .lights::after{background:transparent !important}
-html body .splash{background:#F3EEE4 !important}
-html body .splash-word{color:#121212 !important}
-/* bočné menu čierne ako čierne pásy na webe */
-html body .side{background:#121212 !important;border-right:0 !important}
-html body .side :is(a,span,small,b){color:#E9E3D8}
-html body .side .nav a:not(.on){color:#9C958A !important}
-html body .side .nav a:not(.on):hover{color:#E9E3D8 !important;background:rgba(226,203,155,.08) !important}
-html body .top{background:rgba(243,238,228,.88) !important;border-bottom:1px solid rgba(18,18,18,.10) !important}
-html body .top :is(h2,h2 *){color:#121212}
-html body .nav a.on,html body .tabbar a.on{background:linear-gradient(180deg,#E2CB9B,#C9A96E) !important;color:#121212 !important}
-html body .nav a.on svg,html body .tabbar a.on svg{color:#121212 !important}
-html body .chip.on,html body .tabs button.on,html body .tk-lbl{background:#121212 !important;color:#F3EEE4 !important;border-color:#121212 !important}
-html body .chip,html body .tabs button{color:#2A2724;border-color:rgba(18,18,18,.18)}
-html body .btn:not(.ghost){background:#121212 !important;color:#F3EEE4 !important;border:1px solid #121212 !important}
-html body .btn:not(.ghost):hover{background:#9A7536 !important;border-color:#9A7536 !important}
-html body .btn.ghost{color:#121212 !important;border-color:rgba(18,18,18,.28) !important;background:transparent !important}
-html body .btn.ghost:hover{border-color:#121212 !important}
-@media (max-width:900px){html body .tabbar{background:#121212 !important;border-top:0 !important}html body .tabbar a:not(.on){color:#9C958A !important}}
-html body :is(.card,.tip,.dtip,.tool,.kpi,.gar-card,.intro-card,.adv,.league-group,.fold-tile,.dt-promo,.dn-ticket,.tl,.dn-stat,.sb,.sb-strip,.panel,.per,.hero,.stats div,.empty-card,.list-card){background:#FAF7F1 !important;border:1px solid rgba(18,18,18,.10) !important;box-shadow:0 1px 0 rgba(255,255,255,.7) inset !important}
-html body :is(.card,.dtip,.dn-ticket,.tool,.fold-tile):hover{border-color:rgba(154,117,54,.45) !important}
-html body :is(.card,.tool,.kpi,.dtip,.tip) b{color:#121212}
-html body .tool b{color:#121212 !important}
-html body .modal{background:#FAF7F1 !important;border:1px solid rgba(18,18,18,.12) !important;color:#2A2724}
-html body .modal-back,html body .modal-bg{background:rgba(18,18,18,.45) !important}
-html body input:not([type=checkbox]):not([type=radio]),html body select,html body textarea{background:#FFFFFF !important;border-color:rgba(18,18,18,.16) !important;color:#121212 !important}
-html body .win,html body .g,html body b.g{color:#2F7D55 !important}
-html body .loss,html body .l,html body b.l{color:#B4483A !important}
-html body .gold{color:#9A7536 !important}
-html body .muted{color:#716A60 !important}
-html body .faint{color:#8E877B !important}
-html body .bar{background:rgba(18,18,18,.08) !important}
-html body .bar i{background:#9A7536 !important}
-html body table th{color:#716A60}
-html body table td{border-color:rgba(18,18,18,.08)}
-::selection{background:#E2CB9B;color:#121212}
-:focus-visible{outline-color:#9A7536 !important}
-html body{--gold-grad:linear-gradient(180deg,#E2CB9B,#C9A96E);--foil:var(--gold-grad)}
-html body :is(.chip.on,.tabs button.on,.hist-tabs .chip.on,.days .chip.on,#tipsFilter .chip.on,.tk-lbl):not(#_){background:#121212 !important;color:#F3EEE4 !important;border-color:#121212 !important;box-shadow:none !important}
-html body .sb-date:not(#_){background:#121212 !important}
-html body .sb-date:not(#_) b{color:#F3EEE4 !important}
-html body .sb-date:not(#_) span{color:#C9A96E !important}
-html body .side .nav a:not(.on) *:not(#_){color:#9C958A !important}
-html body .side .nav a:not(.on):hover *:not(#_){color:#E9E3D8 !important}
-html body .dn-hero::before,html body .side::before{background:linear-gradient(90deg,transparent,rgba(154,117,54,.5),transparent) !important}
-html body .side{--gold-hi:#F3EEE4;--text:#E9E3D8;--muted:#9C958A;--line:rgba(226,203,155,.16)}
-html body .side .logo:not(#_){color:#F3EEE4 !important}
-html body .lg-select option,html body .lg-select optgroup{background:#FFFFFF !important;color:#121212 !important}
-html body .ring b{color:#121212}
+html body .splash{background:#F4F4F1 !important}
+html body .splash-word{color:#1C2B39 !important}
+html body .side{background:#1C2B39 !important;border-right:0 !important;--gold-hi:#F4F4F1;--text:#DDE3E8;--muted:#93A1AD;--line:rgba(255,255,255,.12)}
+html body .side .logo:not(#_){color:#F4F4F1 !important}
+html body .side .nav a:not(.on) *:not(#_),html body .side .nav a:not(.on):not(#_){color:#93A1AD !important}
+html body .side .nav a:not(.on):hover *:not(#_){color:#FFFFFF !important}
+html body .top{background:rgba(244,244,241,.9) !important;border-bottom:1px solid rgba(28,43,57,.10) !important}
+html body :is(.nav a.on,.tabbar a.on):not(#_){background:#C4572E !important;color:#FFFFFF !important;box-shadow:none !important}
+html body :is(.nav a.on,.tabbar a.on) *:not(#_){color:#FFFFFF !important}
+html body :is(.chip.on,.tabs button.on,.hist-tabs .chip.on,.days .chip.on,#tipsFilter .chip.on,.tk-lbl):not(#_){background:#1C2B39 !important;color:#FFFFFF !important;border-color:#1C2B39 !important;box-shadow:none !important}
+html body .chip,html body .tabs button{color:#2B3640;border-color:rgba(28,43,57,.18)}
+html body .btn:not(.ghost){background:#C4572E !important;color:#FFFFFF !important;border:1px solid #C4572E !important;box-shadow:none !important}
+html body .btn:not(.ghost):hover{background:#A94824 !important;border-color:#A94824 !important}
+html body .btn.ghost{color:#1C2B39 !important;border-color:rgba(28,43,57,.28) !important;background:transparent !important}
+html body .btn.ghost:hover{border-color:#1C2B39 !important}
+@media (max-width:900px){html body .tabbar{background:#1C2B39 !important;border-top:0 !important}html body .tabbar a:not(.on),html body .tabbar a:not(.on) *{color:#93A1AD !important}}
+html body :is(.card,.tip,.dtip,.tool,.kpi,.gar-card,.intro-card,.adv,.league-group,.fold-tile,.dt-promo,.dn-ticket,.tl,.dn-stat,.sb,.sb-strip,.panel,.per,.hero,.stats div,.empty-card,.list-card){background:#FFFFFF !important;border:1px solid rgba(28,43,57,.10) !important;box-shadow:0 1px 2px rgba(28,43,57,.04) !important}
+html body :is(.card,.dtip,.dn-ticket,.tool,.fold-tile):hover{border-color:rgba(196,87,46,.45) !important}
+html body :is(.card,.tool,.kpi,.dtip,.tip) b{color:#1C2B39}
+html body .sb-date:not(#_){background:#1C2B39 !important}
+html body .sb-date:not(#_) b{color:#FFFFFF !important}
+html body .sb-date:not(#_) span{color:#F0A27F !important}
+html body .modal{background:#FFFFFF !important;border:1px solid rgba(28,43,57,.12) !important;color:#2B3640}
+html body input:not([type=checkbox]):not([type=radio]),html body select,html body textarea{background:#FFFFFF !important;border-color:rgba(28,43,57,.18) !important;color:#1C2B39 !important}
+html body .lg-select option,html body .lg-select optgroup{background:#FFFFFF !important;color:#1C2B39 !important}
+html body .win,html body .g,html body b.g{color:#2E7D5B !important}
+html body .loss,html body .l,html body b.l{color:#B8432A !important}
+html body .gold{color:#C4572E !important}
+html body .muted{color:#66717B !important}
+html body .faint{color:#8A939B !important}
+html body .bar{background:rgba(28,43,57,.08) !important}
+html body .bar i{background:#C4572E !important}
+html body .ring b{color:#1C2B39}
+html body .dn-hero::before,html body .side::before{background:linear-gradient(90deg,transparent,rgba(196,87,46,.5),transparent) !important}
+::selection{background:#F0A27F;color:#1C2B39}
+:focus-visible{outline-color:#C4572E !important}
 </style>
 </body>
 </html>
