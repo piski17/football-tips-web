@@ -79,13 +79,14 @@ export const NO_EXPIRY_MONTHS = 1200;
 // Štart b30 30 tipov 49 €, Klub b50 50 tipov 75 €, VIP b100 100 tipov 135 €. Mentoring a osobné stretnutia LEN pri VIP 100 tipov.
 // Mesačné členstvo „mesiac“ je odvtedy staré (ostáva kvôli starším záznamom).
 export type SellableTerm = "b30" | "b50" | "b100";
-export type Term = SellableTerm | "mesiac" | "p100" | "p30" | "p50" | "p75" | "p150" | "p200" | "p250" | "p300" | "t75" | "t150" | "t300" | "m1" | "m3" | "season";
+export type Term = SellableTerm | "s75" | "mesiac" | "p100" | "p30" | "p50" | "p75" | "p150" | "p200" | "p250" | "p300" | "t75" | "t150" | "t300" | "m1" | "m3" | "season";
 export const SELLABLE_TERMS: SellableTerm[] = ["b30", "b50", "b100"];
 const pk = (price: number, tips: number) => ({ price, name: `${tips} tipov`, tips, months: NO_EXPIRY_MONTHS });
 export const PAY_TERMS: Record<Term, { price: number; name: string; months?: number; days?: number; tips?: number }> = {
   b30: pk(49, 30), // 4. 12. 2026 19:22 Michal: 49 € (1,63 € za tip; krátko 59 €)
   b50: pk(75, 50), // 1,50 € za tip (krátko 89 €)
   b100: pk(135, 100), // 1,35 € za tip (krátko 159 €)
+  s75: pk(100, 75), // 10. 12. 2026 (Michal, web osobná značka): Spolupráca 75 tipov za 100 € jednorazovo; 11. 12. aj v Nástrojoch
   mesiac: { price: 59, name: "1 mesiac", months: 1 }, // 25. 11. 2026 21:55 Michal: 59 € (19. – 25. 11. 39 €)
   p100: pk(98, 100), // 12. 11. 2026 Michal: 50 tipov za 49 € → 0,98 € za tip
   p30: pk(29, 30),
@@ -107,6 +108,7 @@ export const TIER_NAMES: Record<Term, string> = {
   b30: "Štart",
   b50: "Klub",
   b100: "VIP",
+  s75: "Spolupráca",
   mesiac: "VIP Klub (staré, mesačné)",
   p100: "VIP Klub (staré, na tipy)",
   p30: "Štart (staré, 30 tipov)",
@@ -146,7 +148,7 @@ const REAL_ROI = 0.042;
 const BANK_MARGIN = 1.5;
 /** Mesačné členstvo: odhad počtu tipov za mesiac (19. 11. 2026: asi 25 – 30) – len pre výpočet odporúčaného banku. */
 export const MONTH_TIPS = 27;
-const BANK_MAX: Partial<Record<Term, number>> = { b30: 2500, b50: 3000, b100: 3000, mesiac: 3000, p100: 3000, p30: 2500, p75: 2500, p150: 3000 };
+const BANK_MAX: Partial<Record<Term, number>> = { s75: 3000, b30: 2500, b50: 3000, b100: 3000, mesiac: 3000, p100: 3000, p30: 2500, p75: 2500, p150: 3000 };
 export function memberBank(term: Term): number {
   const t = PAY_TERMS[term];
   const tips = t.tips || MONTH_TIPS;

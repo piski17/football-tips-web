@@ -4324,11 +4324,11 @@ async function renderBlendSummary() {
 // Staré p75 (Štart 75), staré balíčky tipov t75 / t150 / t300 (Štart 100, Gold 250, Onyx 500; tipy počíta server v poli pkg) a ešte staršie
 // časové členstvá m1 (Gold 50 dní), m3 (Onyx 6 mesiacov) a season sa nepredávajú, ostávajú pre staršie záznamy.
 // Od 11. 11. 2026 (Michal): jediné členstvo VIP Klub p100 – 100 tipov 75 €. p30 odvtedy staré.
-const MEMBER_PRICES = { b30: 49, b50: 75, b100: 135, p100: 75, p30: 29, p50: 29, p150: 110, p200: 139, p250: 169, p300: 199, p75: 65, t75: 89, t150: 179, t300: 299, m1: 69, m3: 199, season: 219 };
-const MEMBER_NAME = { b30: "Štart", b50: "Klub", b100: "VIP", mesiac: "VIP Klub (mesačné, staré)", p100: "VIP Klub (na tipy)", p30: "Štart (staré)", p50: "Štart (staré)", p150: "VIP (staré)", p200: "Gold (staré)", p250: "Platinum (staré)", p300: "Platinum (staré)", p75: "Štart (staré)", t75: "Štart (starý)", t150: "Gold (starý)", t300: "Onyx (starý)", m1: "Gold (staré)", m3: "Onyx (staré)", season: "Platinum (staré)" };
-const MEMBER_LENGTH_LABEL = { b30: "30 tipov", b50: "50 tipov", b100: "100 tipov", mesiac: "1 mesiac", p100: "100 tipov", p30: "30 tipov", p50: "50 tipov", p150: "150 tipov", p200: "200 tipov", p250: "250 tipov", p300: "300 tipov", p75: "75 tipov", t75: "100 tipov", t150: "250 tipov", t300: "500 tipov", m1: "50 dní", m3: "6 mesiacov", season: "6 mesiacov" };
-const MEMBER_TIPS = { b30: 30, b50: 50, b100: 100, p100: 100, p30: 30, p50: 50, p150: 150, p200: 200, p250: 250, p300: 300, p75: 75, t75: 100, t150: 250, t300: 500 };
-const MEMBER_MONTHS = { b30: 1200, b50: 1200, b100: 1200, mesiac: 1, p100: 1200, p30: 1200, p50: 1200, p150: 1200, p200: 1200, p250: 1200, p300: 1200, p75: 1200, t75: 1200, t150: 1200, t300: 1200, m1: 1, m3: 6, season: 6 };
+const MEMBER_PRICES = { s75: 100, b30: 49, b50: 75, b100: 135, p100: 75, p30: 29, p50: 29, p150: 110, p200: 139, p250: 169, p300: 199, p75: 65, t75: 89, t150: 179, t300: 299, m1: 69, m3: 199, season: 219 };
+const MEMBER_NAME = { s75: "Spolupráca", b30: "Štart", b50: "Klub", b100: "VIP", mesiac: "VIP Klub (mesačné, staré)", p100: "VIP Klub (na tipy)", p30: "Štart (staré)", p50: "Štart (staré)", p150: "VIP (staré)", p200: "Gold (staré)", p250: "Platinum (staré)", p300: "Platinum (staré)", p75: "Štart (staré)", t75: "Štart (starý)", t150: "Gold (starý)", t300: "Onyx (starý)", m1: "Gold (staré)", m3: "Onyx (staré)", season: "Platinum (staré)" };
+const MEMBER_LENGTH_LABEL = { s75: "75 tipov", b30: "30 tipov", b50: "50 tipov", b100: "100 tipov", mesiac: "1 mesiac", p100: "100 tipov", p30: "30 tipov", p50: "50 tipov", p150: "150 tipov", p200: "200 tipov", p250: "250 tipov", p300: "300 tipov", p75: "75 tipov", t75: "100 tipov", t150: "250 tipov", t300: "500 tipov", m1: "50 dní", m3: "6 mesiacov", season: "6 mesiacov" };
+const MEMBER_TIPS = { s75: 75, b30: 30, b50: 50, b100: 100, p100: 100, p30: 30, p50: 50, p150: 150, p200: 200, p250: 250, p300: 300, p75: 75, t75: 100, t150: 250, t300: 500 };
+const MEMBER_MONTHS = { s75: 1200, b30: 1200, b50: 1200, b100: 1200, mesiac: 1, p100: 1200, p30: 1200, p50: 1200, p150: 1200, p200: 1200, p250: 1200, p300: 1200, p75: 1200, t75: 1200, t150: 1200, t300: 1200, m1: 1, m3: 6, season: 6 };
 const MEMBER_DAYS = { m1: 50 }; // dĺžka v dňoch (staré Gold); ostatné v mesiacoch
 // Letná prestávka: jún a júl sa do členstva nepočítajú (rovnako ako src/payments.ts).
 const SUMMER_PAUSE = { fromMonth: 6, toMonth: 7 };
@@ -4341,9 +4341,10 @@ const subscribersListEl = document.getElementById("subscribersList");
 // Rovnaké ceny sú v src/payments.ts (PAY_TERMS b30 / b50 / b100) a na webe. Pole „subMonths“ teraz znamená počet tipov (30 / 50 / 100).
 const subMonthsInput = document.getElementById("subMonths");
 const SELL_TERMS = ["b30", "b50", "b100"];
-const termForTips = (tips) => (tips >= 100 ? "b100" : tips >= 50 ? "b50" : "b30");
+// 11. 12. 2026 (Michal): v Nástrojoch ako na webe – Spolupráca 75 tipov za 100 € (s75); staré b30 / b50 / b100 ostávajú pre starších členov.
+const termForTips = (tips) => (tips === 75 ? "s75" : tips >= 100 ? "b100" : tips >= 50 ? "b50" : "b30");
 const memberPriceFor = (tips) => MEMBER_PRICES[termForTips(tips)];
-const subMonthsValue = () => 50; // 6. 12. 2026 (Michal): v Nástrojoch len členstvo 50 tipov
+const subMonthsValue = () => 75; // 11. 12. 2026 (Michal): ako na webe – 75 tipov za 100 € (6. – 10. 12. len 50 tipov)
 const subPriceInput = document.getElementById("subPrice");
 const subStartInput = document.getElementById("subStart");
 
@@ -4570,8 +4571,8 @@ function renderSubscribersList(subs) {
   const byTerm = (t) => active.filter((s) => s.length === t).length;
   document.getElementById("subscribersSummary").innerHTML = `
     <div class="kpi"><small>Aktívni</small><b>${active.length}</b></div>
-    <div class="kpi"><small>50 tipov</small><b>${byTerm("b50")}</b></div>
-    <div class="kpi"><small>Staré členstvá</small><b>${active.length - byTerm("b50")}</b></div>
+    <div class="kpi"><small>75 tipov</small><b>${byTerm("s75")}</b></div>
+    <div class="kpi"><small>Staré členstvá</small><b>${active.length - byTerm("s75")}</b></div>
         <div class="kpi"><small>Zaplatené</small><b>${income}${NB}€</b><span>aktívni členovia</span></div>
     <div class="kpi${ending ? " warn" : ""}"><small>Čoskoro končí</small><b>${ending}</b><span>do 7 dní</span></div>`;
   document.querySelectorAll("#memberFilter [data-f]").forEach((b) => b.classList.toggle("on", b.dataset.f === memberFilter));
@@ -4635,7 +4636,7 @@ subscribersListEl.addEventListener("click", async (e) => {
     // 19. 11. 2026: mesačné členstvo – ďalší mesiac (alebo viac) nadviaže na koniec, ak ešte beží; inak začína dnes.
     const term = nextTerm(sub.length || "m1");
     // 4. 12. 2026: ďalší balíček tipov (30 / 50 / 100) – začína dnes, tipy idú najprv do starého členstva, kým sa neminú.
-    const nTips = 50; // 6. 12. 2026: len členstvo 50 tipov
+    const nTips = 75; // 11. 12. 2026: Spolupráca 75 tipov za 100 €
     const nTerm = termForTips(nTips);
     const priceIn = window.prompt(`Cena za ${nTips} tipov (€):`, String(memberPriceFor(nTips)));
     if (priceIn === null) return;
@@ -4719,7 +4720,7 @@ document.getElementById("addSubscriberBtn").addEventListener("click", async (e) 
     await postJson("/api/subscribers", subscriber);
     ["subName", "subContact", "subTelegramChatId", "subNote"].forEach((id) => { document.getElementById(id).value = ""; });
     subStartInput.value = todayIso();
-    subMonthsInput.value = 50;
+    subMonthsInput.value = 75;
     subBankInput.value = 1000;
     syncMemberPrice();
     memberFilter = "active";
@@ -4817,7 +4818,7 @@ document.getElementById("coopList").addEventListener("click", async (e) => {
   else if (b.dataset.coopUse) {
     // Predvyplní plán aj klienta – stačí doplniť bank a kliknúť na „Uložiť spoluprácu“.
     coopUsing = l.token;
-    subMonthsInput.value = 50;
+    subMonthsInput.value = 75;
     syncMemberPrice();
     document.getElementById("subName").value = l.name;
     if (l.choice.contact) document.getElementById("subContact").value = l.choice.contact;
