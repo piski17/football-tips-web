@@ -85,6 +85,10 @@ export interface TiprexPick {
   /** 7. 12. 2026 (Michal): poradové číslo poslaného tipu v daný deň – „TIPRION TIP 1, 2…“ */
   tipNo?: number;
   resultSentAt?: string;
+  /** 12. 12. 2026: verejná skupina TIPRION Free – len text, poslané ručne tlačidlom */
+  freeSentAt?: string;
+  freeResultSentAt?: string;
+  freeTgMessageId?: number;
 }
 
 async function redis(command: (string | number)[]): Promise<any> {
@@ -820,7 +824,7 @@ export async function tiprionTelegramConnect(): Promise<{ id: string; title: str
   let found: { id: string; title: string } | null = null;
   for (const u of ups) {
     const m = u.my_chat_member, c = m?.chat ?? u.channel_post?.chat;
-    if (!c || c.type === "private") continue;
+    if (!c || c.type !== "channel") continue; // 12. 12. 2026: VIP = len kanál (skupina TIPRION Free sa sem nesmie pripojiť)
     if (m && !["administrator", "member", "creator"].includes(m.new_chat_member?.status)) continue;
     found = { id: String(c.id), title: c.title ?? "" };
   }
@@ -863,6 +867,33 @@ export async function sendTiprexPick(id: string, imageDataUrl?: string, tipNo?: 
   }
   if (isResult) f.p.resultSentAt = new Date().toISOString();
   else { f.p.sentAt = new Date().toISOString(); if (msgId) f.p.tgMessageId = msgId; }
+  await savePicks(f.b, [f.p]);
+  return f.p;
+}
+
+// 12. 12. 2026 (Michal): verejná skupina TIPRION Free (t.me/tiprion) – ten istý text ako do VIP, BEZ obrázka,
+// posiela sa LEN po kliknutí v app.tiprion.com (nič automaticky). Bot @TiprionBot musí byť v skupine správca.
+const freeChat = (): string => process.env.TIPRION_FREE_CHAT_ID || "@tiprion";
+export async function sendTiprexFree(id: string, asTip = false, tipNo?: number): Promise<TiprexPick> {
+  const token = tgToken();
+  if (!token) throw new Error("Na serveri chýba token bota.");
+  const f = await findPick(id);
+  if (!f) throw new Error("Tip sa nenašiel.");
+  if (tipNo && tipNo > 0 && tipNo < 100) f.p.tipNo = Math.round(tipNo);
+  const isResult = !asTip && (f.p.status === "won" || f.p.status === "lost" || f.p.status === "void");
+  const txt = tiprexTelegramText(asTip ? { ...f.p, status: "pending" } as TiprexPick : f.p);
+  let msgId: number | undefined;
+  try {
+    msgId = (await axios.post(`https://api.telegram.org/bot${token}/sendMessage`, { chat_id: freeChat(), text: txt, parse_mode: "HTML", disable_web_page_preview: true,
+      ...(isResult && f.p.freeTgMessageId ? { reply_to_message_id: f.p.freeTgMessageId, allow_sending_without_reply: true } : {}) }, { timeout: 15000 })).data?.result?.message_id;
+  } catch (err: any) {
+    const d = err?.response?.data?.description || err?.message || "neznáma chyba";
+    throw new Error(/chat not found|not enough rights|have no rights|not a member|kicked/i.test(d)
+      ? "Bot @TiprionBot nemôže písať do skupiny TIPRION Free. Pridaj ho do skupiny ako správcu (právo posielať správy) a skús znova. (" + d + ")"
+      : "Telegram správu neprijal: " + d);
+  }
+  if (isResult) f.p.freeResultSentAt = new Date().toISOString();
+  else { f.p.freeSentAt = new Date().toISOString(); if (msgId) f.p.freeTgMessageId = msgId; }
   await savePicks(f.b, [f.p]);
   return f.p;
 }

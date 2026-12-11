@@ -101,7 +101,7 @@ td.num, th.num { text-align: right; }
   <p class="lead">Nový samostatný model pre zahraničný trh (skúška od 18. 11. 2026). S tipmi TipRadaru nesúvisí. Tipy sa vyberajú, ukladajú a vyhodnocujú úplne samé. Klientom ich posielaš ty – tlačidlom v časti Tipy na poslanie. Tu sleduješ, či model zarába.</p>
 
   <section class="panel" id="todayPanel"><h2>Tipy na poslanie</h2>
-    <p class="muted small" style="margin:-4px 0 12px">Tipy TIPRION vybrané pre klientov (asi hodinu pred výkopom). Kliknutím na „Poslať do Telegramu“ ho pošleš do kanála TIPRION – v angličtine, s kurzom presne ako ho TIPRION vyhodnocuje. Zelené tlačidlá „📋 Free“ len skopírujú ten istý text bez obrázka – vložíš ho sám do skupiny TIPRION Free.</p>
+    <p class="muted small" style="margin:-4px 0 12px">Tipy TIPRION vybrané pre klientov (asi hodinu pred výkopom). Kliknutím na „Poslať do Telegramu“ ho pošleš do kanála TIPRION – v angličtine, s kurzom presne ako ho TIPRION vyhodnocuje. Zelené tlačidlá „💬 Free“ pošlú ten istý text bez obrázka do verejnej skupiny TIPRION Free (len keď klikneš).</p>
     <div class="tgbar" id="tgBar">Telegram: načítavam…</div>
     <div class="daytabs" id="dayTabs"></div>
     <div id="todayList"><p class="muted">Načítavam…</p></div>
@@ -524,7 +524,7 @@ function renderToday() {
   // 8. 12. 2026 (Michal): všetky obrázky dňa naraz (príspevky / príbehy)
   // 9. 12. 2026 (Michal): pri vyhodnotených tipoch aj obrázky tipov (ako pred zápasom)
   const anySettled = list.some((p) => ["won", "lost", "void"].includes(p.status));
-  const freeAll = list.length ? `<div class="tipbtns bulkbar"><button class="igb free" data-freeall="tip">📋 Free Telegram – všetky tipy dňa (text)</button>${anySettled ? `<button class="igb free" data-freeall="res">📋 Free Telegram – všetky výsledky dňa (text)</button>` : ""}</div>` : "";
+  const freeAll = list.length ? `<div class="tipbtns bulkbar"><button class="igb free" data-freeall="tip">💬 Free: poslať všetky tipy dňa</button>${anySettled ? `<button class="igb free" data-freeall="res">💬 Free: poslať všetky výsledky dňa</button>` : ""}</div>` : "";
   if (html) html = freeAll + `<div class="tipbtns bulkbar"><button class="igb" data-bulk="post" data-label="📦 Všetky obrázky dňa – príspevky">📦 Všetky obrázky dňa – príspevky</button><button class="igb" data-bulk="story" data-label="📦 Všetky obrázky dňa – príbehy">📦 Všetky obrázky dňa – príbehy</button></div>` +
     (anySettled ? `<div class="tipbtns bulkbar"><button class="igb" data-bulk="post" data-astip="1" data-label="📦 Tipy dňa (pred zápasom) – príspevky">📦 Tipy dňa (pred zápasom) – príspevky</button><button class="igb" data-bulk="story" data-astip="1" data-label="📦 Tipy dňa (pred zápasom) – príbehy">📦 Tipy dňa (pred zápasom) – príbehy</button></div>` : "") + html;
   if (!html) html = `<p class="muted">${DAY === 0 ? "Dnes zatiaľ žiadny tip. Tipy pribúdajú asi hodinu pred výkopom." : DAY > 0 ? "Na zajtra ešte nie sú tipy – vyberajú sa asi hodinu pred výkopom." : "V tento deň nebol žiadny tip."}</p>`;
@@ -534,17 +534,27 @@ function renderToday() {
   document.querySelectorAll("#todayList [data-bulk]").forEach((b) => b.onclick = () => b.dataset.astip ? IG.bulk(list.map(asTip), b.dataset.bulk === "story", key + "-tipy", b) : IG.bulk(list, b.dataset.bulk === "story", key, b));
   document.querySelectorAll("#todayList [data-igtip]").forEach((b) => b.onclick = () => { const p = LAST.picks.find((x) => x.id === b.dataset.igtip); if (p) IG.open(asTip(p)); });
   document.querySelectorAll("#todayList [data-ig]").forEach((b) => b.onclick = () => { const p = LAST.picks.find((x) => x.id === b.dataset.ig); if (p) IG.open(p); });
-  // 12. 12. 2026 (Michal): kopírovanie textu pre TIPRION Free – nič sa neposiela samo
-  const freeText = (p, kind) => IG.tgText(kind === "tip" ? asTip(p) : p);
-  const copyFree = async (b, t, keys) => {
-    try { await navigator.clipboard.writeText(t); } catch (e) { const ta = document.createElement("textarea"); ta.value = t; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove(); }
-    const m = freeMarks(); keys.forEach((k) => m[k] = Date.now()); localStorage.setItem("tiprionFree", JSON.stringify(m));
-    const old = b.dataset.label || b.textContent; b.textContent = "✓ Skopírované – vlož do TIPRION Free"; setTimeout(() => renderToday(), 1600);
+  // 12. 12. 2026 (Michal): poslanie textu do TIPRION Free – len po kliknutí, nič samo
+  const sendFree = async (p, kind) => {
+    const r = await fetch("/api/tiprex/send-free", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: p.id, asTip: kind === "tip", tipNo: tipNoOf(p) }) });
+    const j = await r.json(); if (!r.ok) throw new Error(j.error || "Chyba");
+    if (j.freeSentAt) p.freeSentAt = j.freeSentAt; if (j.freeResultSentAt) p.freeResultSentAt = j.freeResultSentAt;
   };
-  document.querySelectorAll("#todayList [data-free]").forEach((b) => b.onclick = () => { const p = LAST.picks.find((x) => x.id === b.dataset.free); if (p) copyFree(b, freeText(p, b.dataset.kind), [b.dataset.kind + ":" + p.id]); });
-  document.querySelectorAll("#todayList [data-freeall]").forEach((b) => b.onclick = () => {
-    const kind = b.dataset.freeall, sel = kind === "tip" ? list : list.filter((p) => ["won", "lost", "void"].includes(p.status));
-    copyFree(b, sel.map((p) => freeText(p, kind)).join("\n\n➖➖➖➖➖➖\n\n"), sel.map((p) => kind + ":" + p.id));
+  document.querySelectorAll("#todayList [data-free]").forEach((b) => b.onclick = async () => {
+    const p = LAST.picks.find((x) => x.id === b.dataset.free); if (!p) return;
+    if (b.classList.contains("ok") && !confirm("Toto už bolo poslané do TIPRION Free. Poslať znova?")) return;
+    b.disabled = true; b.textContent = "Posielam…";
+    try { await sendFree(p, b.dataset.kind); renderToday(); } catch (err) { alert(err.message); renderToday(); }
+  });
+  document.querySelectorAll("#todayList [data-freeall]").forEach((b) => b.onclick = async () => {
+    const kind = b.dataset.freeall, done = (p) => kind === "tip" ? p.freeSentAt : p.freeResultSentAt;
+    const sel = (kind === "tip" ? list : list.filter((p) => ["won", "lost", "void"].includes(p.status))).filter((p) => !done(p));
+    if (!sel.length) return alert("Všetko z tohto dňa už je v TIPRION Free.");
+    if (!confirm(`Poslať do TIPRION Free ${sel.length} ${kind === "tip" ? "tipov" : "výsledkov"} (každý ako samostatnú správu)?`)) return;
+    b.disabled = true;
+    try { for (let i = 0; i < sel.length; i++) { b.textContent = `Posielam ${i + 1}/${sel.length}…`; await sendFree(sel[i], kind); await new Promise((r) => setTimeout(r, 1200)); } }
+    catch (err) { alert(err.message); }
+    renderToday();
   });
   document.querySelectorAll("#todayList .send").forEach((b) => b.onclick = async () => {
     if (b.classList.contains("done") && !confirm("Toto už bolo poslané. Poslať znova?")) return;
@@ -560,12 +570,11 @@ function renderToday() {
     } catch (err) { alert(err.message); b.disabled = false; b.textContent = old; }
   });
 }
-// 12. 12. 2026 (Michal): značka, čo už bolo skopírované pre TIPRION Free (len v tomto prehliadači)
-function freeMarks() { try { return JSON.parse(localStorage.getItem("tiprionFree") || "{}"); } catch (e) { return {}; } }
+// 12. 12. 2026 (Michal): TIPRION Free (verejná skupina t.me/tiprion) – ten istý text ako VIP, bez obrázka, posiela sa len po kliknutí
 function freeBtn(p, kind) {
-  const at = freeMarks()[kind + ":" + p.id], tm = at ? new Date(at).toLocaleTimeString("sk-SK", { timeZone: "Europe/Bratislava", hour: "2-digit", minute: "2-digit" }) : "";
-  const lbl = kind === "tip" ? "Free: text tipu" : "Free: text výsledku";
-  return `<button class="igb free${at ? " ok" : ""}" data-free="${esc(p.id)}" data-kind="${kind}">📋 ${at ? `✓ ${lbl} skopírovaný ${tm}` : lbl}</button>`;
+  const at = kind === "tip" ? p.freeSentAt : p.freeResultSentAt, tm = at ? new Date(at).toLocaleTimeString("sk-SK", { timeZone: "Europe/Bratislava", hour: "2-digit", minute: "2-digit" }) : "";
+  const lbl = kind === "tip" ? "Free: poslať tip" : "Free: poslať výsledok";
+  return `<button class="igb free${at ? " ok" : ""}" data-free="${esc(p.id)}" data-kind="${kind}" title="Len text bez obrázka do skupiny TIPRION Free">💬 ${at ? `✓ Free: ${kind === "tip" ? "tip" : "výsledok"} poslaný ${tm}` : lbl}</button>`;
 }
 // 7. 12. 2026 (Michal): vlastný bot TIPRION – stav a pripojenie kanála jedným klikom
 async function loadTg() {
