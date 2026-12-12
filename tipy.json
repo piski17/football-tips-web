@@ -1,11 +1,11 @@
 {
- "updated": "2026-12-11T23:51:54.076Z",
+ "updated": "2026-12-12T22:38:18.504Z",
  "summary": {
-  "tips": 200,
-  "won": 149,
-  "lost": 51,
+  "tips": 207,
+  "won": 153,
+  "lost": 54,
   "void": 0,
-  "profit": 38.48
+  "profit": 37.88
  },
  "tips": [
   {
@@ -1807,6 +1807,69 @@
    "score": "2:1",
    "status": "won",
    "profit": 0.53
+  },
+  {
+   "day": "2026-12-12",
+   "match": "Manchester City – Chelsea",
+   "bet": "Fauly: Pod 24,5",
+   "odds": 1.54,
+   "score": "3:3",
+   "status": "won",
+   "profit": 0.54
+  },
+  {
+   "day": "2026-12-12",
+   "match": "Paríž Saint-Germain – Paríž FC",
+   "bet": "Fauly: Pod 20,5",
+   "odds": 1.85,
+   "score": "2:0",
+   "status": "won",
+   "profit": 0.85
+  },
+  {
+   "day": "2026-12-12",
+   "match": "Fulham – Brentford",
+   "bet": "Handicap – rohy: Brentford +1,5",
+   "odds": 1.5,
+   "score": "0:2",
+   "status": "lost",
+   "profit": -1
+  },
+  {
+   "day": "2026-12-12",
+   "match": "VfB Stuttgart – Union Berlín",
+   "bet": "Fauly: Nad 19,5",
+   "odds": 1.51,
+   "score": "2:1",
+   "status": "lost",
+   "profit": -1
+  },
+  {
+   "day": "2026-12-12",
+   "match": "Borussia Dortmund – FC Augsburg",
+   "bet": "Fauly: Pod 21,5",
+   "odds": 1.51,
+   "score": "4:2",
+   "status": "won",
+   "profit": 0.51
+  },
+  {
+   "day": "2026-12-12",
+   "match": "SC Paderborn – SV Elversberg",
+   "bet": "Góly: Nad 2,5",
+   "odds": 1.5,
+   "score": "1:4",
+   "status": "won",
+   "profit": 0.5
+  },
+  {
+   "day": "2026-12-12",
+   "match": "Levante – Deportivo Alavés",
+   "bet": "Fauly: Pod 25,5",
+   "odds": 1.8,
+   "score": "3:3",
+   "status": "lost",
+   "profit": -1
   }
  ]
 }
