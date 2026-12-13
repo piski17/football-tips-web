@@ -512,7 +512,7 @@ function fmtHcp(line: number): string {
 /** Hranice handicapu pre analýzu bez kurzov (z pohľadu domácich), len x,5. */
 const HCP_DEFAULT_LINES: Record<string, number[]> = {
   "Ázijský handicap": [-1.5, -0.5, 0.5, 1.5],
-  "Handicap": [-2.5, -1.5, -0.5, 0.5, 1.5, 2.5], // 21. 11. 2026: hranice ,5 (Barcelona −1,5 = výhra aspoň o 2)
+  "Handicap": [-2.5, -1.5, 1.5, 2.5], // 13. 12. 2026 (Michal): bez ±0,5. 21. 11. 2026: hranice ,5 (Barcelona −1,5 = výhra aspoň o 2)
   "Handicap – rohy": [-3.5, -2.5, -1.5, -0.5, 0.5, 1.5, 2.5, 3.5],
   "Handicap – karty": [-1.5, -0.5, 0.5, 1.5],
   "Handicap – strely na bránu": [-2.5, -1.5, -0.5, 0.5, 1.5, 2.5],
@@ -1492,7 +1492,8 @@ export function predictMatch(
   // s kurzami len hranice, ktoré stávkovky ponúkajú. Typ „hcp“ – zo zápasu najviac 1 tip na handicap.
   try {
     const addHcp = (market: string, category: string, joint: (homeLine: number) => number, note: string) => {
-      const lines = hasOdds ? offeredHcpLines(marketOdds, market) : HCP_DEFAULT_LINES[market] ?? [];
+      // 13. 12. 2026 (Michal): handicap gólov ±0,5 slovenské stávkovky nemajú (= výhra / neprehra) – od ±1,5.
+      const lines = (hasOdds ? offeredHcpLines(marketOdds, market) : HCP_DEFAULT_LINES[market] ?? []).filter((l) => !(market === "Handicap" && Math.abs(l) === 0.5));
       for (const homeLine of lines) {
         const pHome = joint(homeLine);
         if (!isFinite(pHome)) continue;
