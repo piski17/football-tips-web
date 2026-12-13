@@ -321,6 +321,30 @@ function parseHcpValue(v: string): { side: "home" | "away"; line: number } | nul
   if (!isFinite(line) || Math.abs((Math.abs(line) % 1) - 0.5) > 0.001) return null; // len x,5
   return { side: m[1].toLowerCase() as "home" | "away", line };
 }
+/** 13. 12. 2026 (Michal): celé hranice ázijského handicapu gólov (Tipsport −1.0 / +1.0 – presný rozdiel = vrátené). */
+function parseHcpWholeValue(v: string): { side: "home" | "away"; line: number } | null {
+  const m = String(v).trim().match(/^(home|away)\s*([+-]?\d+(?:\.0+)?)$/i);
+  if (!m) return null;
+  const line = parseFloat(m[2]);
+  if (!isFinite(line) || line === 0 || Math.abs(line) > 3) return null;
+  return { side: m[1].toLowerCase() as "home" | "away", line };
+}
+export function offeredHcpWholeLines(odds: MarketOdds[] | undefined): number[] {
+  const set = new Set<number>();
+  for (const o of odds ?? []) {
+    if (!isHcpBet(o.bet, "goals")) continue;
+    const h = parseHcpWholeValue(o.value);
+    if (h) set.add(h.side === "home" ? h.line : -h.line);
+  }
+  return [...set].sort((a, b) => a - b);
+}
+function findHcpWholeOdds(odds: MarketOdds[], side: "home" | "away", line: number): OddsMatch | null {
+  return best(odds.filter((o) => {
+    if (!isHcpBet(o.bet, "goals")) return false;
+    const h = parseHcpWholeValue(o.value);
+    return !!h && h.side === side && Math.abs(h.line - line) < 0.001;
+  }));
+}
 /** Tip handicapu „Tím −1.5“ → strana a hranica. */
 export function parseHcpSelection(sel: string, homeTeam: string, awayTeam: string): { side: "home" | "away"; line: number } | null {
   const m = String(sel).match(/^(.*) ([+−-])(\d+(?:\.\d+)?)$/);
@@ -376,7 +400,7 @@ export function findOdds(
 
   if (pick.market === "Handicap" && Number.isInteger(parseHcpSelection(pick.selection, homeTeam, awayTeam)?.line ?? 0.5)) {
     const h = parseHcpSelection(pick.selection, homeTeam, awayTeam);
-    return h ? findEuHcpOdds(odds, h.side, h.side === "home" ? h.line : -h.line) : null;
+    return h ? findHcpWholeOdds(odds, h.side, h.line) : null; // 13. 12. 2026: ako Tipsport (ázijský, celá hranica)
   }
   if (HCP_MARKETS[pick.market]) {
     const h = parseHcpSelection(pick.selection, homeTeam, awayTeam);
@@ -447,8 +471,7 @@ function opposingOdds(
   } else if (pick.market === "Handicap" && Number.isInteger(parseHcpSelection(pick.selection, homeTeam, awayTeam)?.line ?? 0.5)) {
     const h = parseHcpSelection(pick.selection, homeTeam, awayTeam);
     if (h) {
-      const L = h.side === "home" ? h.line : -h.line;
-      others = (["home", "draw", "away"] as const).filter((x) => x !== h.side).map((x) => findEuHcpOdds(odds, x, L));
+      others = [findHcpWholeOdds(odds, h.side === "home" ? "away" : "home", -h.line)]; // 13. 12. 2026: dvojcestný ako Tipsport
     }
   } else if (HCP_MARKETS[pick.market]) {
     const h = parseHcpSelection(pick.selection, homeTeam, awayTeam);

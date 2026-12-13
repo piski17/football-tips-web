@@ -1535,8 +1535,10 @@ function hcpHomeProb(r, market, L) {
     if (!hm || !am) return null;
     ph = hcpPmf(hm.mean, hm.varRatio, 30); pa = hcpPmf(am.mean, am.varRatio, 30);
   }
-  let w = 0;
-  for (let h = 0; h < ph.length; h++) for (let a = 0; a < pa.length; a++) if (h - a + L > 0) w += ph[h] * pa[a];
+  let w = 0, push = 0;
+  for (let h = 0; h < ph.length; h++) for (let a = 0; a < pa.length; a++) { if (h - a + L > 0) w += ph[h] * pa[a]; else if (h - a + L === 0) push += ph[h] * pa[a]; }
+  // 13. 12. 2026 (Michal, Tipsport −1.0 / +1.0): celá hranica handicapu gólov – presný rozdiel = vrátené, šanca bez vrátených
+  if (market === "Handicap" && Number.isInteger(L) && push < 1) w = w / (1 - push);
   const k = HCP_CAL[market] ?? 1;
   return 50 + k * (w * 100 - 50);
 }
@@ -1554,7 +1556,7 @@ function hcpLineSelect(sel, market) {
   const want = String(sel || "").replace(",", ".").replace("−", "-");
   let o = `<option value="">–</option>`;
   for (let L = -max; L <= max + 1e-9; L += 0.5) { // 22. 11. 17:15 (Michal): aj celé hranice
-    if (Math.abs(L) < 1e-9) continue;
+    if (Math.abs(L) < 1e-9 || (market === "Handicap" && Math.abs(Math.abs(L) - 0.5) < 1e-9)) continue; // 13. 12. 2026: góly bez ±0,5
     const v = String(L), txt = (L > 0 ? "+" : L < 0 ? "−" : "") + String(Math.abs(L)).replace(".", ",");
     o += `<option value="${v}"${want && Math.abs(parseFloat(want) - L) < 1e-9 ? " selected" : ""}>${txt}</option>`;
   }

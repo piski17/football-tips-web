@@ -4,6 +4,7 @@ import {
   marketProbability,
   offeredLines,
   offeredHcpLines,
+  offeredHcpWholeLines,
   offeredEuHcpLines,
   plausibleLine,
   MIN_EXPECTED_VALUE,
@@ -1519,6 +1520,26 @@ export function predictMatch(
     const goalNote = `Očakávané góly ${fmt1(xg.home)} : ${fmt1(xg.away)}.`;
     // 22. 11. 2026 17:26 (Michal): handicap gólov (na zápas) odstránený – ostáva len handicap rohov. Návrat: odkomentovať.
     addHcp("Handicap", "hcp_goly", (L) => gridSum((d) => d + L > 0), goalNote); // 22. 11. 18:45: späť (všetky trhy naostro)
+    // 13. 12. 2026 (Michal: Tipsport má −1.0 / +1.0, −2.0 / +2.0): celé hranice – pri presnom rozdiele sa vklad vracia,
+    // šanca = výhra / (výhra + prehra), teda bez vrátených (hodnota tipu sedí s kurzom).
+    {
+      const whole = (hasOdds ? offeredHcpWholeLines(marketOdds) : [-2, -1, 1, 2]).filter((l) => Math.abs(l) >= 1 && Math.abs(l) <= 3);
+      for (const homeLine of whole) {
+        const pW = gridSum((d) => d + homeLine > 0), pP = gridSum((d) => d + homeLine === 0), pL = 1 - pW - pP;
+        if (!(pW + pL > 0)) continue;
+        const pHome = pW / (pW + pL);
+        const homeSide = pHome >= 0.5;
+        const line = homeSide ? homeLine : -homeLine;
+        const tm = homeSide ? fixture.homeTeam.name : fixture.awayTeam.name;
+        candidates.push({
+          market: "Handicap",
+          selection: `${tm} ${fmtHcp(line)}`,
+          probability: Math.round((homeSide ? pHome : 1 - pHome) * 1000) / 10,
+          category: "hcp_goly",
+          explanation: `${goalNote} Handicap ${tm} ${fmtHcp(line)}: tím musí po pripočítaní hranice skončiť lepšie než súper; pri presnom rozdiele sa vklad vracia (šanca bez vrátených, vrátenie ${Math.round(pP * 100)} %).${mmNote}`,
+        });
+      }
+    }
     // Ázijský handicap gólov ostáva len v tichom sledovaní (goalMarketsTrackOnly) – z neho ho berie aj TIPREX.
     const team = (hMarket: string, aMarket: string) => {
       const hm = lineModels.find((m) => m.market === hMarket), am = lineModels.find((m) => m.market === aMarket);

@@ -11,12 +11,15 @@ interface ExtraActuals {
 }
 
 /** Spoločný tvar, ktorý potrebuje vyhodnotenie - vyhovuje mu SavedTip aj TicketLeg. */
+/** Od tohto dňa sa celá hranica handicapu gólov pri presnom rozdiele vracia (13. 12. 2026). */
+const HCP_WHOLE_PUSH_FROM = "2026-12-13T15:00:00Z";
 interface EvaluatableBet {
   homeTeam: string;
   awayTeam: string;
   market: string;
   selection: string;
   playerId?: number;
+  matchDate?: string;
 }
 
 /**
@@ -235,7 +238,9 @@ export function evaluateTip(
       if (!isHome && m[1] !== tip.awayTeam) return "void";
       const diff = (isHome ? homeGoals - awayGoals : awayGoals - homeGoals) + line;
       if (draw) return diff === 0 ? "won" : "lost";
-      if (diff === 0) return tip.market === "Ázijský handicap" ? "void" : "lost";
+      // 13. 12. 2026 (Michal, Tipsport −1.0 / +1.0): celé hranice handicapu gólov ako v Tipsporte – presný rozdiel = vklad sa vracia.
+      // Staršie tipy (európsky handicap, 20. – 21. 11.) ostávajú: presný rozdiel = prehra.
+      if (diff === 0) return tip.market === "Ázijský handicap" || (tip.market === "Handicap" && (tip.matchDate ?? "") >= HCP_WHOLE_PUSH_FROM) ? "void" : "lost";
       return diff > 0 ? "won" : "lost";
     }
 
