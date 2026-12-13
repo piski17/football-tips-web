@@ -1008,12 +1008,14 @@ async function analyzeFixture(fixture: any, leagueId: any, season: any, record =
 
   // Druhá vlna - súpisky hráčov + potvrdená zostava (ak je k dispozícii),
   // spustené AŽ PO prvej vlne.
-  const [homePlayers, awayPlayers, lineup, marketOdds] = await Promise.all([
+  const [homePlayers, awayPlayers, lineup, marketOdds0] = await Promise.all([
     getTeamPlayersWithStats(fixture.homeTeam.id, season, leagueId),
     getTeamPlayersWithStats(fixture.awayTeam.id, season, leagueId),
     getFixtureLineupPlayerIds(fixture.fixtureId),
     getFixtureOdds(fixture.fixtureId),
   ]);
+  // 13. 12. 2026: pri prázdnych kurzoch (možná chyba API) sa skúsi ešte raz čerstvo – pozri poistku noBookOdds nižšie.
+  const marketOdds = marketOdds0.length ? marketOdds0 : await getFixtureOdds(fixture.fixtureId, true).catch(() => marketOdds0);
   const missingPlayers = await getFixtureMissingPlayers(fixture.fixtureId);
   // Rozhodca: z údajov zápasu, inak ho dočítame z API (pri chybe sa jednoducho nepoužije).
   const refereeName = fixture.referee ?? (await getFixtureReferee(fixture.fixtureId).catch(() => null));
@@ -1088,6 +1090,17 @@ async function analyzeFixture(fixture: any, leagueId: any, season: any, record =
     novy = null; // nový model nesmie zablokovať analýzu
   }
   const result = useNewModel && novy ? novy : current;
+
+  // 13. 12. 2026 (Michal, karta „pridať poistku“): zápas, ku ktorému API nemá ani jeden kurz stávkovky, sa
+  // pravdepodobne nehrá (presunutý, API ešte nezapísalo – Twente – Sparta 13. 12. → 6. 2.). Do 48 h pred výkopom
+  // sa z neho žiadny tip neponúkne ani neuloží.
+  let noBookOdds = false;
+  if (!marketOdds.length && new Date(fixture.date).getTime() - Date.now() < 48 * 3600 * 1000) {
+    noBookOdds = true;
+    for (const k of ["bestBets", "watchBandBets", "lowValueBets"]) if (Array.isArray((result as any)[k])) (result as any)[k] = [];
+    (result as any).noBookOdds = true;
+    cupNote = (cupNote ? cupNote + " " : "") + "⚠️ Žiadna stávkovka tento zápas neponúka – pravdepodobne je presunutý alebo zrušený, preto bez tipov.";
+  }
 
   // Meranie (20. 10. 2026): pravdepodobnosť stávkoviek (bez marže, ak sú kurzy oboch strán)
   // pre odporúčané aj vyradené tipy – appka ju pri uložení tipu zapíše k nemu.
