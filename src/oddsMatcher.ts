@@ -326,21 +326,21 @@ function parseHcpWholeValue(v: string): { side: "home" | "away"; line: number } 
   const m = String(v).trim().match(/^(home|away)\s*([+-]?\d+(?:\.0+)?)$/i);
   if (!m) return null;
   const line = parseFloat(m[2]);
-  if (!isFinite(line) || line === 0 || Math.abs(line) > 3) return null;
+  if (!isFinite(line) || line === 0 || Math.abs(line) > 6) return null;
   return { side: m[1].toLowerCase() as "home" | "away", line };
 }
-export function offeredHcpWholeLines(odds: MarketOdds[] | undefined): number[] {
+export function offeredHcpWholeLines(odds: MarketOdds[] | undefined, kind: HcpKind = "goals"): number[] {
   const set = new Set<number>();
   for (const o of odds ?? []) {
-    if (!isHcpBet(o.bet, "goals")) continue;
+    if (!isHcpBet(o.bet, kind)) continue;
     const h = parseHcpWholeValue(o.value);
     if (h) set.add(h.side === "home" ? h.line : -h.line);
   }
   return [...set].sort((a, b) => a - b);
 }
-function findHcpWholeOdds(odds: MarketOdds[], side: "home" | "away", line: number): OddsMatch | null {
+function findHcpWholeOdds(odds: MarketOdds[], side: "home" | "away", line: number, kind: HcpKind = "goals"): OddsMatch | null {
   return best(odds.filter((o) => {
-    if (!isHcpBet(o.bet, "goals")) return false;
+    if (!isHcpBet(o.bet, kind)) return false;
     const h = parseHcpWholeValue(o.value);
     return !!h && h.side === side && Math.abs(h.line - line) < 0.001;
   }));
@@ -404,6 +404,8 @@ export function findOdds(
   }
   if (HCP_MARKETS[pick.market]) {
     const h = parseHcpSelection(pick.selection, homeTeam, awayTeam);
+    // 13. 12. 2026 (Michal): celé hranice „Handicap – rohy …“ ako Tipsport (ázijský, presne = vrátené)
+    if (h && pick.market.startsWith("Handicap") && Number.isInteger(h.line)) return findHcpWholeOdds(odds, h.side, h.line, HCP_MARKETS[pick.market]);
     return h ? findHcpOdds(odds, HCP_MARKETS[pick.market], h.side, h.line) : null;
   }
 
@@ -475,7 +477,9 @@ function opposingOdds(
     }
   } else if (HCP_MARKETS[pick.market]) {
     const h = parseHcpSelection(pick.selection, homeTeam, awayTeam);
-    if (h) others = [findHcpOdds(odds, HCP_MARKETS[pick.market], h.side === "home" ? "away" : "home", -h.line)];
+    if (h) others = [pick.market.startsWith("Handicap") && Number.isInteger(h.line)
+      ? findHcpWholeOdds(odds, h.side === "home" ? "away" : "home", -h.line, HCP_MARKETS[pick.market])
+      : findHcpOdds(odds, HCP_MARKETS[pick.market], h.side === "home" ? "away" : "home", -h.line)];
   } else if (BTTS_MARKETS.includes(pick.market)) {
     others = [findOdds(odds, { market: pick.market, selection: pick.selection === "Áno" ? "Nie" : "Áno" }, homeTeam, awayTeam)];
   } else {

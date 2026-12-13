@@ -514,10 +514,18 @@ function fmtHcp(line: number): string {
 const HCP_DEFAULT_LINES: Record<string, number[]> = {
   "Ázijský handicap": [-1.5, -0.5, 0.5, 1.5],
   "Handicap": [-2.5, -1.5, 1.5, 2.5], // 13. 12. 2026 (Michal): bez ±0,5. 21. 11. 2026: hranice ,5 (Barcelona −1,5 = výhra aspoň o 2)
-  "Handicap – rohy": [-3.5, -2.5, -1.5, -0.5, 0.5, 1.5, 2.5, 3.5],
+  "Handicap – rohy": [-3.5, -2.5, -1.5, 1.5, 2.5, 3.5], // 13. 12. 2026: bez ±0,5
   "Handicap – karty": [-1.5, -0.5, 0.5, 1.5],
   "Handicap – strely na bránu": [-2.5, -1.5, -0.5, 0.5, 1.5, 2.5],
 };
+/** 13. 12. 2026: celé hranice handicapov TipRadaru bez kurzov (z pohľadu domácich) a druh pre kurzy z API. */
+const HCP_WHOLE_DEFAULT: Record<string, number[]> = {
+  "Handicap": [-2, -1, 1, 2],
+  "Handicap – rohy": [-4, -3, -2, -1, 1, 2, 3, 4],
+  "Handicap – karty": [-2, -1, 1, 2],
+  "Handicap – strely na bránu": [-3, -2, -1, 1, 2, 3],
+};
+const HCP_KIND: Record<string, "goals" | "corners" | "cards" | "shots"> = { "Handicap": "goals", "Handicap – rohy": "corners", "Handicap – karty": "cards", "Handicap – strely na bránu": "shots" };
 /** Rozdelenie počtu (Poisson alebo negatívne binomické podľa rozptylu) – pmf[0..max]. */
 function countPmf(mean: number, varRatio: number, max = 40): number[] {
   const out: number[] = [];
@@ -1493,8 +1501,29 @@ export function predictMatch(
   // s kurzami len hranice, ktoré stávkovky ponúkajú. Typ „hcp“ – zo zápasu najviac 1 tip na handicap.
   try {
     const addHcp = (market: string, category: string, joint: (homeLine: number) => number, note: string) => {
-      // 13. 12. 2026 (Michal): handicap gólov ±0,5 slovenské stávkovky nemajú (= výhra / neprehra) – od ±1,5.
-      const lines = (hasOdds ? offeredHcpLines(marketOdds, market) : HCP_DEFAULT_LINES[market] ?? []).filter((l) => !(market === "Handicap" && Math.abs(l) === 0.5));
+      // 13. 12. 2026 (Michal): handicapy ±0,5 slovenské stávkovky nemajú – v TipRadare („Handicap…“) od ±1,0.
+      const sk = market.startsWith("Handicap");
+      const lines = (hasOdds ? offeredHcpLines(marketOdds, market) : HCP_DEFAULT_LINES[market] ?? []).filter((l) => !(sk && Math.abs(l) === 0.5));
+      // 13. 12. 2026 (Michal: Tipsport −1.0 / +1.0, −2.0 / +2.0 …): aj celé hranice – presne na hranici sa vklad vracia,
+      // šanca = výhra / (výhra + prehra), teda bez vrátených (hodnota tipu sedí s kurzom).
+      if (sk) {
+        const whole = (hasOdds ? offeredHcpWholeLines(marketOdds, HCP_KIND[market] ?? "goals") : HCP_WHOLE_DEFAULT[market] ?? []).filter((l) => Math.abs(l) >= 1);
+        for (const homeLine of whole) {
+          const pW = joint(homeLine), pP = joint(homeLine + 0.5) - pW, pL = 1 - pW - pP;
+          if (!isFinite(pW) || !isFinite(pP) || !(pW + pL > 0)) continue;
+          const pHome = pW / (pW + pL);
+          const homeSide = pHome >= 0.5;
+          const line = homeSide ? homeLine : -homeLine;
+          const tm = homeSide ? fixture.homeTeam.name : fixture.awayTeam.name;
+          candidates.push({
+            market,
+            selection: `${tm} ${fmtHcp(line)}`,
+            probability: Math.round((homeSide ? pHome : 1 - pHome) * 1000) / 10,
+            category,
+            explanation: `${note} Handicap ${tm} ${fmtHcp(line)}: tím musí po pripočítaní hranice skončiť lepšie než súper; presne na hranici sa vklad vracia (šanca bez vrátených, vrátenie ${Math.round(pP * 100)} %).${mmNote}`,
+          });
+        }
+      }
       for (const homeLine of lines) {
         const pHome = joint(homeLine);
         if (!isFinite(pHome)) continue;
@@ -1520,26 +1549,6 @@ export function predictMatch(
     const goalNote = `Očakávané góly ${fmt1(xg.home)} : ${fmt1(xg.away)}.`;
     // 22. 11. 2026 17:26 (Michal): handicap gólov (na zápas) odstránený – ostáva len handicap rohov. Návrat: odkomentovať.
     addHcp("Handicap", "hcp_goly", (L) => gridSum((d) => d + L > 0), goalNote); // 22. 11. 18:45: späť (všetky trhy naostro)
-    // 13. 12. 2026 (Michal: Tipsport má −1.0 / +1.0, −2.0 / +2.0): celé hranice – pri presnom rozdiele sa vklad vracia,
-    // šanca = výhra / (výhra + prehra), teda bez vrátených (hodnota tipu sedí s kurzom).
-    {
-      const whole = (hasOdds ? offeredHcpWholeLines(marketOdds) : [-2, -1, 1, 2]).filter((l) => Math.abs(l) >= 1 && Math.abs(l) <= 3);
-      for (const homeLine of whole) {
-        const pW = gridSum((d) => d + homeLine > 0), pP = gridSum((d) => d + homeLine === 0), pL = 1 - pW - pP;
-        if (!(pW + pL > 0)) continue;
-        const pHome = pW / (pW + pL);
-        const homeSide = pHome >= 0.5;
-        const line = homeSide ? homeLine : -homeLine;
-        const tm = homeSide ? fixture.homeTeam.name : fixture.awayTeam.name;
-        candidates.push({
-          market: "Handicap",
-          selection: `${tm} ${fmtHcp(line)}`,
-          probability: Math.round((homeSide ? pHome : 1 - pHome) * 1000) / 10,
-          category: "hcp_goly",
-          explanation: `${goalNote} Handicap ${tm} ${fmtHcp(line)}: tím musí po pripočítaní hranice skončiť lepšie než súper; pri presnom rozdiele sa vklad vracia (šanca bez vrátených, vrátenie ${Math.round(pP * 100)} %).${mmNote}`,
-        });
-      }
-    }
     // Ázijský handicap gólov ostáva len v tichom sledovaní (goalMarketsTrackOnly) – z neho ho berie aj TIPREX.
     const team = (hMarket: string, aMarket: string) => {
       const hm = lineModels.find((m) => m.market === hMarket), am = lineModels.find((m) => m.market === aMarket);

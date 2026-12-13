@@ -223,7 +223,8 @@ export function evaluateTip(
       if (h == null || a == null) return "void";
       const diff = (isHome ? h - a : a - h) + line;
       // 22. 11. 2026 (Michal): v TipRadare aj celé hranice – presne na hranici = prehra; ázijský (TIPREX) = vrátené.
-      if (diff === 0) return tip.market.startsWith("Ázijský") ? "void" : "lost";
+      // 13. 12. 2026 (Michal, Tipsport −1.0 / +1.0): od tohto dňa aj v TipRadare presne na hranici = vrátené.
+      if (diff === 0) return tip.market.startsWith("Ázijský") || (tip.matchDate ?? "") >= HCP_WHOLE_PUSH_FROM ? "void" : "lost";
       return diff > 0 ? "won" : "lost";
     }
 
