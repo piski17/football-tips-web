@@ -294,7 +294,7 @@ const POSSESSION_FAVORITE_LINES = Array.from({ length: 26 }, (_, i) => 50.5 + i)
 /** Trhy faulov – hranice podľa očakávaných faulov zápasu (8. 11. 2026), kurz len ručne. */
 const FOUL_MARKETS = ["Fauly", "Fauly domácich", "Fauly hostí"];
 /** 7. 12. 2026 (Michal): hranice faulov najviac 3 fauly od odhadu (predtým ±4 v zápase, ±3 pri tíme; Michal 20:33). */
-const FOUL_LINE_SPAN = 3;
+const FOUL_LINE_SPAN = 1.5; // 13. 12. 2026 (Michal, karta): ±1,5 od priemeru vzájomných (predtým 3)
 /** 7. 12. 2026 (Michal): fauly zo vzájomných zápasov stačia aj 3 (najviac 5 najnovších za 3 roky), inak fauly tímov v tejto lige. */
 const FOULS_H2H_MIN = 3;
 /** 7. 12. 2026 (Michal): vzájomné vs. liga – pri rozdiele nad 4 fauly sa odhad zmieša 50/50. */
