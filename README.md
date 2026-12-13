@@ -1,17 +1,25 @@
 # TipRadar – história všetkých tipov
 
-Automatická záloha z tipradar.eu · naposledy aktualizované **12. 12. 2026 23:38:18**
+Automatická záloha z tipradar.eu · naposledy aktualizované **13. 12. 2026 23:07:23**
 
 | Tipov | Vyšlo | Nevyšlo | Vrátené | Úspešnosť | Zisk |
 |---|---|---|---|---|---|
-| 207 | 153 | 54 | 0 | 74 % | **+37,88 j.** |
+| 217 | 160 | 57 | 0 | 74 % | **+39,47 j.** |
 
 Zisk je v jednotkách (1 jednotka = vklad na jeden tip). Súbory: [tipy.csv](tipy.csv) (Excel) · [tipy.json](tipy.json)
 
-## december 2026 · 53 tipov · 36 vyšlo · +7,34 j.
+## december 2026 · 63 tipov · 43 vyšlo · +8,93 j.
 
 | Deň | Zápas | Tip | Kurz | Skóre | Výsledok | Zisk |
 |---|---|---|---|---|---|---|
+| 13. 12. 2026 | Atlético Madrid – Valencia CF | Fauly: Pod 23,5 | 1,74 | 2:2 | ❌ nevyšiel | -1,00 |
+| 13. 12. 2026 | FC Groningen – Feyenoord Rotterdam | Rohy: Pod 10,5 | 1,59 | 6:5 | ✅ vyšiel | +0,59 |
+| 13. 12. 2026 | Brighton – Everton | Fauly: Pod 23,5 | 1,51 |  | ✅ vyšiel | +0,51 |
+| 13. 12. 2026 | Inter Miláno – FC Turín | Fauly: Pod 19,5 | 1,91 |  | ❌ nevyšiel | -1,00 |
+| 13. 12. 2026 | Arsenal – Bournemouth | Rohy domácich: Pod 6,5 | 1,60 |  | ✅ vyšiel | +0,60 |
+| 13. 12. 2026 | Parma – Fiorentina | Fauly: Nad 23,5 | 1,72 |  | ✅ vyšiel | +0,72 |
+| 13. 12. 2026 | Real Sociedad – Getafe | Rohy: Pod 10,5 | 1,63 |  | ❌ nevyšiel | -1,00 |
+| 13. 12. 2026 | Werder Bremen – Bayer Leverkusen | Fauly: Pod 21,5 | 1,52 |  | ✅ vyšiel | +0,52 |
 | 12. 12. 2026 | Levante – Deportivo Alavés | Fauly: Pod 25,5 | 1,80 | 3:3 | ❌ nevyšiel | -1,00 |
 | 12. 12. 2026 | SC Paderborn – SV Elversberg | Góly: Nad 2,5 | 1,50 | 1:4 | ✅ vyšiel | +0,50 |
 | 12. 12. 2026 | Borussia Dortmund – FC Augsburg | Fauly: Pod 21,5 | 1,51 | 4:2 | ✅ vyšiel | +0,51 |
@@ -19,6 +27,8 @@ Zisk je v jednotkách (1 jednotka = vklad na jeden tip). Súbory: [tipy.csv](tip
 | 12. 12. 2026 | Fulham – Brentford | Handicap – rohy: Brentford +1,5 | 1,50 | 0:2 | ❌ nevyšiel | -1,00 |
 | 12. 12. 2026 | Paríž Saint-Germain – Paríž FC | Fauly: Pod 20,5 | 1,85 | 2:0 | ✅ vyšiel | +0,85 |
 | 12. 12. 2026 | Manchester City – Chelsea | Fauly: Pod 24,5 | 1,54 | 3:3 | ✅ vyšiel | +0,54 |
+| 12. 12. 2026 | Stade Brest – Estac Troyes | Fauly: Nad 25,5 | 1,80 | 0:1 | ✅ vyšiel | +0,80 |
+| 12. 12. 2026 | Betis Sevilla – Racing Santander | Fauly: Pod 22,5 | 1,85 |  | ✅ vyšiel | +0,85 |
 | 10. 12. 2026 | Stade Rennes – Dinamo Záhreb | Góly domácich: Nad 1,5 | 1,53 | 2:1 | ✅ vyšiel | +0,53 |
 | 9. 12. 2026 | Slovan Bratislava – Šachtar Doneck | Góly domácich: Nad 0,5 | 1,63 | 0:3 | ❌ nevyšiel | -1,00 |
 | 8. 12. 2026 | Viking – Feyenoord Rotterdam | Góly v 2. polčase: Nad 1,5 | 1,65 | 3:2 | ✅ vyšiel | +0,65 |
