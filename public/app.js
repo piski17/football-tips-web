@@ -2044,7 +2044,9 @@ function renderDayTipsProgress() {
 
 function renderDayTipsView() {
   renderDayTipsViewMain();
-  if (dayTipsDetail || dayTipsRun.running || !dayTips.ran || !(dayTipsTime || dayTips.played)) return;
+  // 14. 12. 2026 (Michal): pri minulom dni (napr. 5. 11.) sa odohrané zápasy ukážu vždy – aj po „Spustiť analýzu“.
+  const pastDay = dayTips.date && dayTips.date < localToday();
+  if (dayTipsDetail || dayTipsRun.running || !dayTips.ran || !(dayTipsTime || dayTips.played || pastDay)) return;
   const box = document.createElement("div");
   box.setAttribute("data-dt-late", "");
   dayTipsPaneEl.appendChild(box);
@@ -2098,7 +2100,9 @@ async function renderDayLateTips(box) {
   }
   if (!box.isConnected) return;
   if (!entries.length) {
-    box.innerHTML = `<div class="empty-card">Pri ${plural(started.length, "zápase", "zápasoch", "zápasoch")} ${when} server pred výkopom nenašiel žiadny tip.</div>`;
+    // Server zapisuje tipy pred výkopom až od konca októbra 2026 (29. 10.) – staršie dni záznam nemajú.
+    const early = (matchDateInput.value || "") < "2026-10-29";
+    box.innerHTML = `<div class="empty-card">Pri ${plural(started.length, "zápase", "zápasoch", "zápasoch")} ${when} server pred výkopom nenašiel žiadny tip.${early ? " Záznamy tipov spred výkopu sa robia až od 29. 10. 2026, staršie dni ich nemajú." : ""}</div>`;
     return;
   }
   const byFx = new Map(started.map((f) => [f.fixtureId, f]));
