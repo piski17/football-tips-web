@@ -912,7 +912,8 @@ export async function deleteLateAdds1214Once(): Promise<number> {
     const isTarget = (t: SavedTip) => {
       const at = Date.parse(String(t.savedAt || ""));
       // 14. 12. 22:29 (Michal: „tip na Hull – Tottenham si mal nechať“): zápasy zo 14. 12. sa nemažú – zoznam bol od 30. 10. do 13. 12.
-      const todayMatch = Date.parse(String(t.matchDate || "")) >= from;
+      const names = String(t.homeTeam || "") + " " + String(t.awayTeam || "");
+      const todayMatch = Date.parse(String(t.matchDate || "")) >= from || (/hull/i.test(names) && /tottenham/i.test(names));
       return t.lateAdd === true && !(t.legs && t.legs.length) && !(t as any).autoSaved && isFinite(at) && at >= from && at < to && !todayMatch;
     };
     const gone = tips.filter(isTarget);
@@ -942,7 +943,8 @@ export async function restoreTodayLate1214Once(): Promise<number> {
     try { backup = raw ? JSON.parse(raw) : []; } catch { backup = []; }
     const from = Date.parse("2026-12-13T23:00:00Z");
     const tips = await readAll();
-    const back = backup.filter((t) => Date.parse(String(t.matchDate || "")) >= from && !tips.some((x) => x.id === t.id));
+    const hullSpurs = (t: SavedTip) => /hull/i.test(String(t.homeTeam || "") + " " + String(t.awayTeam || "")) && /tottenham/i.test(String(t.homeTeam || "") + " " + String(t.awayTeam || ""));
+    const back = backup.filter((t) => (Date.parse(String(t.matchDate || "")) >= from || hullSpurs(t)) && !tips.some((x) => x.id === t.id));
     if (back.length) await writeAll([...tips, ...back]);
     await upstashClient().post(`${UPSTASH_URL}/set/${LATE_1214_RESTORE_KEY}`, new Date().toISOString(), {
       headers: { ...auth.headers, "Content-Type": "text/plain" },
