@@ -48,7 +48,7 @@ import { FOULS_ONLY_LEAGUE_IDS, CUP_FOUL_LEAGUE_IDS, isFoulMarketName, predictMa
 import { newModelInputs } from "./newModel";
 import { computeMarketHealth, marketChangesText, clvOf, CLV_TIE } from "./marketHealth";
 import { LeaguePreset, SavedTip } from "./types";
-import { saveTip, listTips, updateTip, deleteTip, clearAllTips, splitMarketText, restoreBelow160AndBand70Once, moveLateAddsOnce, restoreLateMovedOnce, returnStrictFailedOnce, moveStrictFailedBackOnce, moveSameTypeOnce, SAME_TYPE_KEY_1123, moveOldFoulTipsOnce, moveFoulPossWatchOnce, deleteAutoFoulPossOnce, moveLmFoulsToWatchOnce, restoreLmFoulsOnce, moveCupFoulsToWatchOnce, deleteLateAdds1214Once, retroApplyRules1121Once, deleteFoulWatchOnce, deleteAllFoulWatchOnce, deleteConferenceTipsOnce, restoreHcpTypeOnce, deleteWatch1122Once, syncBand65Trial, restoreDeletedWatchOnce } from "./tipsStore";
+import { saveTip, listTips, updateTip, deleteTip, clearAllTips, splitMarketText, restoreBelow160AndBand70Once, moveLateAddsOnce, restoreLateMovedOnce, returnStrictFailedOnce, moveStrictFailedBackOnce, moveSameTypeOnce, SAME_TYPE_KEY_1123, moveOldFoulTipsOnce, moveFoulPossWatchOnce, deleteAutoFoulPossOnce, moveLmFoulsToWatchOnce, restoreLmFoulsOnce, moveCupFoulsToWatchOnce, deleteLateAdds1214Once, restoreTodayLate1214Once, retroApplyRules1121Once, deleteFoulWatchOnce, deleteAllFoulWatchOnce, deleteConferenceTipsOnce, restoreHcpTypeOnce, deleteWatch1122Once, syncBand65Trial, restoreDeletedWatchOnce } from "./tipsStore";
 import { computeTicketStatus, settleBet, settleFixtureBets, tipHasStartedMatch, MATCH_STARTED_MESSAGE, buildTipEdit, isStatsMarket } from "./tipEvaluator";
 import {
   sendTipToTelegram,
@@ -5043,6 +5043,9 @@ app.listen(PORT, () => {
     .then(() => deleteLateAdds1214Once())
     .then((n) => { if (n) console.log(`Zmazané tipy doplnené po výkope zo 14. 12.: ${n}`); })
     .catch((err) => console.error("Mazanie tipov doplnených 14. 12. zlyhalo:", err))
+    .then(() => restoreTodayLate1214Once())
+    .then((n) => { if (n) console.log(`Vrátené tipy zo zápasov 14. 12. (Hull – Tottenham): ${n}`); })
+    .catch((err) => console.error("Vrátenie tipov zo 14. 12. zlyhalo:", err))
     .then(() => moveFoulPossWatchOnce())
     .then((n) => { if (n) console.log(`Fauly / držanie lopty: presunuté do sledovaných ${n}`); })
     .catch((err) => console.error("Presun faulov a držania lopty zlyhal:", err))
