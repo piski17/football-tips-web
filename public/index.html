@@ -157,6 +157,7 @@
           <p class="muted small hist-note">Rozbory na mesačnú kontrolu (najbližšie 1. 12.). Denne ich netreba pozerať. Sledované tipy sa vyhodnocujú potichu: nejdú členom ani na web a nerátajú sa do štatistík. Kliknite na kolónku a otvorí sa.</p>
           <div class="fold-grid" data-fold-group="sled">
             <button type="button" class="fold-tile" data-fold="pohyb" aria-expanded="false"><span class="ft-t">Pohyb kurzov – skúška</span><span class="ft-s" data-fold-sum="pohyb">Tiché sledovanie od 23. 11.</span><i aria-hidden="true">›</i></button>
+            <button type="button" class="fold-tile" data-fold="jedenzapas" aria-expanded="false"><span class="ft-t">Len 1 tip zo zápasu – porovnanie</span><span class="ft-s" data-fold-sum="jedenzapas">Keby zo zápasu ostal len najsilnejší tip</span><i aria-hidden="true">›</i></button>
             <button type="button" class="fold-tile" data-fold="dovera72" aria-expanded="false"><span class="ft-t">Dôvera od 72 % – porovnanie</span><span class="ft-s" data-fold-sum="dovera72">Všetky tipy v štatistikách</span><i aria-hidden="true">›</i></button>
             <button type="button" class="fold-tile" data-fold="hodnota10" aria-expanded="false"><span class="ft-t">Hodnota od +10 % – skúška</span><span class="ft-s" data-fold-sum="hodnota10">Tiché sledovanie od 17. 11.</span><i aria-hidden="true">›</i></button>
             <button type="button" class="fold-tile" data-fold="auto" aria-expanded="false"><span class="ft-t">Všetky zápasy – automaticky</span><span class="ft-s" data-fold-sum="auto">Model sám prejde každý zápas</span><i aria-hidden="true">›</i></button>
@@ -177,6 +178,10 @@
           <div class="fold-sec" data-fold-sec="pohyb" hidden>
           <h3 class="sh">Pohyb kurzov – skúška <small>či tipom pomáha, keď kurz Pinnacle od rána klesol</small><button type="button" class="fold-close" data-fold-close aria-label="Zavrieť">× Zavrieť</button></h3>
           <div class="card" id="moveResult"><p class="empty">Načítavam…</p></div>
+          </div>
+          <div class="fold-sec" data-fold-sec="jedenzapas" hidden>
+          <h3 class="sh">Len 1 tip zo zápasu – porovnanie <small>ako by vyzerali štatistiky, keby z každého zápasu ostal len tip s najväčšou dôverou</small><button type="button" class="fold-close" data-fold-close aria-label="Zavrieť">× Zavrieť</button></h3>
+          <div class="card" id="onePerMatchResult"><p class="empty">Načítavam…</p></div>
           </div>
           <div class="fold-sec" data-fold-sec="dovera72" hidden>
           <h3 class="sh">Dôvera od 72 % – porovnanie <small>ako by vyzerali štatistiky, keby v nich ostali len tipy s dôverou od 72&nbsp;%</small><button type="button" class="fold-close" data-fold-close aria-label="Zavrieť">× Zavrieť</button></h3>

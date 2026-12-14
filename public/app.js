@@ -2684,6 +2684,7 @@ function renderTipsList(rawTips) {
   renderCalibrationReport(statTips);
   renderValueReport(statTips);
   renderLeagueReport(statTips);
+  renderOnePerMatch(statTips);
   const watchTips = allTips.filter((t) => t.watchOnly && !(t.legs && t.legs.length));
   renderWatchBand(watchTips.filter(isWatchBandTip));
   renderWatchReport(watchTips.filter((t) => !isWatchBandTip(t)));
@@ -3371,6 +3372,47 @@ function renderValueReport(tips) {
     .join("");
   el.innerHTML = `<div class="table-wrap"><table class="bt-table"><thead><tr><th>Hodnota</th><th class="num">Tipy</th><th class="num">Vyšlo</th><th class="num">Priem. kurz</th><th class="num">Zisk</th><th class="num">Návratnosť</th><th class="num">Kurz vs. pred výkopom</th></tr></thead><tbody>${body}</tbody></table></div>
     <p class="faint small">Zisk pri vklade 1 jednotky na tip. „Kurz vs. pred výkopom“ ukazuje, o koľko bol náš kurz lepší (+) alebo horší (−) ako uzatvárací kurz – dlhodobo kladné číslo znamená, že model naozaj nachádza hodnotu. Pri skupine s menej ako 30 tipmi je výsledok ešte prevažne náhoda.</p>`;
+}
+// 14. 12. 2026 (Michal): porovnanie – keby z každého zápasu ostal v štatistikách len tip s najväčšou dôverou
+// (pri zhode vyšší kurz, potom skôr uložený). Len prepočet, nič sa nemení.
+function renderOnePerMatch(tips) {
+  const el = document.getElementById("onePerMatchResult");
+  if (!el) return;
+  const done = tips.filter((t) => !(t.legs && t.legs.length) && ["won", "lost", "void"].includes(t.status) && typeof t.odds === "number" && t.odds > 1);
+  if (!done.length) { el.innerHTML = `<p class="faint small">Zatiaľ nemáš vyhodnotené tipy.</p>`; return; }
+  const units = (t) => (t.status === "won" ? t.odds - 1 : t.status === "lost" ? -1 : 0);
+  const byMatch = new Map();
+  for (const t of done) {
+    const k = Number(t.fixtureId) > 0 ? `f${t.fixtureId}` : `${String(t.matchDate || "").slice(0, 10)}|${t.homeTeam}|${t.awayTeam}`;
+    (byMatch.get(k) || byMatch.set(k, []).get(k)).push(t);
+  }
+  const prob = (t) => (typeof t.probability === "number" ? t.probability : 0);
+  const kept = [], dropped = [], multi = [];
+  for (const list of byMatch.values()) {
+    const sorted = list.slice().sort((a, b) => prob(b) - prob(a) || b.odds - a.odds || String(a.savedAt || "").localeCompare(String(b.savedAt || "")));
+    kept.push(sorted[0]);
+    dropped.push(...sorted.slice(1));
+    if (list.length > 1) multi.push(sorted);
+  }
+  const sum = (list) => {
+    const won = list.filter((t) => t.status === "won").length, lost = list.filter((t) => t.status === "lost").length;
+    const profit = list.reduce((a, t) => a + units(t), 0);
+    return { n: list.length, won, lost, profit, rate: won + lost ? (won / (won + lost)) * 100 : null };
+  };
+  const a = sum(done), b = sum(kept), d = sum(dropped);
+  const row = (label, s) => `<tr><td>${label}</td><td class="num">${s.n}</td><td class="num">${s.rate == null ? "–" : `${fmtNum(s.rate, 0)}${NB}%`} <span class="faint">(${s.won}/${s.won + s.lost})</span></td><td class="num ${s.profit >= 0 ? "g" : "l"}">${signed(s.profit, 2)}${NB}j.</td></tr>`;
+  const diff = b.profit - a.profit;
+  const st = (t) => (t.status === "won" ? `<b class="g">✓</b>` : t.status === "lost" ? `<b class="l">✕</b>` : "vrátený");
+  const lines = multi
+    .sort((x, y) => String(y[0].matchDate).localeCompare(String(x[0].matchDate)))
+    .map((list) => `<tr><td style="white-space:nowrap">${escapeHtml(dayKeyLabel(String(list[0].matchDate || "").slice(0, 10)))}</td><td>${escapeHtml(translateTeamName(list[0].homeTeam))} – ${escapeHtml(translateTeamName(list[0].awayTeam))}</td><td>${list
+      .map((t, i) => `<div${i ? ` class="faint"` : ""}>${i ? "vypadne: " : "ostane: "}${escapeHtml(t.market)}: ${escapeHtml(translateNamesInText(t.selection, t.homeTeam, t.awayTeam))} · ${probTxt(prob(t))}${NB}% · ${fmtOdds(t.odds)} ${st(t)}</div>`)
+      .join("")}</td></tr>`)
+    .join("");
+  el.innerHTML = `<p class="small"><b>${diff >= 0 ? "Pomohlo by to" : "Uškodilo by to"}: ${signed(diff, 2)}${NB}j.</b> – viac tipov zo zápasu bolo v ${plural(multi.length, "zápase", "zápasoch", "zápasoch")}, vypadlo by ${plural(dropped.length, "tip", "tipy", "tipov")} (${d.won} vyšlo, ${d.lost} nie, spolu ${signed(d.profit, 2)}${NB}j.).</p>
+    <div class="table-wrap"><table class="bt-table"><thead><tr><th></th><th class="num">Tipy</th><th class="num">Vyšlo</th><th class="num">Zisk</th></tr></thead><tbody>${row("Teraz (všetky tipy)", a)}${row("Len 1 tip zo zápasu", b)}</tbody></table></div>
+    ${lines ? `<h4 class="ct" style="margin-top:14px">Zápasy s viac tipmi</h4><div class="table-wrap"><table class="bt-table"><tbody>${lines}</tbody></table></div>` : ""}
+    <p class="faint small">Ostane tip s najväčšou dôverou (pri zhode vyšší kurz). Je to len prepočet – štatistiky ani tipy sa nemenia. Zisk pri vklade 1 jednotky na tip.</p>`;
 }
 // Úspešnosť podľa líg (25. 10. 2026): liga, kde model po 30+ tipoch prerába, sa oplatí vypnúť.
 const LEAGUE_WARN_MIN_TIPS = 30;
