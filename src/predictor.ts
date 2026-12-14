@@ -297,6 +297,10 @@ const FOUL_MARKETS = ["Fauly", "Fauly domácich", "Fauly hostí"];
 const FOUL_LINE_SPAN = 1.5; // 13. 12. 2026 (Michal, karta): ±1,5 od priemeru vzájomných (predtým 3)
 /** 7. 12. 2026 (Michal): fauly zo vzájomných zápasov stačia aj 3 (najviac 5 najnovších za 3 roky), inak fauly tímov v tejto lige. */
 const FOULS_H2H_MIN = 3;
+/** 14. 12. 2026 (Michal): fauly v zápase LEN z priemeru aspoň 5 posledných vzájomných zápasov × rozhodca (bez ligy, bez zmiešania). */
+const FOULS_MATCH_H2H_MIN = 5;
+/** 14. 12. 2026 (Michal): model sám hranice faulov (±1,5 od odhadu) nevymýšľa – hranicu a kurzy zadáva Michal zo stávkovky. Návrat: true. */
+const FOUL_AUTO_LINES = false;
 /** 7. 12. 2026 (Michal): vzájomné vs. liga – pri rozdiele nad 4 fauly sa odhad zmieša 50/50. */
 const FOULS_MIX_DIFF = 4;
 /** 7. 12. 2026 (Michal): karty počítané ako fauly – pri rozdiele vzájomné vs. liga nad 1,5 karty odhad 50/50. */
@@ -1109,9 +1113,9 @@ export function predictMatch(
   // Štatistiky vzájomných zápasov spresnia rohy, karty, strely, fauly, ofsajdy a držanie lopty.
   const h2hStat = (key: keyof H2HStats) => recencyAverage((h2hStats ?? []).filter((x) => !x.old).map((x) => (typeof x[key] === "number" ? (x[key] as number) : null)), h2hMin);
   // 7. 12. 2026 (Michal): fauly a karty zo vzájomných zápasov ako obyčajný priemer (každý zápas rovnakou váhou), nie s väčšou váhou novších.
-  const h2hPlain = (key: keyof H2HStats): { avg: number; n: number } | null => {
+  const h2hPlain = (key: keyof H2HStats, min = FOULS_H2H_MIN): { avg: number; n: number } | null => {
     const v = (h2hStats ?? []).filter((x) => !x.old).map((x) => x[key]).filter((x): x is number => typeof x === "number" && isFinite(x));
-    return v.length >= FOULS_H2H_MIN ? { avg: v.reduce((a, b) => a + b, 0) / v.length, n: v.length } : null;
+    return v.length >= min ? { avg: v.reduce((a, b) => a + b, 0) / v.length, n: v.length } : null;
   };
   const blendH2H = (expected: number, key: keyof H2HStats): { value: number; h2h: { avg: number; n: number } | null } => {
     const h = h2hStat(key);
@@ -1213,16 +1217,17 @@ export function predictMatch(
   // ---- Fauly (ak sú dáta k dispozícii) ----
   // 24. 11. 2026 (Michal): fauly sa počítajú z posledných 5 vzájomných zápasov (aspoň 3). Ak ich nie je dosť,
   // z posledných 5 zápasov oboch tímov v TEJTO súťaži; ak ani tie nie sú, fauly sa neponúkajú.
-  const foulsH2H = h2hPlain("fouls");
-  const foulsFromH2H = !!foulsH2H && foulsH2H.n >= 3;
-  const foulsLeagueOk = extraStatsAvg?.foulsLeagueGames === undefined || extraStatsAvg.foulsLeagueGames >= STAT_GAMES_FOR_FOULS;
+  // 14. 12. 2026 (Michal): odhad = priemer aspoň 5 posledných vzájomných zápasov × rozhodca. Bez 5 vzájomných sa fauly neponúkajú.
+  const foulsH2H = h2hPlain("fouls", FOULS_MATCH_H2H_MIN);
+  const foulsFromH2H = !!foulsH2H && foulsH2H.n >= FOULS_MATCH_H2H_MIN;
+  const foulsLeagueOk = false && (extraStatsAvg?.foulsLeagueGames === undefined || (extraStatsAvg?.foulsLeagueGames ?? 0) >= STAT_GAMES_FOR_FOULS);
   const foulsTeamH2H = (key: "homeFouls" | "awayFouls") => { const h = h2hPlain(key); return h && h.n >= 3 ? h : null; };
   let fouls: OverUnderMarket | undefined;
   if (extraStatsAvg?.homeFouls != null && extraStatsAvg?.awayFouls != null && (foulsFromH2H || foulsLeagueOk)) {
     const leagueFouls = extraStatsAvg.homeFouls + extraStatsAvg.awayFouls;
     // 7. 12. 2026 (Michal, karta): keď sa priemer vzájomných zápasov líši od priemerov tímov v lige o viac ako
     // FOULS_MIX_DIFF faulu, odhad = 50 % vzájomné + 50 % liga (jeden-dva „tvrdé“ vzájomné zápasy ho nevychýlia).
-    const foulsMixed = foulsFromH2H && Math.abs(foulsH2H!.avg - leagueFouls) > FOULS_MIX_DIFF;
+    const foulsMixed = false && foulsFromH2H && Math.abs(foulsH2H!.avg - leagueFouls) > FOULS_MIX_DIFF; // 14. 12. 2026: bez zmiešania s ligou
     const base = foulsFromH2H ? (foulsMixed ? (foulsH2H!.avg + leagueFouls) / 2 : foulsH2H!.avg) : leagueFouls;
     const expected = base * (referee?.foulsFactor ?? 1);
     h2hNotes.fauly = foulsFromH2H
@@ -1318,6 +1323,7 @@ export function predictMatch(
     // 7. 12. 2026 (Michal, tip „Fiorentina – Cagliari, Fauly: Pod 36,5“): predtým ±4 (tím ±3) fauly okolo odhadu –
     // model potom vyberal nezmyselne vzdialené hranice (takmer istý tip, ktorý stávkovky s normálnym kurzom
     // neponúkajú). Teraz len hranice x,5 najviac FOUL_LINE_SPAN faulu od odhadu (napr. odhad 33 → 30,5 – 35,5).
+    if (FOUL_MARKETS.includes(market) && !FOUL_AUTO_LINES) return [];
     if (FOUL_MARKETS.includes(market) && mean != null && isFinite(mean) && mean > 0) {
       const out: number[] = [];
       for (let line = Math.floor(mean - FOUL_LINE_SPAN) + 0.5; line <= mean + FOUL_LINE_SPAN; line++) {

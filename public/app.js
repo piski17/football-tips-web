@@ -1919,6 +1919,8 @@ let dayTipsTime = "";
 // 14. 12. 2026 (Michal): zápasy pred výkopom sa analyzujú ako vždy a pod nimi sa ukážu tipy VŠETKÝCH začatých a odohraných
 // zápasov dňa naraz (zapísané asi hodinu pred výkopom, ako v detaile zápasu „Pridať zabudnutý tip“) – s kurzami a uložením.
 let dayTipsPlayed = false;
+// Fauly len v top 5 ligách (predictor.ts FOULS_ONLY_LEAGUE_IDS).
+const FOUL_EST_LEAGUES = [39, 140, 135, 78, 61];
 
 function kickoffTime(fixture) {
   const d = new Date(fixture?.date);
@@ -1983,6 +1985,7 @@ async function showDayTips() {
   dayTipsRun = { running: true, done: 0, total: fixtures.length, id: runId };
   renderDayTipsView();
   const items = [];
+  const analyzedRs = [];
   let failed = 0;
   const failedList = [];
   // Zápasy analyzujeme jeden po druhom – šetrne k limitu požiadaviek API,
@@ -1990,6 +1993,7 @@ async function showDayTips() {
   for (const f of fixtures) {
     try {
       const r = await requestAnalysis(f);
+      if (r) analyzedRs.push(r);
       for (const bet of r?.bestBets || []) items.push({ r, bet });
       // Skúšobné pásmo 65 – 69 % (28. 10. 2026): len do sledovaných, v zozname vlastná skupina.
       for (const bet of r?.watchBandBets || []) items.push({ r, bet });
@@ -2001,6 +2005,14 @@ async function showDayTips() {
     if (currentView === "tipy" && !dayTipsDetail) renderDayTipsProgress();
   }
   items.sort((a, b) => b.bet.probability - a.bet.probability);
+  // 14. 12. 2026 (Michal): fauly – model hranice nevymýšľa, len odhad (priemer aspoň 5 vzájomných × rozhodca).
+  // Pri každom zápase top 5 líg s odhadom je riadok s okienkom na hranicu a kurzy zo stávkovky.
+  for (const r of analyzedRs) {
+    const m = (r.lineModels || []).find((x) => x.market === "Fauly");
+    if (!m || !Number.isFinite(m.mean) || !FOUL_EST_LEAGUES.includes(Number(r.fixture?.league?.id))) continue;
+    if (items.some((x) => x.r === r && x.bet.market === "Fauly")) continue;
+    items.push({ r, bet: { market: "Fauly", selection: "", foulEst: true, expected: m.mean } });
+  }
   dayTips = { items, analyzed: fixtures.length, failed, failedList, date, ran: true, time: dayTipsTime, played: dayTipsPlayed };
   dayTipOdds = {}; dayTipBooks = {}; dayTipBest = {}; dayTipSaved = new Set(); dayTipsMini = new Set();
   dayTipsRun.running = false;
@@ -2245,6 +2257,20 @@ function renderDayTipsViewMain() {
   const rowHtml = (i, n) => {
       const { r, bet } = dayTips.items[i];
       const f = r.fixture;
+      if (bet.foulEst) {
+        const ref = r.referee && r.referee.name ? ` · rozhodca ${escapeHtml(r.referee.name)}` : "";
+        return `<div class="dtip dtip-foul">
+        <div class="rank">${n}.</div>
+        <div class="dtip-body">
+          <button type="button" class="dtip-match" data-open="${i}" title="Otvoriť detail zápasu">
+            <span class="faint">${escapeHtml(kickoffTime(f))}</span> ${escapeHtml(translateTeamName(f.homeTeam.name))} – ${escapeHtml(translateTeamName(f.awayTeam.name))}
+            <span class="faint small">· ${escapeHtml(translateLeagueName(f.league.name))}</span>
+          </button>
+          <div class="s">Odhad faulov v zápase: <b>${fmt1Sk(bet.expected)}</b><span class="faint small">${ref}</span></div>
+          ${dayTipSaved.has(i) ? `<div class="small win">✓ Uložené</div>` : bookLineHtml(i, bet, r)}
+        </div>
+      </div>`;
+      }
       const mini = dayTipsMini.has(i);
       return `
       <div class="dtip${i === 0 ? " first" : ""}${mini ? " mini" : ""}">
@@ -2279,7 +2305,8 @@ function renderDayTipsViewMain() {
     { key: "pasmo65", title: `Pásmo 65 – 69${NB}% – len sledovať`, note: "skúška do kontroly 1. 12.: klientom nejdú, len sa vyhodnotia (História tipov → Pásmo 65 – 67 %)", idx: [] },
   ];
   // 22. 11. 2026 (Michal): fauly („kto viac“) idú len do sledovaných – ukazujú sa v skupine Do sledovaných, nie Pre klientov.
-  dayTips.items.forEach(({ bet }, i) => groups[bet.watchBand ? 2 : bet.strictFail || bet.h2hAgainst || /^Fauly (domácich|hostí)/.test(bet.market || "") ? 1 : 0].idx.push(i));
+  groups.push({ key: "fauly", title: "Fauly – zadaj hranicu zo stávkovky", note: "odhad = priemer 5 posledných vzájomných zápasov × rozhodca; tip vyberie model podľa tvojej hranice a kurzu", idx: [] });
+  dayTips.items.forEach(({ bet }, i) => groups[bet.foulEst ? 3 : bet.watchBand ? 2 : bet.strictFail || bet.h2hAgainst || /^Fauly (domácich|hostí)/.test(bet.market || "") ? 1 : 0].idx.push(i));
   let shown = 0;
   const rows = groups
     .filter((g) => g.idx.length)
@@ -2297,7 +2324,7 @@ function renderDayTipsViewMain() {
     .join("");
   dayTipsPaneEl.innerHTML = `${dayTipsTimeBarHtml()}
     <p class="muted small dt-meta">
-      ${plural(dayTips.items.length, "tip", "tipy", "tipov")} · analyzované: ${plural(dayTips.analyzed, "zápas", "zápasy", "zápasov")} ${dayTips.time ? `s výkopom o ${escapeHtml(dayTips.time)}` : "pred výkopom"} · zoradené od najvyššej dôvery${
+      ${plural(dayTips.items.filter((x) => !x.bet.foulEst).length, "tip", "tipy", "tipov")} · analyzované: ${plural(dayTips.analyzed, "zápas", "zápasy", "zápasov")} ${dayTips.time ? `s výkopom o ${escapeHtml(dayTips.time)}` : "pred výkopom"} · zoradené od najvyššej dôvery${
         dayTips.failed ? ` · <span class="loss">${dayTips.failed} sa nepodarilo analyzovať</span>` : ""
       }${otherDate ? ` · <span class="gold">výsledky sú pre ${escapeHtml(dayKeyLabel(dayTips.date))}</span>` : ""}
     </p>
@@ -2508,6 +2535,9 @@ function renderDayTipsViewMain() {
   };
 }
 
+function fmt1Sk(x) {
+  return Number.isFinite(x) ? x.toFixed(1).replace(".", ",") : "–";
+}
 /** Kurz z políčka („1,85“ aj „1.85“), inak null. */
 function parseOddsInput(v) {
   const n = parseFloat(String(v ?? "").trim().replace(",", "."));

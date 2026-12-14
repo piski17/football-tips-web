@@ -1902,3 +1902,5 @@ h3.sh, .tl header b { font-family: var(--display) !important; font-weight: 400 !
 .chip.on, .days .chip.on, #tipsFilter .chip.on, .hist-tabs .chip.on, .tabs button.on { background: var(--gold) !important; color: #000 !important; box-shadow: none !important; border-color: transparent !important; }
 .hrow .d, .dn-t-time, .dn-score { font-family: var(--sans) !important; font-weight: 600 !important; }
 .hrow .d { background: rgba(255,255,255,.06) !important; border-color: transparent !important; color: var(--text) !important; }
+/* 14. 12. 2026: fauly – riadok s odhadom a okienkom (bez kruhu dôvery) */
+.dtip.dtip-foul { grid-template-columns: 26px minmax(0, 1fr); }
