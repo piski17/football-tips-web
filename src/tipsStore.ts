@@ -894,6 +894,39 @@ export async function moveCupFoulsToWatchOnce(): Promise<number> {
   });
 }
 
+/**
+ * 14. 12. 2026 22:25 (Michal): „odstráň všetky zápasy, čo som dnes skúsil pridať“ – raz zmaže tipy doplnené po výkope
+ * (lateAdd), ktoré Michal uložil 14. 12. 2026 (slovenský čas). Automatické (autoSaved) a tikety ostávajú.
+ * Zmazané tipy sa predtým uložia do zálohy tipradar_backup_late_1214 (JSON) – dajú sa vrátiť.
+ */
+const LATE_1214_DELETE_KEY = "tipradar_migr_delete_late_1214_done";
+export async function deleteLateAdds1214Once(): Promise<number> {
+  if (!useUpstash) return 0;
+  const auth = { headers: { Authorization: `Bearer ${UPSTASH_TOKEN}` } };
+  const done = (await upstashClient().get(`${UPSTASH_URL}/get/${LATE_1214_DELETE_KEY}`, auth)).data?.result;
+  if (done) return 0;
+  return withWriteLock(async () => {
+    const tips = await readAll();
+    const from = Date.parse("2026-12-13T23:00:00Z"); // 14. 12. 0:00 v Bratislave
+    const to = Date.parse("2026-12-14T23:00:00Z");
+    const isTarget = (t: SavedTip) => {
+      const at = Date.parse(String(t.savedAt || ""));
+      return t.lateAdd === true && !(t.legs && t.legs.length) && !(t as any).autoSaved && isFinite(at) && at >= from && at < to;
+    };
+    const gone = tips.filter(isTarget);
+    if (gone.length) {
+      await upstashClient().post(`${UPSTASH_URL}/set/tipradar_backup_late_1214`, JSON.stringify(gone), {
+        headers: { ...auth.headers, "Content-Type": "text/plain" },
+      });
+      await writeAll(tips.filter((t) => !isTarget(t)));
+    }
+    await upstashClient().post(`${UPSTASH_URL}/set/${LATE_1214_DELETE_KEY}`, new Date().toISOString(), {
+      headers: { ...auth.headers, "Content-Type": "text/plain" },
+    });
+    return gone.length;
+  });
+}
+
 /** 24. 11. 2026 19:35 (Michal): dnešné tipy na fauly v LM, ktoré uložil klientom a moveLmFoulsToWatchOnce ich dal do sledovaných – späť klientom. */
 const LM_FOULS_RESTORE_KEY = "tipradar_migr_lm_fouls_restore_1124_done";
 export async function restoreLmFoulsOnce(): Promise<number> {
