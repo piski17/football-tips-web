@@ -1921,6 +1921,8 @@ let dayTipsTime = "";
 let dayTipsPlayed = false;
 // Fauly len v top 5 ligách (predictor.ts FOULS_ONLY_LEAGUE_IDS).
 const FOUL_EST_LEAGUES = [39, 140, 135, 78, 61];
+// Držanie lopty len PL, Bundesliga, La Liga, Serie A (predictor.ts POSSESSION_LEAGUE_IDS).
+const POSS_EST_LEAGUES = [39, 78, 140, 135];
 
 function kickoffTime(fixture) {
   const d = new Date(fixture?.date);
@@ -2012,6 +2014,13 @@ async function showDayTips() {
     if (!m || !Number.isFinite(m.mean) || !FOUL_EST_LEAGUES.includes(Number(r.fixture?.league?.id))) continue;
     if (items.some((x) => x.r === r && x.bet.market === "Fauly")) continue;
     items.push({ r, bet: { market: "Fauly", selection: "", foulEst: true, expected: m.mean } });
+  }
+  // 14. 12. 2026 (Michal): držanie lopty rovnako – odhad z aspoň 5 vzájomných zápasov, hranicu zadáš zo stávkovky.
+  for (const r of analyzedRs) {
+    if (!r.possession || !Number.isFinite(r.possession.expectedHome) || !POSS_EST_LEAGUES.includes(Number(r.fixture?.league?.id))) continue;
+    if (items.some((x) => x.r === r && /^Držanie lopty/.test(x.bet.market || ""))) continue;
+    const homeFav = r.possession.expectedHome >= 50;
+    items.push({ r, bet: { market: homeFav ? "Držanie lopty domácich" : "Držanie lopty hostí", selection: "", foulEst: true, possEst: true, expected: r.possession.expectedHome } });
   }
   dayTips = { items, analyzed: fixtures.length, failed, failedList, date, ran: true, time: dayTipsTime, played: dayTipsPlayed };
   dayTipOdds = {}; dayTipBooks = {}; dayTipBest = {}; dayTipSaved = new Set(); dayTipsMini = new Set();
@@ -2267,7 +2276,9 @@ function renderDayTipsViewMain() {
             <span class="faint">${escapeHtml(kickoffTime(f))}</span> ${escapeHtml(translateTeamName(f.homeTeam.name))} – ${escapeHtml(translateTeamName(f.awayTeam.name))}
             <span class="faint small">· ${escapeHtml(translateLeagueName(f.league.name))}</span>
           </button>
-          <div class="s">Odhad faulov v zápase: <b>${fmt1Sk(bet.expected)}</b><span class="faint small">${ref}</span></div>
+          ${bet.possEst
+            ? `<div class="s">Odhad držania lopty: <b>${escapeHtml(translateTeamName(f.homeTeam.name))} ${Math.round(bet.expected)} % : ${Math.round(100 - bet.expected)} % ${escapeHtml(translateTeamName(f.awayTeam.name))}</b> <span class="faint small">· z 5 vzájomných zápasov</span></div>`
+            : `<div class="s">Odhad faulov v zápase: <b>${fmt1Sk(bet.expected)}</b><span class="faint small">${ref}</span></div>`}
           ${dayTipSaved.has(i) ? `<div class="small win">✓ Uložené</div>` : bookLineHtml(i, bet, r)}
         </div>
       </div>`;
@@ -2306,7 +2317,7 @@ function renderDayTipsViewMain() {
     { key: "pasmo65", title: `Pásmo 65 – 69${NB}% – len sledovať`, note: "skúška do kontroly 1. 12.: klientom nejdú, len sa vyhodnotia (História tipov → Pásmo 65 – 67 %)", idx: [] },
   ];
   // 22. 11. 2026 (Michal): fauly („kto viac“) idú len do sledovaných – ukazujú sa v skupine Do sledovaných, nie Pre klientov.
-  groups.push({ key: "fauly", title: "Fauly – zadaj hranicu zo stávkovky", note: "odhad = priemer 5 posledných vzájomných zápasov × rozhodca; tip vyberie model podľa tvojej hranice a kurzu", idx: [] });
+  groups.push({ key: "fauly", title: "Fauly a držanie lopty – zadaj hranicu zo stávkovky", note: "odhad = priemer 5 posledných vzájomných zápasov (fauly aj × rozhodca); tip vyberie model podľa tvojej hranice a kurzu", idx: [] });
   dayTips.items.forEach(({ bet }, i) => groups[bet.foulEst ? 3 : bet.watchBand ? 2 : bet.strictFail || bet.h2hAgainst || /^Fauly (domácich|hostí)/.test(bet.market || "") ? 1 : 0].idx.push(i));
   let shown = 0;
   const rows = groups

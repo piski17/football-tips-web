@@ -301,6 +301,8 @@ const FOULS_H2H_MIN = 3;
 const FOULS_MATCH_H2H_MIN = 5;
 /** 14. 12. 2026 (Michal): model sám hranice faulov (±1,5 od odhadu) nevymýšľa – hranicu a kurzy zadáva Michal zo stávkovky. Návrat: true. */
 const FOUL_AUTO_LINES = false;
+/** 14. 12. 2026 (Michal): ani pri držaní lopty model hranice nevymýšľa. Návrat: true (a odhad cez blendH2H). */
+const POSS_AUTO_LINES = false;
 /** 7. 12. 2026 (Michal): vzájomné vs. liga – pri rozdiele nad 4 fauly sa odhad zmieša 50/50. */
 const FOULS_MIX_DIFF = 4;
 /** 7. 12. 2026 (Michal): karty počítané ako fauly – pri rozdiele vzájomné vs. liga nad 1,5 karty odhad 50/50. */
@@ -1615,10 +1617,13 @@ export function predictMatch(
   // Odhad domácich = priemer (ich držanie, 100 - držanie súpera). Skutočné
   // držanie v zápase kolíše okolo odhadu približne o ±8 percentuálnych bodov
   // (smerodajná odchýlka), z toho sa počíta pravdepodobnosť cez normálne rozdelenie.
-  if (extraStatsAvg?.homePossession != null && extraStatsAvg?.awayPossession != null) {
-    const possBlend = blendH2H((extraStatsAvg.homePossession + (100 - extraStatsAvg.awayPossession)) / 2, "homePossession");
-    const expectedHome = possBlend.value;
-    if (possBlend.h2h) h2hNotes.drzanie_lopty = `Vo vzájomných zápasoch (${possBlend.h2h.n}) mali domáci loptu v priemere ${possBlend.h2h.avg.toFixed(0)} %.`;
+  // 14. 12. 2026 (Michal: „držanie lopty nastav ako fauly“): odhad = obyčajný priemer aspoň 5 posledných vzájomných
+  // zápasov (držanie domácich), bez priemerov z ligy; bez 5 vzájomných sa držanie lopty neponúka.
+  // Model hranice nevymýšľa – hranicu a kurzy zadáva Michal zo stávkovky (POSS_AUTO_LINES = false).
+  const possH2H = h2hPlain("homePossession", FOULS_MATCH_H2H_MIN);
+  if (possH2H) {
+    const expectedHome = possH2H.avg;
+    h2hNotes.drzanie_lopty = `Vo vzájomných zápasoch (${possH2H.n}) mali domáci loptu v priemere ${possH2H.avg.toFixed(0)} %.`;
     const POSSESSION_SD = 8;
     possessionInfo = { expectedHome, sd: POSSESSION_SD };
     // Od 20. 10. 2026 (Michalovo rozhodnutie) je držanie lopty aj medzi bežnými tipmi.
@@ -1635,7 +1640,7 @@ export function predictMatch(
     const possDominant = possOffered && Math.abs(expectedHome - 50) >= 8;
     // Len favorit zápasu (tím s vyšším očakávaným držaním).
     const possFavorite = possTeams.filter(([, , exp]) => exp > 50);
-    for (const [market, team, exp] of possDominant ? possFavorite : []) {
+    for (const [market, team, exp] of POSS_AUTO_LINES && possDominant ? possFavorite : []) {
       for (const line of POSSESSION_FAVORITE_LINES) {
         const over = (1 - normalCdf((line - exp) / POSSESSION_SD)) * 100;
         const isOver = over >= 50;
