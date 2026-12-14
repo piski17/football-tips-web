@@ -1963,6 +1963,7 @@ function bindDayTipsTimeBar() {
   dayTipsPaneEl.querySelectorAll("[data-dt-time]").forEach((btn) => {
     btn.onclick = () => {
       if (dayTipsRun.running) return;
+      dayTipsMonth = ""; const ms = document.getElementById("dtMonthSel"); if (ms) ms.value = "";
       dayTipsTime = btn.dataset.dtTime;
       showDayTips();
     };
@@ -1971,6 +1972,7 @@ function bindDayTipsTimeBar() {
 
 async function showDayTips() {
   if (dayTipsRun.running) return;
+  dayTipsMonth = ""; { const ms = document.getElementById("dtMonthSel"); if (ms) ms.value = ""; }
   dayTipsDetail = null;
   if (fixturesLoading && fixturesPromise) {
     dayTipsPaneEl.innerHTML = `<div class="empty-card">Zápasy sa ešte načítavajú…</div>`;
@@ -2064,6 +2066,7 @@ function renderDayTipsProgress() {
 }
 
 function renderDayTipsView() {
+  if (dayTipsMonth && !dayTipsDetail && !dayTipsRun.running) { showDayTipsMonth(dayTipsMonth); return; }
   renderDayTipsViewMain();
   // 14. 12. 2026 (Michal): pri minulom dni (napr. 5. 11.) sa odohrané zápasy ukážu vždy – aj po „Spustiť analýzu“.
   const pastDay = dayTips.date && dayTips.date < localToday();
@@ -2097,12 +2100,14 @@ function lateTipForClients(t) {
   const value = (t.probability / 100) * t.odds;
   return t.odds >= clientMinOdds(t.market, t.probability) && value >= clientMinEv(t.market) && value <= MAX_EV;
 }
-async function renderDayLateTips(box) {
+async function renderDayLateTips(box, opts = {}) {
   // 23. 11. 2026 (Michal): aj dohraté zápasy – tip ostáva otvorený, kým ho Michal neuloží (15. 11. boli skryté).
   // 14. 12. 2026 (Michal): bez vybraného času (Analyzovať aj odohrané) – všetky začaté a odohrané zápasy dňa naraz.
-  const started = currentFixtures.filter((f) => matchHasStarted(f) && (!dayTipsTime || kickoffTime(f) === dayTipsTime));
-  const when = dayTipsTime ? `o ${escapeHtml(dayTipsTime)}` : "dňa, ktoré už začali alebo sa dohrali,";
-  if (!started.length) {
+  // 14. 12. 2026 (Michal): opts.month („2026-11“) – všetky začaté a odohrané zápasy celého mesiaca.
+  const month = opts.month || "";
+  const started = month ? [] : currentFixtures.filter((f) => matchHasStarted(f) && (!dayTipsTime || kickoffTime(f) === dayTipsTime));
+  const when = month ? `v mesiaci ${escapeHtml(monthLabel(month))}, ktoré už začali alebo sa dohrali,` : dayTipsTime ? `o ${escapeHtml(dayTipsTime)}` : "dňa, ktoré už začali alebo sa dohrali,";
+  if (!month && !started.length) {
     if (!dayTipsTime) box.innerHTML = `<div class="empty-card">V tento deň ešte žiadny zápas nezačal.</div>`;
     return;
   }
@@ -2115,7 +2120,9 @@ async function renderDayLateTips(box) {
       dayLateCache = { at: Date.now(), entries: data.entries || [] };
     }
     // 14. 12. 2026 (Michal): staré záznamy s handicapom ±0,5 sa neukazujú – od 13. 12. sú handicapy od ±1,0 (SK stávkovky ±0,5 nemajú).
-    entries = dayLateCache.entries.filter((e) => ids.has(e.fixtureId) && !oldHalfHcp(e));
+    const now = Date.now();
+    const inMonth = (e) => { const d = new Date(e.matchDate); return !isNaN(d) && d.getTime() <= now && isoDay(d).slice(0, 7) === month; };
+    entries = dayLateCache.entries.filter((e) => (month ? inMonth(e) : ids.has(e.fixtureId)) && !oldHalfHcp(e));
   } catch (err) {
     box.innerHTML = `<p class="faint small">Tipy sa nepodarilo načítať: ${escapeHtml(err.message)}</p>`;
     return;
@@ -2123,12 +2130,14 @@ async function renderDayLateTips(box) {
   if (!box.isConnected) return;
   if (!entries.length) {
     // Server zapisuje tipy pred výkopom až od konca októbra 2026 (29. 10.) – staršie dni záznam nemajú.
-    const early = (matchDateInput.value || "") < "2026-10-29";
-    box.innerHTML = `<div class="empty-card">Pri ${plural(started.length, "zápase", "zápasoch", "zápasoch")} ${when} server pred výkopom nenašiel žiadny tip.${early ? " Záznamy tipov spred výkopu sa robia až od 29. 10. 2026, staršie dni ich nemajú." : ""}</div>`;
+    const early = month ? month < "2026-11" : (matchDateInput.value || "") < "2026-10-29";
+    box.innerHTML = `<div class="empty-card">${month ? `Pri zápasoch ${when}` : `Pri ${plural(started.length, "zápase", "zápasoch", "zápasoch")} ${when}`} server pred výkopom nenašiel žiadny tip.${early ? " Záznamy tipov spred výkopu sa robia až od 29. 10. 2026, staršie dni ich nemajú." : ""}</div>`;
     return;
   }
   const byFx = new Map(started.map((f) => [f.fixtureId, f]));
-  entries.sort((x, y) => y.probability - x.probability);
+  // mesiac: po dňoch od najstaršieho, v dni podľa dôvery
+  if (month) entries.sort((x, y) => isoDay(new Date(x.matchDate)).localeCompare(isoDay(new Date(y.matchDate))) || y.probability - x.probability);
+  else entries.sort((x, y) => y.probability - x.probability);
   const res = { won: `<b class="g">vyšiel</b>`, lost: `<b class="l">nevyšiel</b>`, void: "vrátený", pending: "" };
   const rowHtml = (t, n) => {
     const f = byFx.get(t.fixtureId);
@@ -2138,7 +2147,7 @@ async function renderDayLateTips(box) {
       <div class="rank">${n}.</div>
       ${ring(t.probability, 54)}
       <div class="dtip-body">
-        <div class="dtip-match"><span class="faint">${escapeHtml(timeHm(new Date(t.matchDate)))}</span> ${escapeHtml(translateTeamName(t.homeTeam))} – ${escapeHtml(translateTeamName(t.awayTeam))} <span class="faint small">· ${escapeHtml(translateLeagueName(t.league || ""))}${score}</span></div>
+        <div class="dtip-match"><span class="faint">${month ? `${escapeHtml(shortDate(new Date(t.matchDate)))} ` : ""}${escapeHtml(timeHm(new Date(t.matchDate)))}</span> ${escapeHtml(translateTeamName(t.homeTeam))} – ${escapeHtml(translateTeamName(t.awayTeam))} <span class="faint small">· ${escapeHtml(translateLeagueName(t.league || ""))}${score}</span></div>
         <div class="s">${escapeHtml(t.market)}: <b>${escapeHtml(translateNamesInText(t.selection, t.homeTeam, t.awayTeam))}</b>${strongTipBadge(t.probability, t.market)}</div>
         <div class="m"><span>Dôvera <b>${probTxt(t.probability)}${NB}%</b></span>${typeof t.odds === "number" ? `<span>Kurz pred výkopom <b>${fmtOdds(t.odds)}</b></span>` : `<span>Priemerný kurz ~${impliedOdds(t.probability).replace(".", ",")}</span><span><b>Hraj len pri kurze aspoň ${fmtOdds(minOddsFor(t))}</b> <span class="faint">(Kurz v API nie je – zadáš ho pri pridaní)</span></span>`}${res[t.status] ? `<span>${res[t.status]}</span>` : ""}</div>
         ${t.strictFail && STRICT_CHECK_ON ? `<div class="why warn">⚠️ neprejde pri 60 / 40</div>` : ""}
@@ -2156,8 +2165,13 @@ async function renderDayLateTips(box) {
     { title: "Pre klientov", list: entries.filter(lateTipForClients) },
     { title: "Do sledovaných", note: "nesplnia pravidlá pre klientov – uložia sa medzi sledované", list: entries.filter((t) => !lateTipForClients(t)) },
   ];
+  // Celý mesiac: sledovaných býva stovky – ukáže sa len ich počet.
+  const watchHidden = month ? groups[1].list.length : 0;
+  if (month) groups[1].list = [];
   let shown = 0;
-  const head = dayTipsTime
+  const head = month
+    ? `<b>Celý mesiac ${escapeHtml(monthLabel(month))}</b> – tipy pre klientov zo začatých a odohraných zápasov${watchHidden ? ` (ďalších ${watchHidden} by išlo len do sledovaných – neukazujú sa)` : ""}`
+    : dayTipsTime
     ? `Zápasy o ${escapeHtml(dayTipsTime)} už začali`
     : `<b>Začaté a odohrané zápasy dňa</b> (${plural(started.length, "zápas", "zápasy", "zápasov")})`;
   box.innerHTML = `<p class="muted small dt-meta">${head} – dôvera a kurz sú zo záznamu asi hodinu pred výkopom. Kurz zo stávkovky môžeš zadať ako pri ostatných tipoch (inak platí kurz pred výkopom). Tip dostane značku „⏱ doplnené po výkope“ a do Telegramu sa neposiela.</p>` +
@@ -2239,6 +2253,26 @@ function oldHalfHcp(t) {
   if (LATE_HIDDEN_MARKETS.includes(String(t.market || "")) || /kto viac/i.test(String(t.market || ""))) return true;
   // aj štvrťové hranice (1,25, 1,75 …) zo 6. 12. 2026 – v TipRadare len celé a x,5
   return /^Handicap/.test(String(t.market || "")) && (/[+\-−]\s?0[.,]5(?!\d)/.test(String(t.selection || "")) || /[+\-−]\s?\d+[.,](25|75)(?!\d)/.test(String(t.selection || "")));
+}
+const SK_MONTHS = ["január", "február", "marec", "apríl", "máj", "jún", "júl", "august", "september", "október", "november", "december"];
+function monthLabel(key) {
+  const [y, m] = String(key).split("-").map(Number);
+  return `${SK_MONTHS[m - 1] || key} ${y}`;
+}
+/** Celý mesiac (14. 12. 2026, Michal): výber mesiaca v Tipoch dňa – od novembra 2026 (záznamy od 29. 10.) po aktuálny. */
+function dtMonthOptions() {
+  const out = [];
+  const now = new Date();
+  for (let d = new Date(2026, 9, 1); d <= now; d = new Date(d.getFullYear(), d.getMonth() + 1, 1)) out.push(`${d.getFullYear()}-${pad2(d.getMonth() + 1)}`);
+  return out.reverse();
+}
+let dayTipsMonth = "";
+function showDayTipsMonth(month) {
+  if (dayTipsRun.running || !month) return;
+  dayTipsMonth = month;
+  dayTipsDetail = null;
+  dayTipsPaneEl.innerHTML = `<div data-dt-late></div>`;
+  void renderDayLateTips(dayTipsPaneEl.querySelector("[data-dt-late]"), { month });
 }
 // Kurzy zo stávkoviek pri odohraných zápasoch (id záznamu → { tipsport, fortuna, nike }).
 const lateBooks = {};
@@ -2593,8 +2627,14 @@ function renderDayTipDetail(r) {
   }
 }
 
-dtRunBtn.addEventListener("click", () => { dayTipsPlayed = false; showDayTips(); });
-if (dtAllBtn) dtAllBtn.addEventListener("click", () => { dayTipsPlayed = true; showDayTips(); });
+const dtMonthSel = document.getElementById("dtMonthSel");
+const resetDtMonth = () => { dayTipsMonth = ""; if (dtMonthSel) dtMonthSel.value = ""; };
+dtRunBtn.addEventListener("click", () => { resetDtMonth(); dayTipsPlayed = false; showDayTips(); });
+if (dtAllBtn) dtAllBtn.addEventListener("click", () => { resetDtMonth(); dayTipsPlayed = true; showDayTips(); });
+if (dtMonthSel) {
+  dtMonthSel.innerHTML = `<option value="">Celý mesiac…</option>` + dtMonthOptions().map((m) => `<option value="${m}">${escapeHtml(monthLabel(m))}</option>`).join("");
+  dtMonthSel.addEventListener("change", () => { if (dtMonthSel.value) showDayTipsMonth(dtMonthSel.value); else showDayTips(); });
+}
 
 // =====================================================================
 // HISTÓRIA TIPOV
