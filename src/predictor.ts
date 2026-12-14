@@ -1582,7 +1582,9 @@ export function predictMatch(
       addHcp("Handicap – rohy", "hcp_rohy", teamJoint(tc.hm, tc.am), `Očakávané rohy ${fmt1(tc.hm.mean)} : ${fmt1(tc.am.mean)}.${h2hTxt(tc, "rohy v priemere")}`);
     }
     // 21. 11. 2026 (Michal): „kto urobí viac faulov v zápase“ – tím s viac faulmi; pri rovnosti tip prehrá.
-    const tf0 = team("Fauly domácich", "Fauly hostí");
+    // 14. 12. 2026 (Michal): druh stávky „Fauly – kto viac“ ÚPLNE ODSTRÁNENÝ (klientom aj do sledovaných). Návrat: WHO_MORE_FOULS = true.
+    const WHO_MORE_FOULS = false;
+    const tf0 = WHO_MORE_FOULS ? team("Fauly domácich", "Fauly hostí") : null;
     if (tf0) {
       // 22. 11. 2026 (Michal): „ber to hlavne zo vzájomných zápasov, max 5“ – 80 % vzájomné (3 – 5), 20 % posledných 5 zápasov.
       const tf = h2hBlendTeam(tf0, "homeFouls", "awayFouls", 0.8);
