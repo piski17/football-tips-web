@@ -1159,7 +1159,7 @@ async function renderLateAdd(f, box) {
   let entries = [];
   try {
     const [data, tips] = await Promise.all([fetchJson(`/api/auto-tips?fixtureId=${encodeURIComponent(f.fixtureId)}`), fetchJson("/api/tips").catch(() => null)]);
-    entries = (data.entries || []).sort((a, b) => b.probability - a.probability);
+    entries = (data.entries || []).filter((e) => !oldHalfHcp(e)).sort((a, b) => b.probability - a.probability);
     if (Array.isArray(tips)) for (const t of tips) { if (t.autoId) autoSavedKeys.add(t.autoId); autoSavedKeys.add(`${t.fixtureId}|${t.market}|${t.selection}`); }
     if (!(data.fixtures || []).length) {
       box.innerHTML = `<p class="faint small">Tento zápas server pred výkopom neprešiel, tip sa k nemu nedá pridať.</p>`;
@@ -2093,7 +2093,8 @@ async function renderDayLateTips(box) {
       const [data] = await Promise.all([fetchJson("/api/auto-tips"), loadSavedTipKeys().catch(() => null)]);
       dayLateCache = { at: Date.now(), entries: data.entries || [] };
     }
-    entries = dayLateCache.entries.filter((e) => ids.has(e.fixtureId));
+    // 14. 12. 2026 (Michal): staré záznamy s handicapom ±0,5 sa neukazujú – od 13. 12. sú handicapy od ±1,0 (SK stávkovky ±0,5 nemajú).
+    entries = dayLateCache.entries.filter((e) => ids.has(e.fixtureId) && !oldHalfHcp(e));
   } catch (err) {
     box.innerHTML = `<p class="faint small">Tipy sa nepodarilo načítať: ${escapeHtml(err.message)}</p>`;
     return;
@@ -2209,6 +2210,13 @@ async function renderDayLateTips(box) {
     refresh();
   };
   refresh();
+}
+// 14. 12. 2026 (Michal): v odohraných zápasoch sa neukazujú ani zrušené druhy stávok zo starých záznamov
+// („Fauly – kto viac“ a trhy, ktoré klientom nejdú – rovnaký zoznam ako NOT_RECOMMENDED_MARKETS v predictor.ts).
+const LATE_HIDDEN_MARKETS = ["Fauly – kto viac", "Výsledok zápasu", "Karty v 1. polčase", "Karty v 2. polčase", "Fauly domácich", "Fauly hostí", "Handicap – karty", "Handicap – strely na bránu"];
+function oldHalfHcp(t) {
+  if (LATE_HIDDEN_MARKETS.includes(String(t.market || "")) || /kto viac/i.test(String(t.market || ""))) return true;
+  return /^Handicap/.test(String(t.market || "")) && /[+\-−]\s?0[.,]5(?!\d)/.test(String(t.selection || ""));
 }
 // Kurzy zo stávkoviek pri odohraných zápasoch (id záznamu → { tipsport, fortuna, nike }).
 const lateBooks = {};
