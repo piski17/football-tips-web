@@ -4155,7 +4155,9 @@ async function addAutoEntry(
   }
   // Kurz: ten, ktorý server zapísal pred výkopom. Len pri trhoch bez kurzu v API (napr. fauly) ho treba zadať.
   const typed = Number(String(typedOddsRaw ?? "").replace(",", "."));
-  const odds = typeof entry.odds === "number" && entry.odds > 1 ? entry.odds : typed > 1 && typed <= 20 ? Math.round(typed * 100) / 100 : null;
+  // 14. 12. 2026 (Michal): v Tipoch dňa pri odohraných zápasoch môže Michal zadať kurz zo stávkovky (ako pri ostatných tipoch) – ten má prednosť.
+  const typedOk = typed > 1 && typed <= 20 ? Math.round(typed * 100) / 100 : null;
+  const odds = opts.michal && typedOk != null ? typedOk : typeof entry.odds === "number" && entry.odds > 1 ? entry.odds : typedOk;
   if (odds == null) return { status: 400, error: "Pri tomto tipe server kurz nemá – zadaj kurz, ktorý si mal v stávkovke." };
   const tip: SavedTip = {
     id: `${entry.fixtureId}-${Date.now()}`,

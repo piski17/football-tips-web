@@ -1189,9 +1189,9 @@ async function renderLateAdd(f, box) {
 }
 
 /** Pridá automatický tip do Histórie tipov (POST /api/auto-tips/:id/add). Vráti true, ak sa podarilo. */
-async function addAutoTip(t) {
-  let odds;
-  if (!(typeof t.odds === "number" && t.odds > 1)) {
+async function addAutoTip(t, typedOdds) {
+  let odds = typedOdds > 1 ? typedOdds : undefined;
+  if (odds == null && !(typeof t.odds === "number" && t.odds > 1)) {
     // trh bez kurzu v API (napr. fauly) – kurz zadá Michal
     const raw = await promptModal(`Server pri tomto tipe kurz nemá. Zadaj kurz, ktorý si mal v stávkovke pred zápasom (napr. 1,65):`, "");
     if (raw == null) return false;
@@ -1915,7 +1915,9 @@ let dayTipsMini = new Set(); // zbalené jednotlivé tipy (poradie v zozname); n
 let strongIdx = -1;
 // Čas výkopu (30. 10. 2026, Michal): analyzovať len zápasy s vybraným časom výkopu, napr. len tie o 15:00. "" = všetky.
 let dayTipsTime = "";
-// 10. 12. 2026 (Michal): „Analyzovať aj odohrané“ – prejde všetky zápasy dňa vrátane začatých a dohratých (len na pozretie).
+// 10. 12. 2026 (Michal): „Analyzovať aj odohrané“ – prejde všetky zápasy dňa vrátane začatých a dohratých.
+// 14. 12. 2026 (Michal): zápasy pred výkopom sa analyzujú ako vždy a pod nimi sa ukážu tipy VŠETKÝCH začatých a odohraných
+// zápasov dňa naraz (zapísané asi hodinu pred výkopom, ako v detaile zápasu „Pridať zabudnutý tip“) – s kurzami a uložením.
 let dayTipsPlayed = false;
 
 function kickoffTime(fixture) {
@@ -1925,7 +1927,7 @@ function kickoffTime(fixture) {
 
 /** Zápasy pred výkopom, ktoré Tipy dňa prejdú – všetky alebo len s vybraným časom výkopu. */
 function dayTipsFixtures() {
-  const all = dayTipsPlayed ? currentFixtures.slice() : currentFixtures.filter((f) => !matchHasStarted(f));
+  const all = currentFixtures.filter((f) => !matchHasStarted(f));
   // Čas, keď sa zápasy už hrajú/skončili, ostáva vybraný – nižšie sa ukážu ich zapísané tipy (1. 11. 2026).
   if (dayTipsTime && !currentFixtures.some((f) => kickoffTime(f) === dayTipsTime)) dayTipsTime = "";
   return dayTipsTime ? all.filter((f) => kickoffTime(f) === dayTipsTime) : all;
@@ -2033,7 +2035,7 @@ function renderDayTipsProgress() {
   const p = dayTipsRun;
   const pct = p.total ? (p.done / p.total) * 100 : 0;
   dayTipsPaneEl.innerHTML = `<div class="card progress-card">
-    <b>Analyzujem zápasy${dayTipsTime ? ` o ${escapeHtml(dayTipsTime)}` : " dňa"}${dayTipsPlayed ? " (aj odohrané)" : ""}… ${p.done} / ${p.total}</b>
+    <b>Analyzujem zápasy${dayTipsTime ? ` o ${escapeHtml(dayTipsTime)}` : " dňa"}… ${p.done} / ${p.total}</b>
     <div class="bar big"><i style="width:${pct.toFixed(1)}%"></i></div>
     <p class="faint small">Prvé načítanie chvíľu trvá, ďalšie sú rýchle. Môžeš medzitým prejsť na inú obrazovku.</p>
   </div>`;
@@ -2042,7 +2044,7 @@ function renderDayTipsProgress() {
 
 function renderDayTipsView() {
   renderDayTipsViewMain();
-  if (dayTipsDetail || dayTipsRun.running || !dayTipsTime || dayTips.played) return;
+  if (dayTipsDetail || dayTipsRun.running || !dayTips.ran || !(dayTipsTime || dayTips.played)) return;
   const box = document.createElement("div");
   box.setAttribute("data-dt-late", "");
   dayTipsPaneEl.appendChild(box);
@@ -2074,10 +2076,15 @@ function lateTipForClients(t) {
 }
 async function renderDayLateTips(box) {
   // 23. 11. 2026 (Michal): aj dohraté zápasy – tip ostáva otvorený, kým ho Michal neuloží (15. 11. boli skryté).
-  const started = currentFixtures.filter((f) => matchHasStarted(f) && kickoffTime(f) === dayTipsTime);
-  if (!started.length) return;
+  // 14. 12. 2026 (Michal): bez vybraného času (Analyzovať aj odohrané) – všetky začaté a odohrané zápasy dňa naraz.
+  const started = currentFixtures.filter((f) => matchHasStarted(f) && (!dayTipsTime || kickoffTime(f) === dayTipsTime));
+  const when = dayTipsTime ? `o ${escapeHtml(dayTipsTime)}` : "dňa, ktoré už začali alebo sa dohrali,";
+  if (!started.length) {
+    if (!dayTipsTime) box.innerHTML = `<div class="empty-card">V tento deň ešte žiadny zápas nezačal.</div>`;
+    return;
+  }
   const ids = new Set(started.map((f) => f.fixtureId));
-  box.innerHTML = `<p class="faint small">Načítavam tipy zápasov o ${escapeHtml(dayTipsTime)}…</p>`;
+  box.innerHTML = `<p class="faint small">Načítavam tipy zápasov ${when}…</p>`;
   let entries = [];
   try {
     if (!dayLateCache || Date.now() - dayLateCache.at > 60 * 1000) {
@@ -2091,7 +2098,7 @@ async function renderDayLateTips(box) {
   }
   if (!box.isConnected) return;
   if (!entries.length) {
-    box.innerHTML = `<div class="empty-card">Pri ${plural(started.length, "zápase", "zápasoch", "zápasoch")} o ${escapeHtml(dayTipsTime)} server pred výkopom nenašiel žiadny tip.</div>`;
+    box.innerHTML = `<div class="empty-card">Pri ${plural(started.length, "zápase", "zápasoch", "zápasoch")} ${when} server pred výkopom nenašiel žiadny tip.</div>`;
     return;
   }
   const byFx = new Map(started.map((f) => [f.fixtureId, f]));
@@ -2111,6 +2118,10 @@ async function renderDayLateTips(box) {
         ${t.strictFail && STRICT_CHECK_ON ? `<div class="why warn">⚠️ neprejde pri 60 / 40</div>` : ""}
       </div>
       <div class="dtip-odds">
+        ${saved ? "" : `<div class="odds-books" role="group" aria-label="Kurzy v stávkovkách – platí najvyšší">
+          ${DT_BOOKS.map((b) => `<label class="odds-in odds-bk"><span>${b.name}</span><input type="text" inputmode="decimal" autocomplete="off" data-late-odds="${escapeHtml(t.id)}" data-bk="${b.key}" placeholder="${typeof t.odds === "number" ? fmtOdds(t.odds) : `min ${fmtOdds(minOddsFor(t))}`}" value="${escapeHtml((lateBooks[t.id] || {})[b.key] ?? "")}" /></label>`).join("")}
+        </div>
+        <span class="odds-st" data-late-st="${escapeHtml(t.id)}"></span>`}
         ${saved ? `<button type="button" class="btn sm" disabled>✓ Uložené</button>` : `<button type="button" class="btn sm${n === 1 ? "" : " ghost"}" data-dt-late-id="${escapeHtml(t.id)}">+ Pridať</button>`}
       </div>
     </div>`;
@@ -2120,21 +2131,83 @@ async function renderDayLateTips(box) {
     { title: "Do sledovaných", note: "nesplnia pravidlá pre klientov – uložia sa medzi sledované", list: entries.filter((t) => !lateTipForClients(t)) },
   ];
   let shown = 0;
-  box.innerHTML = `<p class="muted small dt-meta">Zápasy o ${escapeHtml(dayTipsTime)} už začali – dôvera a kurz sú zo záznamu asi hodinu pred výkopom. Tip pridaný po výkope sa do Telegramu neposiela.</p>` +
+  const head = dayTipsTime
+    ? `Zápasy o ${escapeHtml(dayTipsTime)} už začali`
+    : `<b>Začaté a odohrané zápasy dňa</b> (${plural(started.length, "zápas", "zápasy", "zápasov")})`;
+  box.innerHTML = `<p class="muted small dt-meta">${head} – dôvera a kurz sú zo záznamu asi hodinu pred výkopom. Kurz zo stávkovky môžeš zadať ako pri ostatných tipoch (inak platí kurz pred výkopom). Tip dostane značku „⏱ doplnené po výkope“ a do Telegramu sa neposiela.</p>` +
     groups
       .filter((g) => g.list.length)
-      .map((g) => `<div class="dt-group"><div class="dt-group-head"><span class="dt-group-title">${g.title} <b>${g.list.length}</b></span>${g.note ? `<span class="faint small">${g.note}</span>` : ""}</div><div class="dtips">${g.list.map((t) => rowHtml(t, ++shown)).join("")}</div></div>`)
+      .map((g, gi) => `<div class="dt-group"><div class="dt-group-head"><span class="dt-group-title">${g.title} <b>${g.list.length}</b></span>${g.note ? `<span class="faint small">${g.note}</span>` : ""}${gi === 0 && g.title === "Pre klientov" ? `<button type="button" class="btn sm" data-late-bulk style="margin-left:auto">Pridať všetky pre klientov</button>` : ""}</div><div class="dtips">${g.list.map((t) => rowHtml(t, ++shown)).join("")}</div></div>`)
       .join("");
+  // Kurz: najvyšší zo zadaných (Tipsport / Fortuna / Niké), inak kurz pred výkopom z API.
+  const typedOf = (id) => {
+    let best = null;
+    for (const b of DT_BOOKS) { const v = parseOddsInput((lateBooks[id] || {})[b.key]); if (v != null && v <= 20 && (best == null || v > best.odd)) best = { odd: Math.round(v * 100) / 100, name: b.name }; }
+    return best;
+  };
+  const oddOf = (t) => typedOf(t.id)?.odd ?? (typeof t.odds === "number" && t.odds > 1 ? t.odds : null);
+  const clientList = groups[0].list;
+  const refresh = () => {
+    let n = 0;
+    box.querySelectorAll("[data-late-st]").forEach((el) => {
+      const t = entries.find((x) => x.id === el.dataset.lateSt);
+      if (!t) return;
+      const typed = typedOf(t.id), odd = oddOf(t), min = minOddsFor(t);
+      if (odd == null) { el.className = "odds-st"; el.textContent = ""; return; }
+      const ok = odd >= min - 1e-9;
+      el.className = "odds-st " + (ok ? "ok" : "bad");
+      el.textContent = ok ? `✓ ${typed ? `${typed.name} ${fmtOdds(odd)}` : `kurz pred výkopom ${fmtOdds(odd)}`}` : `✗ pod ${fmtOdds(min)}`;
+    });
+    for (const t of clientList) if (!autoInHistory(t) && oddOf(t) != null && oddOf(t) >= minOddsFor(t) - 1e-9) n++;
+    const bulk = box.querySelector("[data-late-bulk]");
+    if (bulk) { bulk.disabled = n === 0; bulk.textContent = n ? `Pridať všetky pre klientov (${n})` : "Pridať všetky pre klientov"; }
+  };
+  box.querySelectorAll("[data-late-odds]").forEach((inp) => {
+    inp.oninput = () => {
+      const id = inp.dataset.lateOdds;
+      lateBooks[id] = { ...(lateBooks[id] || {}), [inp.dataset.bk]: inp.value };
+      refresh();
+    };
+  });
+  const markSaved = (id) => {
+    const b = box.querySelector(`[data-dt-late-id="${CSS.escape(id)}"]`);
+    if (b) { b.disabled = true; b.textContent = "✓ Uložené"; b.classList.remove("ghost"); }
+    box.querySelectorAll(`[data-late-odds="${CSS.escape(id)}"]`).forEach((x) => { x.disabled = true; });
+  };
   box.querySelectorAll("[data-dt-late-id]").forEach((b) => {
     b.onclick = async () => {
       const t = entries.find((x) => x.id === b.dataset.dtLateId);
       if (!t) return;
+      const typed = typedOf(t.id);
+      if (typed && typed.odd < minOddsFor(t) - 1e-9) { showToast(`Kurz ${fmtOdds(typed.odd)} je pod minimom ${fmtOdds(minOddsFor(t))} – tip radšej vynechaj.`); return; }
       b.disabled = true;
-      if (await addAutoTip(t)) { b.textContent = "✓ Uložené"; b.classList.remove("ghost"); }
+      if (await addAutoTip(t, typed?.odd)) { markSaved(t.id); refresh(); }
       else b.disabled = false;
     };
   });
+  const bulk = box.querySelector("[data-late-bulk]");
+  if (bulk) bulk.onclick = async () => {
+    const todo = clientList.filter((t) => !autoInHistory(t) && oddOf(t) != null && oddOf(t) >= minOddsFor(t) - 1e-9);
+    if (!todo.length) return;
+    bulk.disabled = true;
+    let ok = 0, watch = 0, errs = 0;
+    for (const t of todo) {
+      bulk.textContent = `Pridávam… ${ok + watch + errs + 1} / ${todo.length}`;
+      const typed = typedOf(t.id);
+      try {
+        const r = await postJson(`/api/auto-tips/${encodeURIComponent(t.id)}/add`, typed ? { odds: typed.odd } : {});
+        autoSavedKeys.add(t.id);
+        markSaved(t.id);
+        if (r.watchOnly) watch++; else ok++;
+      } catch { errs++; }
+    }
+    showToast(`Pridané klientom: ${ok}${watch ? ` · do sledovaných: ${watch}` : ""}${errs ? ` · chyby: ${errs}` : ""}`);
+    refresh();
+  };
+  refresh();
 }
+// Kurzy zo stávkoviek pri odohraných zápasoch (id záznamu → { tipsport, fortuna, nike }).
+const lateBooks = {};
 
 function renderDayTipsViewMain() {
   updateDtRunBtn();
@@ -2152,7 +2225,7 @@ function renderDayTipsViewMain() {
     return;
   }
   if (dayTips.none) {
-    dayTipsPaneEl.innerHTML = `${dayTipsTimeBarHtml()}${dayTips.time ? "" : `<div class="empty-card">V tento deň (${escapeHtml(dayKeyLabel(dayTips.date))}) už nie sú žiadne zápasy pred výkopom.${dayTips.played ? "" : ` Hore cez <b>Analyzovať aj odohrané</b> môžeš prejsť všetky zápasy dňa.`}</div>`}`;
+    dayTipsPaneEl.innerHTML = `${dayTipsTimeBarHtml()}${dayTips.time ? "" : `<div class="empty-card">V tento deň (${escapeHtml(dayKeyLabel(dayTips.date))}) už nie sú žiadne zápasy pred výkopom.${dayTips.played ? " Nižšie sú tipy začatých a odohraných zápasov." : ` Hore cez <b>Analyzovať aj odohrané</b> uvidíš tipy začatých a odohraných zápasov.`}</div>`}`;
     bindDayTipsTimeBar();
     return;
   }
@@ -2212,11 +2285,10 @@ function renderDayTipsViewMain() {
     .join("");
   dayTipsPaneEl.innerHTML = `${dayTipsTimeBarHtml()}
     <p class="muted small dt-meta">
-      ${plural(dayTips.items.length, "tip", "tipy", "tipov")} · analyzované: ${plural(dayTips.analyzed, "zápas", "zápasy", "zápasov")} ${dayTips.time ? `s výkopom o ${escapeHtml(dayTips.time)}` : dayTips.played ? "dňa vrátane odohraných" : "pred výkopom"} · zoradené od najvyššej dôvery${
+      ${plural(dayTips.items.length, "tip", "tipy", "tipov")} · analyzované: ${plural(dayTips.analyzed, "zápas", "zápasy", "zápasov")} ${dayTips.time ? `s výkopom o ${escapeHtml(dayTips.time)}` : "pred výkopom"} · zoradené od najvyššej dôvery${
         dayTips.failed ? ` · <span class="loss">${dayTips.failed} sa nepodarilo analyzovať</span>` : ""
       }${otherDate ? ` · <span class="gold">výsledky sú pre ${escapeHtml(dayKeyLabel(dayTips.date))}</span>` : ""}
     </p>
-    ${dayTips.played ? `<p class="faint small">Analýza aj odohraných zápasov je len na pozretie: pri dohratom zápase už štatistiky môžu obsahovať aj samotný zápas a uložiť sa dá len tip k zápasu, ktorý sa ešte hrá.</p>` : ""}
     ${(dayTips.failedList || []).length ? `<p class="muted small dt-failed">Neanalyzované: ${dayTips.failedList.map((x) => `<b>${escapeHtml(x.match)}</b> (${escapeHtml(x.why)})`).join(", ")}. Skús „Analyzovať znova“, často ide len o chvíľkový výpadok dát.</p>` : ""}
     ${rows ? `${rows}` : `<div class="empty-card">${dayTips.time ? `Pri zápasoch o ${escapeHtml(dayTips.time)}` : "V tento deň"} nie je žiadny tip, ktorý by prešiel pravidlami (${WATCH_BELOW_LABEL} – 80${NB}% a kontrola kurzu).</div>`}`;
 
