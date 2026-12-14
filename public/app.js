@@ -2170,7 +2170,7 @@ async function renderDayLateTips(box, opts = {}) {
   if (month) groups[1].list = [];
   let shown = 0;
   const head = month
-    ? `<b>Celý mesiac ${escapeHtml(monthLabel(month))}</b> – tipy pre klientov zo začatých a odohraných zápasov${watchHidden ? ` (ďalších ${watchHidden} by išlo len do sledovaných – neukazujú sa)` : ""}`
+    ? `<b>Celý mesiac ${escapeHtml(monthLabel(month))}</b> – tipy pre klientov zo začatých a odohraných zápasov${watchHidden ? ` (${plural(watchHidden, "ďalší tip by išiel", "ďalšie tipy by išli", "ďalších tipov by išlo")} len do sledovaných – neukazujú sa)` : ""}`
     : dayTipsTime
     ? `Zápasy o ${escapeHtml(dayTipsTime)} už začali`
     : `<b>Začaté a odohrané zápasy dňa</b> (${plural(started.length, "zápas", "zápasy", "zápasov")})`;
