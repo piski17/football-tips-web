@@ -1509,11 +1509,13 @@ export function predictMatch(
     const addHcp = (market: string, category: string, joint: (homeLine: number) => number, note: string) => {
       // 13. 12. 2026 (Michal): handicapy ±0,5 slovenské stávkovky nemajú – v TipRadare („Handicap…“) od ±1,0.
       const sk = market.startsWith("Handicap");
-      const lines = (hasOdds ? offeredHcpLines(marketOdds, market) : HCP_DEFAULT_LINES[market] ?? []).filter((l) => !(sk && Math.abs(l) === 0.5));
+      const lines = (hasOdds ? offeredHcpLines(marketOdds, market) : HCP_DEFAULT_LINES[market] ?? []).filter((l) => !(sk && Math.abs(l) === 0.5))
+        // 14. 12. 2026 (Michal): v TipRadare len hranice 1,0 · 1,5 · 2,0 · 2,5 · 3,0 … – žiadne štvrťové (1,25, 1,75).
+        .filter((l) => !sk || Math.abs(Math.abs(l) % 1 - 0.5) < 1e-9);
       // 13. 12. 2026 (Michal: Tipsport −1.0 / +1.0, −2.0 / +2.0 …): aj celé hranice – presne na hranici sa vklad vracia,
       // šanca = výhra / (výhra + prehra), teda bez vrátených (hodnota tipu sedí s kurzom).
       if (sk) {
-        const whole = (hasOdds ? offeredHcpWholeLines(marketOdds, HCP_KIND[market] ?? "goals") : HCP_WHOLE_DEFAULT[market] ?? []).filter((l) => Math.abs(l) >= 1);
+        const whole = (hasOdds ? offeredHcpWholeLines(marketOdds, HCP_KIND[market] ?? "goals") : HCP_WHOLE_DEFAULT[market] ?? []).filter((l) => Math.abs(l) >= 1 && Number.isInteger(l));
         for (const homeLine of whole) {
           const pW = joint(homeLine), pP = joint(homeLine + 0.5) - pW, pL = 1 - pW - pP;
           if (!isFinite(pW) || !isFinite(pP) || !(pW + pL > 0)) continue;

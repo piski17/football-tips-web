@@ -2228,7 +2228,8 @@ async function renderDayLateTips(box) {
 const LATE_HIDDEN_MARKETS = ["Fauly – kto viac", "Výsledok zápasu", "Karty v 1. polčase", "Karty v 2. polčase", "Fauly domácich", "Fauly hostí", "Handicap – karty", "Handicap – strely na bránu"];
 function oldHalfHcp(t) {
   if (LATE_HIDDEN_MARKETS.includes(String(t.market || "")) || /kto viac/i.test(String(t.market || ""))) return true;
-  return /^Handicap/.test(String(t.market || "")) && /[+\-−]\s?0[.,]5(?!\d)/.test(String(t.selection || ""));
+  // aj štvrťové hranice (1,25, 1,75 …) zo 6. 12. 2026 – v TipRadare len celé a x,5
+  return /^Handicap/.test(String(t.market || "")) && (/[+\-−]\s?0[.,]5(?!\d)/.test(String(t.selection || "")) || /[+\-−]\s?\d+[.,](25|75)(?!\d)/.test(String(t.selection || "")));
 }
 // Kurzy zo stávkoviek pri odohraných zápasoch (id záznamu → { tipsport, fortuna, nike }).
 const lateBooks = {};
