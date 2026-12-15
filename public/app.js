@@ -1578,7 +1578,7 @@ function bookLineMarkets(r, market) {
   if (market.startsWith("Držanie lopty")) return r.possession ? ["Držanie lopty domácich", "Držanie lopty hostí"] : [market];
   const have = new Set((r.lineModels || []).map((m) => m.market));
   const base = market.replace(/ (domácich|hostí|v [12]\. polčase)$/, "");
-  const list = (/^(Rohy|Karty|Strely na bránu)$/.test(base) ? [base, `${base} domácich`, `${base} hostí`] : [base]).filter((m) => have.has(m)); // 22. 11. 19:58: rohy a karty aj tímy
+  const list = (/^(Rohy|Karty|Strely na bránu|Fauly)$/.test(base) ? [base, `${base} domácich`, `${base} hostí`] : [base]).filter((m) => have.has(m)); // 22. 11. 19:58: rohy a karty aj tímy
   return list.length ? list : [market];
 }
 function bookLineMarketLabel(r, m) {
@@ -1593,7 +1593,7 @@ function bookLineHtml(i, bet, r) {
   // 21. 11. 2026 (Michal): v každom riadku sa dá vybrať trh – fauly v zápase / domácich / hostí, držanie domácich / hostí.
   const mkts = r ? bookLineMarkets(r, bet.market) : [bet.market];
   return `<div class="bookline" data-bl="${i}">
-      <div class="bookline-t small">Hranica a kurzy zo stávkovky <span class="faint">· ${/^Fauly (domácich|hostí)/.test(bet.market || "") ? "uložený tip ide do sledovaných" : `tip, ktorý prejde, ide klientom (${Math.round(clientMinProb(bet.market || ""))} – 80 %, kurz od ${MIN_ODDS.toFixed(2).replace(".", ",")})`}</span></div>
+      <div class="bookline-t small">Hranica a kurzy zo stávkovky <span class="faint">· ${/^Fauly – kto viac/.test(bet.market || "") ? "uložený tip ide do sledovaných" : `tip, ktorý prejde, ide klientom (${Math.round(clientMinProb(bet.market || ""))} – 80 %, kurz od ${MIN_ODDS.toFixed(2).replace(".", ",")})`}</span></div>
       <div class="bookline-rows">
         ${[0, 1, 2, 3].map((k) => `<div class="bookline-f" data-bl-row="${k}">
           ${mkts.length > 1 ? `<label>${k === 0 ? "Trh" : ""}<select data-bl-mkt>${mkts.map((m) => `<option value="${escapeHtml(m)}"${m === bet.market ? " selected" : ""}>${escapeHtml(r ? bookLineMarketLabel(r, m) : m)}</option>`).join("")}</select></label>` : ""}
@@ -2250,7 +2250,7 @@ async function renderDayLateTips(box, opts = {}) {
 }
 // 14. 12. 2026 (Michal): v odohraných zápasoch sa neukazujú ani zrušené druhy stávok zo starých záznamov
 // („Fauly – kto viac“ a trhy, ktoré klientom nejdú – rovnaký zoznam ako NOT_RECOMMENDED_MARKETS v predictor.ts).
-const LATE_HIDDEN_MARKETS = ["Handicap – rohy", "Fauly – kto viac", "Výsledok zápasu", "Karty v 1. polčase", "Karty v 2. polčase", "Fauly domácich", "Fauly hostí", "Handicap – karty", "Handicap – strely na bránu"];
+const LATE_HIDDEN_MARKETS = ["Handicap – rohy", "Fauly – kto viac", "Výsledok zápasu", "Karty v 1. polčase", "Karty v 2. polčase", "Handicap – karty", "Handicap – strely na bránu"];
 function oldHalfHcp(t) {
   if (LATE_HIDDEN_MARKETS.includes(String(t.market || "")) || /kto viac/i.test(String(t.market || ""))) return true;
   // aj štvrťové hranice (1,25, 1,75 …) zo 6. 12. 2026 – v TipRadare len celé a x,5
@@ -2354,7 +2354,7 @@ function renderDayTipsViewMain() {
   ];
   // 22. 11. 2026 (Michal): fauly („kto viac“) idú len do sledovaných – ukazujú sa v skupine Do sledovaných, nie Pre klientov.
   groups.push({ key: "fauly", title: "Fauly a držanie lopty – zadaj hranicu zo stávkovky", note: "odhad = priemer 5 posledných vzájomných zápasov (fauly aj × rozhodca); tip vyberie model podľa tvojej hranice a kurzu", idx: [] });
-  dayTips.items.forEach(({ bet }, i) => groups[bet.foulEst ? 3 : bet.watchBand ? 2 : bet.strictFail || bet.h2hAgainst || /^Fauly (domácich|hostí)/.test(bet.market || "") ? 1 : 0].idx.push(i));
+  dayTips.items.forEach(({ bet }, i) => groups[bet.foulEst ? 3 : bet.watchBand ? 2 : bet.strictFail || bet.h2hAgainst ? 1 : 0].idx.push(i));
   let shown = 0;
   const rows = groups
     .filter((g) => g.idx.length)

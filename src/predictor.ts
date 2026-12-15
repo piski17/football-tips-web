@@ -1001,7 +1001,7 @@ export const FOUL_POSS_TRACK_ONLY = false; // 20. 11. 2026 0:05 nahradené kompr
 /** 21. 11. 2026 (Michal): fauly domácich / hostí len Premier League a Bundesliga. */
 /** 21. 11. 2026 (Michal): zo zápasu najviac 1 tip (najväčšia dôvera). */
 export const ONE_TIP_PER_MATCH = false; // 22. 11. 2026 16:18 (Michal): späť – zo zápasu viac tipov, z každého druhu najviac 1
-export const TEAM_FOUL_LEAGUE_IDS = [39, 78];
+export const TEAM_FOUL_LEAGUE_IDS = [39, 140, 135, 78, 61]; // 15. 12. 2026 (Michal): fauly tímov klientom v top 5 ligách (predtým len PL a BL)
 /** Top 5 líg + Liga majstrov – handicap rohov. */
 export const FOUL_LEAGUE_IDS = [39, 140, 135, 78, 61, 2];
 /** 24. 11. 2026 (Michal): fauly len v top 5 ligách – Liga majstrov vyradená. */
@@ -1781,7 +1781,7 @@ export function predictMatch(
   // v ZÁPASE – trhy tímov, polčasy a 1X2 preč; „Fauly – kto viac“ ani do sledovaných.
   // 24. 11. 2026 23:15 (Michal): klientom len góly, rohy, karty, strely na bránu, fauly (v zápase), kto viac faulov, držanie lopty,
   // handicap gólov a rohov. Preč: 1X2, góly/rohy/karty/strely/fauly tímov, polčasy, handicap kariet a striel.
-  const NOT_RECOMMENDED_MARKETS = ["Výsledok zápasu", "Karty v 1. polčase", "Karty v 2. polčase", "Fauly domácich", "Fauly hostí", "Handicap – karty", "Handicap – strely na bránu", "Handicap – rohy"]; // 15. 12. 2026 (Michal): handicap rohov preč (18 tipov −0,3 j., december −2,6 j.) // 24. 11. 2026 23:20 (Michal): späť klientom góly/rohy/karty/strely domácich a hostí, góly v 1./2. polčase (od 72 %) // 23. 11. 19:32 (Michal): handicapy len góly a rohy; 21:20 strely domácich/hostí späť klientom (s tabuľkou)
+  const NOT_RECOMMENDED_MARKETS = ["Výsledok zápasu", "Karty v 1. polčase", "Karty v 2. polčase", "Handicap – karty", "Handicap – strely na bránu", "Handicap – rohy"]; // 15. 12. 2026 (Michal): handicap rohov preč (18 tipov −0,3 j., december −2,6 j.) // 24. 11. 2026 23:20 (Michal): späť klientom góly/rohy/karty/strely domácich a hostí, góly v 1./2. polčase (od 72 %) // 23. 11. 19:32 (Michal): handicapy len góly a rohy; 21:20 strely domácich/hostí späť klientom (s tabuľkou)
   const fewGames =
     Math.min(homeStats.fixtures.played.total ?? 0, awayStats.fixtures.played.total ?? 0) < MIN_GAMES_FOR_TRUST;
   // Liga majstrov: tímy majú v ligovej fáze 1 – 2 zápasy, ale v domácej lige ich

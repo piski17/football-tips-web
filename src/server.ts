@@ -4251,7 +4251,7 @@ const FOUL_POSS_WATCH = true;
  */
 const CLIENT_TIP_STAYS = true;
 /** 23. 11. 2026 (Michal): FAULY V ZÁPASE znova klientom ako ostatné tipy (72 – 80 %, kurz 1,50, tabuľka) – len sledované ostávajú fauly tímov, kto viac a držanie. */
-const FOUL_POSS_WATCH_RE = /^Fauly (domácich|hostí)/; // 24. 11. 2026 23:15 (Michal): kto viac faulov (od 72 %) a držanie lopty (od 70 %) klientom
+const FOUL_POSS_WATCH_RE = /^Fauly – kto viac$/; // 15. 12. 2026 (Michal): fauly domácich/hostí klientom (hranica a kurz z okienka) – predtým /^Fauly (domácich|hostí)/ // 24. 11. 2026 23:15 (Michal): kto viac faulov (od 72 %) a držanie lopty (od 70 %) klientom
 const BOOKLINE_MIN_PROB = 60; // 21. 11. 2026 23:41 Michal: od 60 % (predtým 55 %)
 const BOOKLINE_MIN_ODDS = 1.6;
 const AUTO_SAVE_FROM_MIN = 5;
