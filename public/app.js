@@ -214,7 +214,7 @@ const isExcludedMarketTip = (t) => ALWAYS_EXCLUDED_STATS_MARKETS.includes(t.mark
 // 15. 12. 2026 22:07 (Michal): tipy s dôverou pod 70 % alebo hodnotou pod +5 % sa do štatistík nerátajú (aj staré; v databáze ostávajú). Návrat: RETRO_1215 = false (aj server.ts).
 const RETRO_1215 = true;
 const failsRules1215 = (t) => RETRO_1215 && !(t.legs && t.legs.length) && typeof t.probability === "number" &&
-  (t.probability < 69.95 || (clientMinEv(t.market) > 0 && typeof t.odds === "number" && t.odds > 1 && (t.probability / 100) * t.odds < 1.045));
+  (t.probability < 69.95);
 // 24. 11. 2026 23:15 (Michal): staré tipy, ktoré nespĺňajú NOVÉ pravidlá, sa nerátajú (rovnako ako server, RETRO_1124).
 const RETRO_1124 = "off"; // 24. 11. 23:19 Michal: vrátiť späť
 const RETRO_1124_REMOVED = /^(Výsledok zápasu|(Góly|Rohy|Karty|Strely na bránu|Fauly) (domácich|hostí)|(Góly|Karty) v [12]\. polčase|Handicap – (karty|strely na bránu))$/;
@@ -2757,7 +2757,7 @@ function renderTipsCountNote(tips, statTips, removedLeagueCount = 0) {
   add(statTips.filter((t) => t.status === "pending").length, "čaká na výsledok", "čakajú na výsledok", "čaká na výsledok");
   add(statTips.filter((t) => t.status === "void").length, "vrátený (0 j.)", "vrátené (0 j.)", "vrátených (0 j.)");
   add(tips.filter((t) => !t.removedLeague && isExcludedMarketTip(t) && !failsRules1215(t)).length, "na zrušený trh", "na zrušené trhy", "na zrušené trhy");
-  add(tips.filter((t) => !t.removedLeague && failsRules1215(t) && !isExcludedMarketTip({ ...t, probability: undefined })).length, "pod 70 % alebo hodnota pod +5 %", "pod 70 % alebo hodnota pod +5 %", "pod 70 % alebo hodnota pod +5 %");
+  add(tips.filter((t) => !t.removedLeague && failsRules1215(t) && !isExcludedMarketTip({ ...t, probability: undefined })).length, "s dôverou pod 70 %", "s dôverou pod 70 %", "s dôverou pod 70 %");
   el.textContent =
     `V histórii ${plural(tips.length, "tip", "tipy", "tipov")} (bez sledovaných) · na webe v štatistikách ${onWeb} – rátajú sa len vyhodnotené (výhra / prehra).` +
     (parts.length ? ` Rozdiel: ${parts.join(", ")}.` : "") +
