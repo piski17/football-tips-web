@@ -125,7 +125,7 @@ function failsRules1124(t: SavedTip): boolean {
 const RETRO_1215 = true;
 function failsRules1215(t: SavedTip): boolean {
   if (!RETRO_1215 || (t.legs && t.legs.length) || typeof t.probability !== "number") return false;
-  return t.probability < 64.95; // 15. 12. 22:18 Michal: pod 60 % alebo hodnota pod +5 %
+  return t.probability < 59.95 || (typeof t.odds === "number" && t.odds > 1 && (t.probability / 100) * t.odds < 1.045); // 15. 12. 22:18 Michal: pod 60 % alebo hodnota pod +5 %
 }
 function statsTips(tips: SavedTip[]): SavedTip[] {
   // Tipy „Len sledovať“ (napr. Liga majstrov na skúšku) sa vyhodnocujú, ale nerátajú sa

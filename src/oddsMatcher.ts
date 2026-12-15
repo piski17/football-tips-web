@@ -92,7 +92,7 @@ export const WATCH_BELOW_PROBABILITY = MIN_PROBABILITY;
 export const WATCH_BAND_MIN_PROBABILITY = 65;
 /** 22. 11. 2026 17:29 (Michal): handicap rohov ide klientom už od 60 %, ale kurz aspoň 1,60. */
 export const HCP_CORNERS_MARKET = "Handicap – rohy";
-export const HCP_CORNERS_MIN_PROBABILITY = 65; // 15. 12. 22:20 Michal: 65 % + hodnota +5 % // 15. 12. 22:18 Michal: späť 60 %, ale s hodnotou +5 % // // 15. 12. 2026 22:06 (Michal): handicapy a fauly od 70 % (predtým 60) // // 28. 11. 2026 15:44 (Michal): od 60 %, pri 60 – 64,9 % kurz aspoň 1,60
+export const HCP_CORNERS_MIN_PROBABILITY = 60; // 15. 12. 22:18 Michal: späť 60 %, ale s hodnotou +5 % // // 15. 12. 2026 22:06 (Michal): handicapy a fauly od 70 % (predtým 60) // // 28. 11. 2026 15:44 (Michal): od 60 %, pri 60 – 64,9 % kurz aspoň 1,60
 export const LOW_BAND_160_BELOW = 65; // 28. 11. 2026 (Michal): 65 % // 24. 11. 2026 23:15 (Michal): handicapy a držanie lopty od 70 % (predtým 60 %)
 export const HCP_CORNERS_MIN_ODDS = 1.5; // 23. 11. 2026 19:17 (Michal): handicap rohov tiež od kurzu 1,50 (predtým 1,60)
 export function clientMinProb(market: unknown): number {
@@ -107,7 +107,7 @@ export function clientMinProb(market: unknown): number {
 /** 28. 11. 2026 15:05 (Michal): handicapy, držanie lopty a fauly (od 65 %) stačí kurz od 1,50 – bez spodnej hranice hodnoty +5 %. */
 export const LOW_BAND_MARKET_RE = /^(Handicap( – |$)|Držanie lopty|Fauly)/;
 export function clientMinEv(market: unknown): number {
-  return LOW_BAND_MARKET_RE.test(String(market ?? "")) ? 0 : MIN_EXPECTED_VALUE; // 15. 12. 22:21 Michal: pri handicapoch a fauloch bez +5 % // 15. 12. 22:18 Michal: aj handicapy a fauly hodnota +5 % // 15. 12. 22:10 Michal: pri handicapoch a fauloch +5 % späť zrušené (len 70 %)
+  return MIN_EXPECTED_VALUE; void market; // 15. 12. 22:18 Michal: aj handicapy a fauly hodnota +5 % // 15. 12. 22:10 Michal: pri handicapoch a fauloch +5 % späť zrušené (len 70 %)
 }
 export function clientMinOdds(market: unknown, probability?: number): number {
   const base = market === HCP_CORNERS_MARKET ? Math.max(HCP_CORNERS_MIN_ODDS, MIN_ODDS) : MIN_ODDS;
