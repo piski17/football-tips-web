@@ -214,7 +214,7 @@ const isExcludedMarketTip = (t) => ALWAYS_EXCLUDED_STATS_MARKETS.includes(t.mark
 // 15. 12. 2026 22:07 (Michal): tipy s dôverou pod 70 % alebo hodnotou pod +5 % sa do štatistík nerátajú (aj staré; v databáze ostávajú). Návrat: RETRO_1215 = false (aj server.ts).
 const RETRO_1215 = true;
 const failsRules1215 = (t) => RETRO_1215 && !(t.legs && t.legs.length) && typeof t.probability === "number" &&
-  (t.probability < 69.95 || (typeof t.odds === "number" && t.odds > 1 && (t.probability / 100) * t.odds < 1.045));
+  (t.probability < 69.95 || (clientMinEv(t.market) > 0 && typeof t.odds === "number" && t.odds > 1 && (t.probability / 100) * t.odds < 1.045));
 // 24. 11. 2026 23:15 (Michal): staré tipy, ktoré nespĺňajú NOVÉ pravidlá, sa nerátajú (rovnako ako server, RETRO_1124).
 const RETRO_1124 = "off"; // 24. 11. 23:19 Michal: vrátiť späť
 const RETRO_1124_REMOVED = /^(Výsledok zápasu|(Góly|Rohy|Karty|Strely na bránu|Fauly) (domácich|hostí)|(Góly|Karty) v [12]\. polčase|Handicap – (karty|strely na bránu))$/;
@@ -477,7 +477,7 @@ const HCP_CORNERS_MARKET = "Handicap – rohy";
 const clientMinProb = (market) => market === HCP_CORNERS_MARKET ? 70 : (/^(Handicap( – |$)|Držanie lopty|Fauly)/.test(market || "") ? 70 : WATCH_BELOW); // 15. 12. 2026 22:06 (Michal): handicapy a fauly od 70 % (predtým 60) // 28. 11. 2026 15:44 (Michal): od 60 % (60 – 64,9 % kurz od 1,60) // 28. 11. 2026 (Michal): handicapy, držanie lopty a fauly od 65 % // 24. 11. 23:22 (Michal): 70 % LEN handicapy (gólov, rohov), všetko ostatné vrátane držania lopty od 72 %, ostatné od 72 % // 23. 11.: aj fauly v zápase a strely od 60 % // 22. 11. 19:54: aj handicap gólov od 60 %; 23. 11. (Michal): všetky handicapy od 60 %
 const clientMinOdds = (market, prob) => Math.max(market === HCP_CORNERS_MARKET ? Math.max(1.5, MIN_ODDS) : MIN_ODDS, typeof prob === "number" && prob < 65 && /^(Handicap( – |$)|Držanie lopty|Fauly)/.test(market || "") ? 1.6 : 0); // 28. 11. 15:44: 60 – 64,9 % od 1,60 // 23. 11. 2026: handicap rohov od 1,50
 // 28. 11. 2026 15:05 (Michal): handicapy, držanie lopty a fauly (od 65 %) stačí kurz od 1,50 – bez spodnej hranice hodnoty (ako server clientMinEv).
-const clientMinEv = (_market) => MIN_EV; // 15. 12. 2026 22:06 (Michal): aj handicapy a fauly s hodnotou od +5 %
+const clientMinEv = (market) => (/^(Handicap( – |$)|Držanie lopty|Fauly)/.test(market || "") ? 0 : MIN_EV); // 15. 12. 22:10 Michal: pri handicapoch a fauloch bez +5 %
 const MIN_EV = 1.044; // MIN_EXPECTED_VALUE v oddsMatcher.ts (69,6 % × 1,50)
 const TYPO_EV = 1.6;
 const MAX_EV = 1.254; // SUSPICIOUS_EXPECTED_VALUE v oddsMatcher.ts (19. 11. 2026: do +25,4 %)
