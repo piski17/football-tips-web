@@ -2248,7 +2248,7 @@ async function renderDayLateTips(box, opts = {}) {
 }
 // 14. 12. 2026 (Michal): v odohraných zápasoch sa neukazujú ani zrušené druhy stávok zo starých záznamov
 // („Fauly – kto viac“ a trhy, ktoré klientom nejdú – rovnaký zoznam ako NOT_RECOMMENDED_MARKETS v predictor.ts).
-const LATE_HIDDEN_MARKETS = ["Fauly – kto viac", "Výsledok zápasu", "Karty v 1. polčase", "Karty v 2. polčase", "Fauly domácich", "Fauly hostí", "Handicap – karty", "Handicap – strely na bránu"];
+const LATE_HIDDEN_MARKETS = ["Handicap – rohy", "Fauly – kto viac", "Výsledok zápasu", "Karty v 1. polčase", "Karty v 2. polčase", "Fauly domácich", "Fauly hostí", "Handicap – karty", "Handicap – strely na bránu"];
 function oldHalfHcp(t) {
   if (LATE_HIDDEN_MARKETS.includes(String(t.market || "")) || /kto viac/i.test(String(t.market || ""))) return true;
   // aj štvrťové hranice (1,25, 1,75 …) zo 6. 12. 2026 – v TipRadare len celé a x,5
