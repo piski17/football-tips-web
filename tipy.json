@@ -1,11 +1,11 @@
 {
- "updated": "2026-12-13T22:07:23.034Z",
+ "updated": "2026-12-15T02:30:55.762Z",
  "summary": {
-  "tips": 217,
-  "won": 160,
+  "tips": 215,
+  "won": 158,
   "lost": 57,
   "void": 0,
-  "profit": 39.47
+  "profit": 38.35
  },
  "tips": [
   {
@@ -1053,33 +1053,6 @@
    "profit": -1
   },
   {
-   "day": "2026-11-24",
-   "match": "Slovan Bratislava – Betis Sevilla",
-   "bet": "Handicap – rohy: Betis Sevilla +2,5",
-   "odds": 1.61,
-   "score": "0:2",
-   "status": "won",
-   "profit": 0.61
-  },
-  {
-   "day": "2026-11-24",
-   "match": "Charlton – Lincoln",
-   "bet": "Karty hostí: Pod 2,5",
-   "odds": 1.57,
-   "score": "4:0",
-   "status": "won",
-   "profit": 0.57
-  },
-  {
-   "day": "2026-11-25",
-   "match": "Club Bruggy – Liverpool",
-   "bet": "Karty domácich: Pod 2,5",
-   "odds": 1.51,
-   "score": "0:3",
-   "status": "won",
-   "profit": 0.51
-  },
-  {
    "day": "2026-11-25",
    "match": "LOSC Lille – Bayern Mníchov",
    "bet": "Góly domácich: Nad 0,5",
@@ -1960,6 +1933,15 @@
    "score": "2:2",
    "status": "lost",
    "profit": -1
+  },
+  {
+   "day": "2026-12-14",
+   "match": "Hull City – Tottenham",
+   "bet": "Handicap – rohy: Tottenham +1",
+   "odds": 1.57,
+   "score": "2:0",
+   "status": "won",
+   "profit": 0.57
   }
  ]
 }
