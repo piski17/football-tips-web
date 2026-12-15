@@ -106,7 +106,7 @@ const PORT = process.env.PORT ? parseInt(process.env.PORT, 10) : 3000;
 // 22. 11. 2026 18:45: zrušené trhy sa nerátajú len pri starých tipoch – od teraz idú klientom všetky trhy.
 const ALL_MARKETS_FROM = "2026-11-22T17:45:00Z";
 // 15. 12. 2026 (Michal): handicap rohov zrušený a jeho tipy sa nerátajú do štatistík nikdy (aj staré, v databáze ostávajú).
-const ALWAYS_EXCLUDED_STATS_MARKETS: string[] = []; // 15. 12. 22:01 Michal: handicap rohov späť aj so starými tipmi
+const ALWAYS_EXCLUDED_STATS_MARKETS: string[] = ["Držanie lopty domácich", "Držanie lopty hostí", "Vyššie držanie lopty"]; // 15. 12. 22:05 Michal: držanie lopty zrušené aj so starými tipmi // 15. 12. 22:01 Michal: handicap rohov späť aj so starými tipmi
 const isExcludedMarketTip = (t: { market: string; matchDate?: string }) => ALWAYS_EXCLUDED_STATS_MARKETS.includes(t.market) || (EXCLUDED_STATS_MARKETS.includes(t.market) && String(t.matchDate || "") < ALL_MARKETS_FROM);
 const EXCLUDED_STATS_MARKETS = ["Dvojšanca", "Presný výsledok", "Čisté konto", "Handicap – strely na bránu", "Ázijský handicap – strely na bránu", "Karty v 1. polčase", "Karty v 2. polčase"];
 

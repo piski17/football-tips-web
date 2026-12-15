@@ -209,7 +209,7 @@ const STRONG_TIP_MIN_PROBABILITY = 72; // STRONG_TIP_MIN_PROBABILITY v oddsMatch
 let MIN_ODDS = 1.5; // 22. 11. 2026 1:24 Michal: späť 1,50; predtým predvolené: 1,50 (2. 11. 2026 20:50 späť z 1,60, spolu s pásmom 70 – 80 %); ak server pošle MIN_ODDS (/api/public/vip-seats), použije sa ten
 const ALL_MARKETS_FROM = "2026-11-22T17:45:00Z"; // 22. 11. 2026 18:45: od teraz všetky trhy klientom
 // 15. 12. 2026 (Michal): handicap rohov sa do štatistík nerátá nikdy (aj staré tipy) – rovnako server.ts.
-const ALWAYS_EXCLUDED_STATS_MARKETS = []; // 15. 12. 22:01 Michal: handicap rohov späť aj so starými tipmi (bolo ["Handicap – rohy"])
+const ALWAYS_EXCLUDED_STATS_MARKETS = ["Držanie lopty domácich", "Držanie lopty hostí", "Vyššie držanie lopty"]; // 15. 12. 22:05 Michal: držanie lopty zrušené aj zo štatistík // 15. 12. 22:01 Michal: handicap rohov späť aj so starými tipmi (bolo ["Handicap – rohy"])
 const isExcludedMarketTip = (t) => ALWAYS_EXCLUDED_STATS_MARKETS.includes(t.market) || (EXCLUDED_STATS_MARKETS.includes(t.market) && String(t.matchDate || "") < ALL_MARKETS_FROM) || failsRules1124(t);
 // 24. 11. 2026 23:15 (Michal): staré tipy, ktoré nespĺňajú NOVÉ pravidlá, sa nerátajú (rovnako ako server, RETRO_1124).
 const RETRO_1124 = "off"; // 24. 11. 23:19 Michal: vrátiť späť
@@ -1925,6 +1925,8 @@ let dayTipsPlayed = false;
 const FOUL_EST_LEAGUES = [39, 140, 135, 78, 61];
 // Držanie lopty len PL, Bundesliga, La Liga, Serie A (predictor.ts POSSESSION_LEAGUE_IDS).
 const POSS_EST_LEAGUES = [39, 78, 140, 135];
+// 15. 12. 2026 22:05 (Michal): držanie lopty z projektu odstránené (model ho preceňoval: čakal 79 %, vyšlo 67 – 71 %). Návrat: true.
+const POSS_EST_ON = false;
 
 function kickoffTime(fixture) {
   const d = new Date(fixture?.date);
@@ -2020,7 +2022,7 @@ async function showDayTips() {
     items.push({ r, bet: { market: "Fauly", selection: "", foulEst: true, expected: m.mean } });
   }
   // 14. 12. 2026 (Michal): držanie lopty rovnako – odhad z aspoň 5 vzájomných zápasov, hranicu zadáš zo stávkovky.
-  for (const r of analyzedRs) {
+  for (const r of POSS_EST_ON ? analyzedRs : []) {
     if (!r.possession || !Number.isFinite(r.possession.expectedHome) || !POSS_EST_LEAGUES.includes(Number(r.fixture?.league?.id))) continue;
     if (items.some((x) => x.r === r && /^Držanie lopty/.test(x.bet.market || ""))) continue;
     const homeFav = r.possession.expectedHome >= 50;
@@ -2250,7 +2252,7 @@ async function renderDayLateTips(box, opts = {}) {
 }
 // 14. 12. 2026 (Michal): v odohraných zápasoch sa neukazujú ani zrušené druhy stávok zo starých záznamov
 // („Fauly – kto viac“ a trhy, ktoré klientom nejdú – rovnaký zoznam ako NOT_RECOMMENDED_MARKETS v predictor.ts).
-const LATE_HIDDEN_MARKETS = ["Fauly – kto viac", "Výsledok zápasu", "Karty v 1. polčase", "Karty v 2. polčase", "Handicap – karty", "Handicap – strely na bránu"];
+const LATE_HIDDEN_MARKETS = ["Držanie lopty domácich", "Držanie lopty hostí", "Vyššie držanie lopty", "Fauly – kto viac", "Výsledok zápasu", "Karty v 1. polčase", "Karty v 2. polčase", "Handicap – karty", "Handicap – strely na bránu"];
 function oldHalfHcp(t) {
   if (LATE_HIDDEN_MARKETS.includes(String(t.market || "")) || /kto viac/i.test(String(t.market || ""))) return true;
   // aj štvrťové hranice (1,25, 1,75 …) zo 6. 12. 2026 – v TipRadare len celé a x,5
