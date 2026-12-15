@@ -208,7 +208,9 @@ const MONTH_NAMES = ["Január", "Február", "Marec", "Apríl", "Máj", "Jún", "
 const STRONG_TIP_MIN_PROBABILITY = 72; // STRONG_TIP_MIN_PROBABILITY v oddsMatcher.ts
 let MIN_ODDS = 1.5; // 22. 11. 2026 1:24 Michal: späť 1,50; predtým predvolené: 1,50 (2. 11. 2026 20:50 späť z 1,60, spolu s pásmom 70 – 80 %); ak server pošle MIN_ODDS (/api/public/vip-seats), použije sa ten
 const ALL_MARKETS_FROM = "2026-11-22T17:45:00Z"; // 22. 11. 2026 18:45: od teraz všetky trhy klientom
-const isExcludedMarketTip = (t) => (EXCLUDED_STATS_MARKETS.includes(t.market) && String(t.matchDate || "") < ALL_MARKETS_FROM) || failsRules1124(t);
+// 15. 12. 2026 (Michal): handicap rohov sa do štatistík nerátá nikdy (aj staré tipy) – rovnako server.ts.
+const ALWAYS_EXCLUDED_STATS_MARKETS = ["Handicap – rohy"];
+const isExcludedMarketTip = (t) => ALWAYS_EXCLUDED_STATS_MARKETS.includes(t.market) || (EXCLUDED_STATS_MARKETS.includes(t.market) && String(t.matchDate || "") < ALL_MARKETS_FROM) || failsRules1124(t);
 // 24. 11. 2026 23:15 (Michal): staré tipy, ktoré nespĺňajú NOVÉ pravidlá, sa nerátajú (rovnako ako server, RETRO_1124).
 const RETRO_1124 = "off"; // 24. 11. 23:19 Michal: vrátiť späť
 const RETRO_1124_REMOVED = /^(Výsledok zápasu|(Góly|Rohy|Karty|Strely na bránu|Fauly) (domácich|hostí)|(Góly|Karty) v [12]\. polčase|Handicap – (karty|strely na bránu))$/;
