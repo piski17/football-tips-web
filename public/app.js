@@ -2355,7 +2355,7 @@ function renderDayTipsViewMain() {
     { key: "pasmo65", title: `Pásmo 65 – 69${NB}% – len sledovať`, note: "skúška do kontroly 1. 12.: klientom nejdú, len sa vyhodnotia (História tipov → Pásmo 65 – 67 %)", idx: [] },
   ];
   // 22. 11. 2026 (Michal): fauly („kto viac“) idú len do sledovaných – ukazujú sa v skupine Do sledovaných, nie Pre klientov.
-  groups.push({ key: "fauly", title: "Fauly a držanie lopty – zadaj hranicu zo stávkovky", note: "odhad = priemer 5 posledných vzájomných zápasov (fauly aj × rozhodca); tip vyberie model podľa tvojej hranice a kurzu", idx: [] });
+  groups.push({ key: "fauly", title: "Fauly – zadaj hranicu zo stávkovky", note: "odhad = priemer 5 posledných vzájomných zápasov × rozhodca; tip vyberie model podľa tvojej hranice a kurzu", idx: [] });
   dayTips.items.forEach(({ bet }, i) => groups[bet.foulEst ? 3 : bet.watchBand ? 2 : bet.strictFail || bet.h2hAgainst ? 1 : 0].idx.push(i));
   let shown = 0;
   const rows = groups
