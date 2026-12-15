@@ -96,6 +96,8 @@ export const HCP_CORNERS_MIN_PROBABILITY = 60; // 28. 11. 2026 15:44 (Michal): o
 export const LOW_BAND_160_BELOW = 65; // 28. 11. 2026 (Michal): 65 % // 24. 11. 2026 23:15 (Michal): handicapy a držanie lopty od 70 % (predtým 60 %)
 export const HCP_CORNERS_MIN_ODDS = 1.5; // 23. 11. 2026 19:17 (Michal): handicap rohov tiež od kurzu 1,50 (predtým 1,60)
 export function clientMinProb(market: unknown): number {
+  // 15. 12. 2026 22:01 (Michal): handicap rohov klientom od 70 % (predtým 60 %).
+  if (market === HCP_CORNERS_MARKET) return 70;
   // 22. 11. 2026 19:54 (Michal): aj handicap gólov od 60 % (kurz od 1,50 ako ostatné).
   // 23. 11. 2026 19:31 (Michal): všetky handicapy (góly, rohy, karty, strely) od 60 %, ostatné od 72 %.
   // 23. 11. 2026 (Michal): od 60 % aj fauly v zápase a strely na bránu (zápas, domácich, hostí).

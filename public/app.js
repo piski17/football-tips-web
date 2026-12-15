@@ -209,7 +209,7 @@ const STRONG_TIP_MIN_PROBABILITY = 72; // STRONG_TIP_MIN_PROBABILITY v oddsMatch
 let MIN_ODDS = 1.5; // 22. 11. 2026 1:24 Michal: späť 1,50; predtým predvolené: 1,50 (2. 11. 2026 20:50 späť z 1,60, spolu s pásmom 70 – 80 %); ak server pošle MIN_ODDS (/api/public/vip-seats), použije sa ten
 const ALL_MARKETS_FROM = "2026-11-22T17:45:00Z"; // 22. 11. 2026 18:45: od teraz všetky trhy klientom
 // 15. 12. 2026 (Michal): handicap rohov sa do štatistík nerátá nikdy (aj staré tipy) – rovnako server.ts.
-const ALWAYS_EXCLUDED_STATS_MARKETS = ["Handicap – rohy"];
+const ALWAYS_EXCLUDED_STATS_MARKETS = []; // 15. 12. 22:01 Michal: handicap rohov späť aj so starými tipmi (bolo ["Handicap – rohy"])
 const isExcludedMarketTip = (t) => ALWAYS_EXCLUDED_STATS_MARKETS.includes(t.market) || (EXCLUDED_STATS_MARKETS.includes(t.market) && String(t.matchDate || "") < ALL_MARKETS_FROM) || failsRules1124(t);
 // 24. 11. 2026 23:15 (Michal): staré tipy, ktoré nespĺňajú NOVÉ pravidlá, sa nerátajú (rovnako ako server, RETRO_1124).
 const RETRO_1124 = "off"; // 24. 11. 23:19 Michal: vrátiť späť
@@ -470,7 +470,7 @@ const WATCH_BELOW = 72; // 22. 11. 2026 16:42 Michal: znova 72 % (16:18 krátko 
 const WATCH_BELOW_LABEL = 72; // v textoch
 // 22. 11. 2026 17:29 (Michal): handicap rohov klientom od 60 %, kurz od 1,60 (= clientMinProb / clientMinOdds v oddsMatcher.ts).
 const HCP_CORNERS_MARKET = "Handicap – rohy";
-const clientMinProb = (market) => (/^(Handicap( – |$)|Držanie lopty|Fauly)/.test(market || "") ? 60 : WATCH_BELOW); // 28. 11. 2026 15:44 (Michal): od 60 % (60 – 64,9 % kurz od 1,60) // 28. 11. 2026 (Michal): handicapy, držanie lopty a fauly od 65 % // 24. 11. 23:22 (Michal): 70 % LEN handicapy (gólov, rohov), všetko ostatné vrátane držania lopty od 72 %, ostatné od 72 % // 23. 11.: aj fauly v zápase a strely od 60 % // 22. 11. 19:54: aj handicap gólov od 60 %; 23. 11. (Michal): všetky handicapy od 60 %
+const clientMinProb = (market) => market === HCP_CORNERS_MARKET ? 70 : (/^(Handicap( – |$)|Držanie lopty|Fauly)/.test(market || "") ? 60 : WATCH_BELOW); // 28. 11. 2026 15:44 (Michal): od 60 % (60 – 64,9 % kurz od 1,60) // 28. 11. 2026 (Michal): handicapy, držanie lopty a fauly od 65 % // 24. 11. 23:22 (Michal): 70 % LEN handicapy (gólov, rohov), všetko ostatné vrátane držania lopty od 72 %, ostatné od 72 % // 23. 11.: aj fauly v zápase a strely od 60 % // 22. 11. 19:54: aj handicap gólov od 60 %; 23. 11. (Michal): všetky handicapy od 60 %
 const clientMinOdds = (market, prob) => Math.max(market === HCP_CORNERS_MARKET ? Math.max(1.5, MIN_ODDS) : MIN_ODDS, typeof prob === "number" && prob < 65 && /^(Handicap( – |$)|Držanie lopty|Fauly)/.test(market || "") ? 1.6 : 0); // 28. 11. 15:44: 60 – 64,9 % od 1,60 // 23. 11. 2026: handicap rohov od 1,50
 // 28. 11. 2026 15:05 (Michal): handicapy, držanie lopty a fauly (od 65 %) stačí kurz od 1,50 – bez spodnej hranice hodnoty (ako server clientMinEv).
 const clientMinEv = (market) => (/^(Handicap( – |$)|Držanie lopty|Fauly)/.test(market || "") ? 0 : MIN_EV);
@@ -2250,7 +2250,7 @@ async function renderDayLateTips(box, opts = {}) {
 }
 // 14. 12. 2026 (Michal): v odohraných zápasoch sa neukazujú ani zrušené druhy stávok zo starých záznamov
 // („Fauly – kto viac“ a trhy, ktoré klientom nejdú – rovnaký zoznam ako NOT_RECOMMENDED_MARKETS v predictor.ts).
-const LATE_HIDDEN_MARKETS = ["Handicap – rohy", "Fauly – kto viac", "Výsledok zápasu", "Karty v 1. polčase", "Karty v 2. polčase", "Handicap – karty", "Handicap – strely na bránu"];
+const LATE_HIDDEN_MARKETS = ["Fauly – kto viac", "Výsledok zápasu", "Karty v 1. polčase", "Karty v 2. polčase", "Handicap – karty", "Handicap – strely na bránu"];
 function oldHalfHcp(t) {
   if (LATE_HIDDEN_MARKETS.includes(String(t.market || "")) || /kto viac/i.test(String(t.market || ""))) return true;
   // aj štvrťové hranice (1,25, 1,75 …) zo 6. 12. 2026 – v TipRadare len celé a x,5
