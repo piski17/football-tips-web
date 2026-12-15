@@ -107,7 +107,7 @@ export function clientMinProb(market: unknown): number {
 /** 28. 11. 2026 15:05 (Michal): handicapy, držanie lopty a fauly (od 65 %) stačí kurz od 1,50 – bez spodnej hranice hodnoty +5 %. */
 export const LOW_BAND_MARKET_RE = /^(Handicap( – |$)|Držanie lopty|Fauly)/;
 export function clientMinEv(market: unknown): number {
-  return LOW_BAND_MARKET_RE.test(String(market ?? "")) ? 0 : MIN_EXPECTED_VALUE; // 15. 12. 22:23 Michal: 60 % bez +5 % // 15. 12. 22:18 Michal: aj handicapy a fauly hodnota +5 % // 15. 12. 22:10 Michal: pri handicapoch a fauloch +5 % späť zrušené (len 70 %)
+  return MIN_EXPECTED_VALUE; void market; // 15. 12. 22:25 Michal: nové tipy aj pri handicapoch/fauloch +5 % (spätne sa hodnota nekontroluje) // 15. 12. 22:18 Michal: aj handicapy a fauly hodnota +5 % // 15. 12. 22:10 Michal: pri handicapoch a fauloch +5 % späť zrušené (len 70 %)
 }
 export function clientMinOdds(market: unknown, probability?: number): number {
   const base = market === HCP_CORNERS_MARKET ? Math.max(HCP_CORNERS_MIN_ODDS, MIN_ODDS) : MIN_ODDS;
