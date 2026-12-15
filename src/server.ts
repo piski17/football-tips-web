@@ -121,6 +121,12 @@ function failsRules1124(t: SavedTip): boolean {
   if (RETRO_1124_REMOVED.test(String(t.market || ""))) return true;
   return RETRO_1124 === "full" && typeof t.probability === "number" && t.probability < clientMinProb(t.market) - 0.001;
 }
+/** 15. 12. 2026 22:07 (Michal): tipy s dôverou pod 70 % alebo hodnotou pod +5 % sa do štatistík nerátajú (aj staré, v databáze ostávajú). Návrat: false (aj app.js). */
+const RETRO_1215 = true;
+function failsRules1215(t: SavedTip): boolean {
+  if (!RETRO_1215 || (t.legs && t.legs.length) || typeof t.probability !== "number") return false;
+  return t.probability < 69.95 || (typeof t.odds === "number" && t.odds > 1 && (t.probability / 100) * t.odds < 1.045);
+}
 function statsTips(tips: SavedTip[]): SavedTip[] {
   // Tipy „Len sledovať“ (napr. Liga majstrov na skúšku) sa vyhodnocujú, ale nerátajú sa
   // do štatistík, na web ani do vyhodnotení pre členov.
@@ -128,7 +134,7 @@ function statsTips(tips: SavedTip[]): SavedTip[] {
   // (Michal) sa do štatistík neráta vôbec (predtým len pri SALES_OPEN=true).
   // 5. 11. 2026 (Michal): znova sa ráta normálne, ak prejde pravidlami – nerátá sa až po spustení predaja (SALES_OPEN=true).
   const salesOpen = process.env.SALES_OPEN === "true";
-  return dedupeTips(tips).filter((t) => !isExcludedMarketTip(t) && !t.watchOnly && !(t.lateAdd && salesOpen) && !isRemovedLeagueTip(t) && !failsRules1124(t));
+  return dedupeTips(tips).filter((t) => !isExcludedMarketTip(t) && !t.watchOnly && !(t.lateAdd && salesOpen) && !isRemovedLeagueTip(t) && !failsRules1124(t) && !failsRules1215(t));
 }
 
 /**
