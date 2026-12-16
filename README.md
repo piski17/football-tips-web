@@ -1,10 +1,10 @@
 # TipRadar – história všetkých tipov
 
-Automatická záloha z tipradar.eu · naposledy aktualizované **15. 12. 2026 3:30:55**
+Automatická záloha z tipradar.eu · naposledy aktualizované **16. 12. 2026 3:34:34**
 
 | Tipov | Vyšlo | Nevyšlo | Vrátené | Úspešnosť | Zisk |
 |---|---|---|---|---|---|
-| 215 | 158 | 57 | 0 | 73 % | **+38,35 j.** |
+| 214 | 157 | 57 | 0 | 73 % | **+37,51 j.** |
 
 Zisk je v jednotkách (1 jednotka = vklad na jeden tip). Súbory: [tipy.csv](tipy.csv) (Excel) · [tipy.json](tipy.json)
 
@@ -77,7 +77,7 @@ Zisk je v jednotkách (1 jednotka = vklad na jeden tip). Súbory: [tipy.csv](tip
 | 2. 12. 2026 | FC Barcelona – Atlético Madrid | Handicap – rohy: FC Barcelona −1,5 | 1,64 | 2:1 | ❌ nevyšiel | -1,00 |
 | 1. 12. 2026 | Coventry – Ipswich | Fauly: Pod 24,5 | 1,77 | 2:0 | ✅ vyšiel | +0,77 |
 
-## november 2026 · 122 tipov · 90 vyšlo · +19,78 j.
+## november 2026 · 121 tipov · 89 vyšlo · +18,94 j.
 
 | Deň | Zápas | Tip | Kurz | Skóre | Výsledok | Zisk |
 |---|---|---|---|---|---|---|
@@ -88,7 +88,6 @@ Zisk je v jednotkách (1 jednotka = vklad na jeden tip). Súbory: [tipy.csv](tip
 | 29. 11. 2026 | Everton – Liverpool | Handicap – rohy: Liverpool −1,5 | 1,80 | 1:1 | ✅ vyšiel | +0,80 |
 | 29. 11. 2026 | Valencia CF – Osasuna | Fauly: Pod 26,5 | 1,73 | 1:1 | ❌ nevyšiel | -1,00 |
 | 29. 11. 2026 | Sunderland – Tottenham | Fauly: Pod 27,5 | 1,61 |  | ✅ vyšiel | +0,61 |
-| 29. 11. 2026 | Sunderland – Tottenham | Držanie lopty hostí: Nad 60,5 | 1,84 |  | ✅ vyšiel | +0,84 |
 | 29. 11. 2026 | Deportivo La Coruña – FC Barcelona | Handicap: Deportivo La Coruña +2,5 | 1,55 | 1:5 | ❌ nevyšiel | -1,00 |
 | 29. 11. 2026 | Deportivo La Coruña – FC Barcelona | Handicap – rohy: Deportivo La Coruña +4,5 | 1,53 | 1:5 | ✅ vyšiel | +0,53 |
 | 29. 11. 2026 | Fenerbahçe Istanbul – Erzurumspor FK | Handicap: Fenerbahçe Istanbul -1,5 | 1,64 |  | ✅ vyšiel | +0,64 |

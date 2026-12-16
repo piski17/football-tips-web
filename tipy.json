@@ -1,11 +1,11 @@
 {
- "updated": "2026-12-15T02:30:55.762Z",
+ "updated": "2026-12-16T02:34:34.581Z",
  "summary": {
-  "tips": 215,
-  "won": 158,
+  "tips": 214,
+  "won": 157,
   "lost": 57,
   "void": 0,
-  "profit": 38.35
+  "profit": 37.51
  },
  "tips": [
   {
@@ -1294,15 +1294,6 @@
    "score": "1:5",
    "status": "lost",
    "profit": -1
-  },
-  {
-   "day": "2026-11-29",
-   "match": "Sunderland – Tottenham",
-   "bet": "Držanie lopty hostí: Nad 60,5",
-   "odds": 1.84,
-   "score": "",
-   "status": "won",
-   "profit": 0.84
   },
   {
    "day": "2026-11-29",
