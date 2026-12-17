@@ -86,7 +86,7 @@ export const PAY_TERMS: Record<Term, { price: number; name: string; months?: num
   b30: pk(49, 30), // 4. 12. 2026 19:22 Michal: 49 € (1,63 € za tip; krátko 59 €)
   b50: pk(75, 50), // 1,50 € za tip (krátko 89 €)
   b100: pk(135, 100), // 1,35 € za tip (krátko 159 €)
-  s75: pk(100, 75), // 10. 12. 2026 (Michal, web osobná značka): Spolupráca 75 tipov za 100 € jednorazovo; 11. 12. aj v Nástrojoch
+  s75: pk(75, 50), // 17. 12. 2026 (Michal): 50 tipov za 75 € // // 10. 12. 2026 (Michal, web osobná značka): Spolupráca 75 tipov za 100 € jednorazovo; 11. 12. aj v Nástrojoch
   mesiac: { price: 59, name: "1 mesiac", months: 1 }, // 25. 11. 2026 21:55 Michal: 59 € (19. – 25. 11. 39 €)
   p100: pk(98, 100), // 12. 11. 2026 Michal: 50 tipov za 49 € → 0,98 € za tip
   p30: pk(29, 30),

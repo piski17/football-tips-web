@@ -683,9 +683,9 @@ app.post("/api/public/waitlist", express.json({ limit: "10kb" }), async (req, re
   if (b.consent !== true) { res.status(400).json({ error: "Bez súhlasu so spracovaním údajov vás nemôžeme zapísať." }); return; }
   try {
     // Otázka z dotazníka sa nepočíta do poradovníka VIP – téma ide len do poznámky.
-    const topic = plan === "clenstvo" || plan === "vip" || plan === "premium" ? "Členstvo: " : plan === "kurz" ? "Kurz stávkovania: " : plan === "spolupraca" ? "Spolupráca (75 tipov / 100 €): " : "";
+    const topic = plan === "clenstvo" || plan === "vip" || plan === "premium" ? "Členstvo: " : plan === "kurz" ? "Kurz stávkovania: " : plan === "spolupraca" ? "Spolupráca (50 tipov / 75 €): " : "";
     await recordLead({ chatId: `web:${email}`, plan: "otazka", name, email, note: topic + note, source: "web" });
-    const topicLabel = plan === "clenstvo" || plan === "vip" || plan === "premium" ? "Členstvo" : plan === "kurz" ? "Kurz stávkovania (99 €)" : plan === "spolupraca" ? "Spolupráca – 75 tipov za 100 €" : "Všeobecná otázka";
+    const topicLabel = plan === "clenstvo" || plan === "vip" || plan === "premium" ? "Členstvo" : plan === "kurz" ? "Kurz stávkovania (99 €)" : plan === "spolupraca" ? "Spolupráca – 50 tipov za 75 €" : "Všeobecná otázka";
     sendAdminEmail(`Nová správa z formulára na tipradar.eu – ${name}`, [
       ["Meno", name],
       ["E-mail", email],

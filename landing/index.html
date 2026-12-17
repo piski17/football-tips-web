@@ -42,7 +42,7 @@
    Michal 10. 12.: „tipradar stránku prerobiť na luxusnú a orientovanú skôr na osobnú značku“.
    Web je teraz o Michalovi (monogram MP, podpis) a jeho prvom projekte – rovnaký vzhľad ako Instagram
    osobnej značky: krémová #F3EEE4, čierna #121212, zlatá, písmo Fraunces + Inter.
-   Časti: Úvod, Môj príbeh, Ako model rozmýšľa, Výsledky (čierny pás), Spolupráca (100 tipov / 100 €), Kontakt.
+   Časti: Úvod, Môj príbeh, Ako model rozmýšľa, Výsledky (čierny pás), Spolupráca (50 tipov / 75 €), Kontakt.
    Predtým Gala – vrátiť = git revert tohto commitu. */
 html{scroll-behavior:smooth;overflow-x:clip}
 section[id]{scroll-margin-top:84px}
@@ -442,22 +442,22 @@ html[data-page=vysledky] .vys-only{display:inline-flex!important;margin-left:aut
   <div class="coop rv">
     <div class="l">
       <span class="kick"><i>04</i> Spolupráca</span>
-      <h2>Moje tipy, <em>priamo k vám.</em></h2>
-      <p class="intro">Ak vás model zaujal, môžeme spolupracovať. Jedna platba, žiadne predplatné – dostávate tie isté tipy, ktoré si zapisujem sám.</p>
+      <h2>Poďme do toho <em>spolu.</em></h2>
+      <p class="intro">Model som nestaval na predaj. Staval som ho pre seba, lebo ma bavilo hľadať v číslach to, čo stávkovky prehliadnu. Ak vás zaujal tak ako mňa, rád sa o tipy podelím. Nie s davom, ale s pár ľuďmi, s ktorými si môžem normálne napísať.</p>
       <ul>
-        <li>75 tipov z môjho modelu – rovnaké, aké tu vidíte vo výsledkoch</li>
-        <li>Tip posielam po potvrdení zostáv, približne hodinu pred výkopom – aj s kurzom, od ktorého sa oplatí hrať</li>
-        <li>Priamy kontakt so mnou počas celej spolupráce</li>
-        <li>Jednorazová platba, nič sa samo nepredlžuje</li>
+        <li>Dostanete 50 tipov, presne tie, ktoré hrám aj ja a ktoré vidíte tu vo výsledkoch.</li>
+        <li>Každý tip vám pošlem sám, keď sú známe zostavy, asi hodinu pred výkopom. Napíšem aj kurz, od ktorého sa ho oplatí hrať.</li>
+        <li>Keď niečo nebude jasné, napíšete priamo mne. Žiadna podpora, žiadny bot, len ja.</li>
+        <li>Platíte raz. Nič sa samo nepredlžuje a pokračovať budete, len ak budete chcieť.</li>
       </ul>
     </div>
     <div class="p">
       <small>Jednorazovo</small>
-      <div class="price">100<sup>€</sup></div>
-      <div class="per">za 75 tipov</div>
-      <div class="facts"><div><b>75</b><span>tipov spolu</span></div><div><b>1,33 €</b><span>za jeden tip</span></div></div>
+      <div class="price">75<sup>€</sup></div>
+      <div class="per">za 50 tipov</div>
+      <div class="facts"><div><b>50</b><span>tipov spolu</span></div><div><b>1,50 €</b><span>za jeden tip</span></div></div>
       <a class="btn" href="#zapis" id="coopBtn">Mám záujem <span class="ar">→</span></a>
-      <p class="fine">Napíšte mi a dohodneme sa osobne. Tipy plynú, kým nevyčerpáte všetkých 75.</p>
+      <p class="fine">Napíšte mi pár slov o sebe a dohodneme sa. Tipy vám budem posielať, kým neminiete všetkých 50.</p>
     </div>
   </div>
 </div></section>
@@ -623,8 +623,8 @@ document.querySelectorAll('main section[id]').forEach(s => io.observe(s));
 const form = $('#joinForm');
 /* menu dostane pozadie po posunutí */
 const onSc = () => top.classList.toggle('scrolled', scrollY > 30); addEventListener('scroll', onSc, { passive: true }); onSc();
-/* Spolupráca → otvorí formulár s pripraveným textom (10. 12. 2026: 75 tipov za 100 € jednorazovo) */
-$('#coopBtn').addEventListener('click', () => { $('#formWrap').open = true; form.plan.value = 'spolupraca'; if (!form.note.value) form.note.value = 'Mám záujem o spoluprácu – 75 tipov za 100 €.'; setTimeout(() => form.name.focus({ preventScroll: true }), 600); });
+/* Spolupráca → otvorí formulár s pripraveným textom (17. 12. 2026: 50 tipov za 75 € jednorazovo) */
+$('#coopBtn').addEventListener('click', () => { $('#formWrap').open = true; form.plan.value = 'spolupraca'; if (!form.note.value) form.note.value = 'Ahoj Michal, zaujal ma tvoj model a mám záujem o spoluprácu – 50 tipov za 75 €.'; setTimeout(() => form.name.focus({ preventScroll: true }), 600); });
 try { if (new URLSearchParams(location.search).get('kurz') === '1') { $('#formWrap').open = true; form.plan.value = 'kurz'; form.note.value = 'Mám záujem o kurz stávkovania. Pošlite mi, prosím, platobné údaje.'; } } catch (_) {}
 form.addEventListener('submit', e => {
   e.preventDefault();
