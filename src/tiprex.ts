@@ -505,6 +505,14 @@ export async function updateTiprexClosing(): Promise<void> {
     p.closingAt = new Date().toISOString();
     changed.push(p);
   }
+  // 18. 12. 2026: férový kurz pred výkopom sa doteraz NEUKLADAL (CLV mal 1 tip zo 131) – uloží sa len closingFair/closingAt
+  // do čerstvo načítaného tipu, aby sa neprepísalo nič iné (napr. poslanie do Telegramu v tej istej chvíli).
+  const withClose = changed.filter((p) => p.closingFair);
+  if (withClose.length) {
+    const fresh = new Map((await listPicksRaw("pending")).map((x) => [x.id, x] as const));
+    const upd = withClose.map((p): TiprexPick | null => { const x = fresh.get(p.id); return x && x.status === "pending" ? { ...x, closingFair: p.closingFair, closingAt: p.closingAt } : null; }).filter((x): x is TiprexPick => !!x);
+    await savePicks("pending", upd);
+  }
   // 19. 11. 2026 (Michal: „nevieš zistiť, či by prešli“): tipy z doby pred novými pravidlami, ktorých zápas sa začal skôr,
   // než prebehla kontrola – dopočíta sa z posledných predzápasových kurzov priamo z API (každý zápas raz).
   const old = (await listPicks("pending")).concat(await listPicks("done").catch(() => [] as TiprexPick[]))
