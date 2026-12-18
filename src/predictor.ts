@@ -300,7 +300,7 @@ const FOULS_H2H_MIN = 3;
 /** 14. 12. 2026 (Michal): fauly v zápase LEN z priemeru aspoň 5 posledných vzájomných zápasov × rozhodca (bez ligy, bez zmiešania). */
 const FOULS_MATCH_H2H_MIN = 5;
 /** 14. 12. 2026 (Michal): model sám hranice faulov (±1,5 od odhadu) nevymýšľa – hranicu a kurzy zadáva Michal zo stávkovky. Návrat: true. */
-const FOUL_AUTO_LINES = false;
+const FOUL_AUTO_LINES = true; // 18. 12. 2026 (Michal): ako predtým – tip na fauly, ktorý prejde, ide Pre klientov s okienkom na hranicu a kurzy
 /** 14. 12. 2026 (Michal): ani pri držaní lopty model hranice nevymýšľa. Návrat: true (a odhad cez blendH2H). */
 const POSS_AUTO_LINES = false;
 /** 7. 12. 2026 (Michal): vzájomné vs. liga – pri rozdiele nad 4 fauly sa odhad zmieša 50/50. */
