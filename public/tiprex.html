@@ -63,7 +63,7 @@ td.num, th.num { text-align: right; }
 .daytabs button, .send { font: 600 14px var(--body, inherit); border-radius: 999px; padding: 8px 16px; cursor: pointer; border: 1px solid var(--line); background: transparent; color: var(--text); }
 .daytabs button.on { background: var(--gold); color: #14110C; border-color: var(--gold); }
 .daytabs button.on .muted { color: #4A443B !important; }
-.daytabs select { font: inherit; font-size: 14px; font-weight: 600; border-radius: 999px; padding: 8px 14px; border: 1px solid var(--line); background: var(--section, #14120F); color: var(--text); min-width: 230px; }
+.daytabs select, .daytabs input[type=date] { color-scheme: dark;  font: inherit; font-size: 14px; font-weight: 600; border-radius: 999px; padding: 8px 14px; border: 1px solid var(--line); background: var(--section, #14120F); color: var(--text); min-width: 230px; }
 .daytabs button:disabled { opacity: .35; cursor: default; }
 .match { border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; margin-bottom: 10px; }
 .match .mh { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 8px; }
@@ -110,6 +110,7 @@ td.num, th.num { text-align: right; }
     <p class="muted small" style="margin:-4px 0 12px">Obrázok s výsledkami za týždeň (pondelok – nedeľa) alebo mesiac – po anglicky, ako príspevok aj príbeh, s popisom. Rátajú sa len vyhodnotené tipy, vklad 1 jednotka na tip.</p>
     <div class="daytabs"><select id="wkSel" aria-label="Týždeň"></select><button class="send" data-st="w">📊 Týždeň – obrázok</button></div>
     <div class="daytabs"><select id="moSel" aria-label="Mesiac"></select><button class="send" data-st="m">📊 Mesiac – obrázok</button></div>
+    <div class="daytabs"><input type="date" id="rgFrom" aria-label="Od"><input type="date" id="rgTo" aria-label="Do"><button class="send" data-st="r">📊 Obdobie – obrázok</button></div>
   </section>
   <section class="panel" id="bankPanel"><iframe id="bankFrame" src="/bank?src=tiprex&amp;embed=1" title="Virtuálny bank TIPRION" style="width:100%;border:0;display:block;min-height:420px;background:transparent"></iframe></section>
   <script>window.addEventListener("message", (e) => { if (e.origin === location.origin && e.data && e.data.bankHeight) document.getElementById("bankFrame").style.height = e.data.bankHeight + "px"; });</script>
@@ -257,7 +258,13 @@ const IG = (() => {
   const pageSizes = (n) => { if (n <= 5) return n ? [n] : []; const r = n % 5, k = Math.ceil(n / 5); if (!r || r >= 3) return [...Array(k - 1).fill(5), r || 5]; const m = n - 3, p = k - 1, b = Math.floor(m / p), e = m % p; return [...Array.from({ length: p }, (_, i) => b + (i < e ? 1 : 0)), 3]; }; // Michal 21:40: 3 – 5 tipov na obrázok, väčšie počty vpredu (6 = 3+3, 11 = 4+4+3, 26 = 5+5+5+4+4+3)
   // 9. 12. 2026 (Michal): pri mesiaci namiesto zápasov dni – zisk/strata dňa v jednotkách, najviac 8 dní na obrázok
   const daysIn = (from, to) => { const m = new Map(); settledIn(from, to).forEach((p) => { const k = skKey(new Date(p.matchDate)); if (!m.has(k)) m.set(k, []); m.get(k).push(p); }); return [...m.entries()].map(([k, l]) => ({ day: k, ...sumOf(l) })); };
-  const itemsOf = (per) => per.kind === "m" ? daysIn(per.from, per.to) : settledIn(per.from, per.to);
+  // 18. 12. 2026 (Michal): vlastné obdobie (prvý mesiac 18. 11. – 18. 12.) – po 1. obrázku riadky po týždňoch (Po – Ne, orezané na obdobie)
+  const weeksIn = (from, to) => { const MO = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"], m = new Map();
+    settledIn(from, to).forEach((p) => { const k = skKey(new Date(p.matchDate)), t = new Date(k + "T12:00:00Z"); t.setUTCDate(t.getUTCDate() - (t.getUTCDay() + 6) % 7); const mon = t.toISOString().slice(0, 10); if (!m.has(mon)) m.set(mon, []); m.get(mon).push(p); });
+    return [...m.entries()].sort().map(([mon, l]) => { const e = new Date(mon + "T12:00:00Z"); e.setUTCDate(e.getUTCDate() + 6); let a = mon < from ? from : mon, b = e.toISOString().slice(0, 10); if (b > to) b = to;
+      const [, am, ad] = a.split("-").map(Number), [, bm, bd] = b.split("-").map(Number);
+      return { day: a, label: a === b ? `${ad} ${MO[am - 1]}` : am === bm ? `${ad}–${bd} ${MO[bm - 1]}` : `${ad} ${MO[am - 1]} – ${bd} ${MO[bm - 1]}`, ...sumOf(l) }; }); };
+  const itemsOf = (per) => per.kind === "m" ? daysIn(per.from, per.to) : per.kind === "r" ? weeksIn(per.from, per.to) : settledIn(per.from, per.to);
   const sizesOf = (per, n) => pageSizes(n); // 9. 12. 21:42 (Michal): aj dni po 3 – 5 ako tipy
   const statsPages = (per) => 1 + sizesOf(per, itemsOf(per).length).length; // 8. 12. 2026 (Michal): 1. obrázok len štatistiky, potom po 5 tipov
   function bgStars(ctx, W, H, story) {
@@ -307,7 +314,7 @@ const IG = (() => {
       const cy = y + i * (h + gap), pos = d.profit > 0.001, neg = d.profit < -0.001;
       rr(ctx, 80, cy, W - 160, h, 22); ctx.fillStyle = pos ? "rgba(46,170,105,.16)" : neg ? "rgba(214,64,52,.16)" : "#141416"; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = pos ? "rgba(74,222,155,.55)" : neg ? "rgba(255,122,107,.55)" : "rgba(227,194,122,.3)"; ctx.stroke();
       ctx.textAlign = "right"; ctx.font = `800 ${story ? 52 : 46}px Sora`; ctx.fillStyle = pos ? "#4ADE9B" : neg ? "#FF7A6B" : "#A6A39B"; ctx.fillText(u(d.profit), W - 115, cy + h / 2 + 14);
-      ctx.textAlign = "left"; const dt = new Date(d.day + "T12:00:00Z").toLocaleDateString("en-GB", { timeZone: "UTC", weekday: "short", day: "numeric", month: "short" });
+      ctx.textAlign = "left"; const dt = d.label || new Date(d.day + "T12:00:00Z").toLocaleDateString("en-GB", { timeZone: "UTC", weekday: "short", day: "numeric", month: "short" });
       ctx.font = `800 ${story ? 44 : 40}px Sora`; ctx.fillStyle = "#F5F3EE"; ctx.fillText(dt, 115, cy + h / 2 - (story ? 8 : 6));
       ctx.font = `500 ${story ? 30 : 27}px Figtree`; ctx.fillStyle = "#A6A39B"; ctx.fillText(`${d.n} ${d.n === 1 ? "tip" : "tips"}  ·  ${d.won} - ${d.lost}${d.voids ? `  ·  ${d.voids} void` : ""}`, 115, cy + h / 2 + (story ? 42 : 36));
     });
@@ -344,7 +351,7 @@ const IG = (() => {
       if (crest) ctx.drawImage(crest, W / 2 - cs / 2, y, cs, cs);
       y += cs + (story ? 110 : 95); pill(ctx, W, per.title, y);
       ctx.textAlign = "center"; ctx.fillStyle = "#C9C6BD"; ctx.font = "500 30px Figtree"; ctx.fillText(per.label, W / 2, y + 56);
-      if (per.kind === "m") {
+      if (per.kind === "m" || per.kind === "r") {
         const dh = L.cardH, dg = L.gap, y0 = L.yL + (5 - rows.length) * (dh + dg) / 2;
         dayCards(ctx, W, rows, y0, dh, dg, story);
         const yy = y0 + rows.length * (dh + dg) + 30; ctx.textAlign = "center"; ctx.fillStyle = "#8C897F"; ctx.font = "600 24px Figtree";
@@ -364,7 +371,7 @@ const IG = (() => {
   }
   function statsCaption(per) {
     const s = sumOf(settledIn(per.from, per.to));
-    return [`📊 TIPRION · ${per.kind === "w" ? "Weekly" : "Monthly"} results`, `🗓 ${per.label}`, "", `✅ ${s.won} won · ❌ ${s.lost} lost${s.voids ? ` · ↺ ${s.voids} void` : ""}`, `💰 Profit: ${u(s.profit)} (1 unit per tip)`, `🎯 Win rate: ${s.won + s.lost ? s.rate : 0}% · Avg odds: ${s.avg.toFixed(2)}`, "", "Every tip, win or loss, is public 👉 tiprion.com", "18+ · Bet responsibly.", "", "#tiprion #football #footballstats #matchanalysis #soccerstats"].join("\n");
+    return [`📊 TIPRION · ${per.kind === "r" ? per.capTitle : per.kind === "w" ? "Weekly results" : "Monthly results"}`, `🗓 ${per.label}`, "", `✅ ${s.won} won · ❌ ${s.lost} lost${s.voids ? ` · ↺ ${s.voids} void` : ""}`, `💰 Profit: ${u(s.profit)} (1 unit per tip)`, `🎯 Win rate: ${s.won + s.lost ? s.rate : 0}% · Avg odds: ${s.avg.toFixed(2)}`, "", "Every tip, win or loss, is public 👉 tiprion.com", "18+ · Bet responsibly.", "", "#tiprion #football #footballstats #matchanalysis #soccerstats"].join("\n");
   }
   // 8. 12. 2026: všetky obrázky dňa naraz – v telefóne cez Zdieľať (uloží do Fotiek), inak ZIP
   const crcT = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
@@ -452,7 +459,7 @@ const IG = (() => {
     m.hidden = false; await show();
   }
   const open = (p) => openGen({ draw: (story) => draw(p, story), caption: () => caption(p), tgText: () => tgText(p), name: `tiprion-${slug(p.homeTeam + "-" + p.awayTeam)}` });
-  const openStats = (per) => openGen({ pages: (story) => statsPages(per, story), draw: (story, page) => drawStats(per, story, page), caption: () => statsCaption(per), tgTail: per.kind === "m" ? "👇 Day by day below" : "👇 All settled tips below", name: `tiprion-${per.kind === "w" ? "tyzden" : "mesiac"}-${per.from}` });
+  const openStats = (per) => openGen({ pages: (story) => statsPages(per, story), draw: (story, page) => drawStats(per, story, page), caption: () => statsCaption(per), tgTail: per.kind === "m" ? "👇 Day by day below" : per.kind === "r" ? "👇 Week by week below" : "👇 All settled tips below", name: `tiprion-${per.kind === "w" ? "tyzden" : per.kind === "r" ? "obdobie" : "mesiac"}-${per.from}${per.kind === "r" ? "-" + per.to : ""}` });
   document.addEventListener("click", (e) => { if (e.target.id === "igModal" || e.target.id === "igClose") document.getElementById("igModal").hidden = true; });
   return { open, draw, caption, openStats, bulk, tgText };
 })();
@@ -629,9 +636,17 @@ async function loadTg() {
   }
   document.getElementById("wkSel").innerHTML = weeks.map((w, i) => `<option value="${i}">${w.sk}</option>`).join("");
   document.getElementById("moSel").innerHTML = months.map((w, i) => `<option value="${i}">${w.sk}</option>`).join("");
+  const rf = document.getElementById("rgFrom"), rt = document.getElementById("rgTo"); rf.min = rt.min = START; rf.max = rt.max = today; rf.value = START; rt.value = today < "2026-12-18" ? today : "2026-12-18";
   document.querySelectorAll("#statsPanel [data-st]").forEach((b) => b.onclick = () => {
     if (!LAST) return alert("Dáta sa ešte načítavajú, skús o chvíľu.");
-    const per = b.dataset.st === "w" ? weeks[+document.getElementById("wkSel").value] : months[+document.getElementById("moSel").value];
+    let per;
+    if (b.dataset.st === "r") {
+      const a = document.getElementById("rgFrom").value, z = document.getElementById("rgTo").value;
+      if (!a || !z || a > z) return alert("Vyber správne obdobie (od – do).");
+      const [ay, am, ad] = a.split("-").map(Number), [zy, zm, zd] = z.split("-").map(Number);
+      const first = a === START && z === "2026-12-18"; // 18. 12. 2026 (Michal): prvý mesiac od spustenia
+      per = { kind: "r", from: a, to: z, title: first ? "FIRST MONTH" : "RESULTS", capTitle: first ? "First month results" : "Results", label: `${ad} ${MON[am - 1]}${ay !== zy ? " " + ay : ""} – ${zd} ${MON[zm - 1]} ${zy}` };
+    } else per = b.dataset.st === "w" ? weeks[+document.getElementById("wkSel").value] : months[+document.getElementById("moSel").value];
     IG.openStats(per);
   });
 })();
