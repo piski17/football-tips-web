@@ -1927,6 +1927,7 @@ let dayTipsTime = "";
 let dayTipsPlayed = false;
 // Fauly len v top 5 ligách (predictor.ts FOULS_ONLY_LEAGUE_IDS).
 const FOUL_EST_LEAGUES = [39, 140, 135, 78, 61];
+const FOUL_EST_ON = false; // 18. 12. 2026 (Michal): skupina „Fauly – zadaj hranicu“ vypnutá; návrat: true
 // Držanie lopty len PL, Bundesliga, La Liga, Serie A (predictor.ts POSSESSION_LEAGUE_IDS).
 const POSS_EST_LEAGUES = [39, 78, 140, 135];
 // 15. 12. 2026 22:05 (Michal): držanie lopty z projektu odstránené (model ho preceňoval: čakal 79 %, vyšlo 67 – 71 %). Návrat: true.
@@ -2019,7 +2020,7 @@ async function showDayTips() {
   items.sort((a, b) => b.bet.probability - a.bet.probability);
   // 14. 12. 2026 (Michal): fauly – model hranice nevymýšľa, len odhad (priemer aspoň 5 vzájomných × rozhodca).
   // Pri každom zápase top 5 líg s odhadom je riadok s okienkom na hranicu a kurzy zo stávkovky.
-  for (const r of analyzedRs) {
+  for (const r of FOUL_EST_ON ? analyzedRs : []) { // 18. 12. 2026 (Michal): neprešlý tip na fauly sa nezobrazuje ani dole (ako ostatné tipy)
     const m = (r.lineModels || []).find((x) => x.market === "Fauly");
     if (!m || !Number.isFinite(m.mean) || !FOUL_EST_LEAGUES.includes(Number(r.fixture?.league?.id))) continue;
     if (items.some((x) => x.r === r && x.bet.market === "Fauly")) continue;
