@@ -1582,7 +1582,7 @@ function bookLineMarkets(r, market) {
   if (market.startsWith("Držanie lopty")) return r.possession ? ["Držanie lopty domácich", "Držanie lopty hostí"] : [market];
   const have = new Set((r.lineModels || []).map((m) => m.market));
   const base = market.replace(/ (domácich|hostí|v [12]\. polčase)$/, "");
-  const list = (/^(Rohy|Karty|Strely na bránu|Fauly)$/.test(base) ? [base, `${base} domácich`, `${base} hostí`] : [base]).filter((m) => have.has(m)); // 22. 11. 19:58: rohy a karty aj tímy
+  const list = (/^(Rohy|Karty|Strely na bránu)$/.test(base) ? [base, `${base} domácich`, `${base} hostí`] : [base]).filter((m) => have.has(m)); // 22. 11. 19:58: rohy a karty aj tímy
   return list.length ? list : [market];
 }
 function bookLineMarketLabel(r, m) {
@@ -1594,6 +1594,7 @@ function bookLineHtml(i, bet, r) {
   const poss = (bet.market || "").startsWith("Držanie lopty");
   const hcp = HCP_BOOK.test(bet.market || "");
   const pass = r ? passLinesHtml(r, bet.market) : "";
+  // 19. 12. 2026 (Michal): fauly len v zápase (fauly domácich / hostí z ponuky preč).
   // 21. 11. 2026 (Michal): v každom riadku sa dá vybrať trh – fauly v zápase / domácich / hostí, držanie domácich / hostí.
   const mkts = r ? bookLineMarkets(r, bet.market) : [bet.market];
   return `<div class="bookline" data-bl="${i}">
@@ -3989,7 +3990,7 @@ function openEditTip(tip) {
 }
 
 // ---- Doplnenie odohraného tipu (tip poslaný klientom, ktorý v TipRadare chýba) ----
-const MANUAL_MARKETS = ["Góly", "Góly domácich", "Góly hostí", "Rohy", "Rohy domácich", "Rohy hostí", "Karty", "Karty domácich", "Karty hostí", "Strely na bránu", "Strely na bránu domácich", "Strely na bránu hostí", "Fauly", "Fauly domácich", "Fauly hostí", "Góly v 1. polčase", "Góly v 2. polčase", "Karty v 1. polčase", "Karty v 2. polčase", "Vyššie držanie lopty"];
+const MANUAL_MARKETS = ["Góly", "Góly domácich", "Góly hostí", "Rohy", "Rohy domácich", "Rohy hostí", "Karty", "Karty domácich", "Karty hostí", "Strely na bránu", "Strely na bránu domácich", "Strely na bránu hostí", "Fauly", "Góly v 1. polčase", "Góly v 2. polčase", "Karty v 1. polčase", "Karty v 2. polčase", "Vyššie držanie lopty"];
 let manualLastDate = "";
 
 /** Pravidlá odporúčaného tipu pre ručne doplnený tip – vráti dôvod zamietnutia alebo "". */
