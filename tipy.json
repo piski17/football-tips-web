@@ -1,11 +1,11 @@
 {
- "updated": "2026-12-18T13:14:09.632Z",
+ "updated": "2026-12-19T12:41:14.969Z",
  "summary": {
-  "tips": 214,
-  "won": 157,
+  "tips": 216,
+  "won": 159,
   "lost": 57,
   "void": 0,
-  "profit": 37.51
+  "profit": 38.85
  },
  "tips": [
   {
@@ -1933,6 +1933,24 @@
    "score": "2:0",
    "status": "won",
    "profit": 0.57
+  },
+  {
+   "day": "2026-12-18",
+   "match": "Lecce – Inter Miláno",
+   "bet": "Handicap – rohy: Lecce +3,5",
+   "odds": 1.6,
+   "score": "1:5",
+   "status": "won",
+   "profit": 0.6
+  },
+  {
+   "day": "2026-12-18",
+   "match": "Kasımpaşa – Fenerbahçe Istanbul",
+   "bet": "Handicap: Kasımpaşa +1,5",
+   "odds": 1.74,
+   "score": "0:0",
+   "status": "won",
+   "profit": 0.74
   }
  ]
 }

@@ -1,17 +1,19 @@
 # TipRadar – história všetkých tipov
 
-Automatická záloha z tipradar.eu · naposledy aktualizované **18. 12. 2026 14:14:09**
+Automatická záloha z tipradar.eu · naposledy aktualizované **19. 12. 2026 13:41:14**
 
 | Tipov | Vyšlo | Nevyšlo | Vrátené | Úspešnosť | Zisk |
 |---|---|---|---|---|---|
-| 214 | 157 | 57 | 0 | 73 % | **+37,51 j.** |
+| 216 | 159 | 57 | 0 | 74 % | **+38,85 j.** |
 
 Zisk je v jednotkách (1 jednotka = vklad na jeden tip). Súbory: [tipy.csv](tipy.csv) (Excel) · [tipy.json](tipy.json)
 
-## december 2026 · 64 tipov · 44 vyšlo · +9,50 j.
+## december 2026 · 66 tipov · 46 vyšlo · +10,84 j.
 
 | Deň | Zápas | Tip | Kurz | Skóre | Výsledok | Zisk |
 |---|---|---|---|---|---|---|
+| 18. 12. 2026 | Kasımpaşa – Fenerbahçe Istanbul | Handicap: Kasımpaşa +1,5 | 1,74 | 0:0 | ✅ vyšiel | +0,74 |
+| 18. 12. 2026 | Lecce – Inter Miláno | Handicap – rohy: Lecce +3,5 | 1,60 | 1:5 | ✅ vyšiel | +0,60 |
 | 14. 12. 2026 | Hull City – Tottenham | Handicap – rohy: Tottenham +1 | 1,57 | 2:0 | ✅ vyšiel | +0,57 |
 | 13. 12. 2026 | Atlético Madrid – Valencia CF | Fauly: Pod 23,5 | 1,74 | 2:2 | ❌ nevyšiel | -1,00 |
 | 13. 12. 2026 | FC Groningen – Feyenoord Rotterdam | Rohy: Pod 10,5 | 1,59 | 6:5 | ✅ vyšiel | +0,59 |
