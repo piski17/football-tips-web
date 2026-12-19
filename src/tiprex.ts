@@ -6,7 +6,6 @@ import { scannedFixtures, isTopBook, FixtureOdds, fetchFixtureOdds } from "./sur
 import { findOdds, marketProbabilityDetail, MarketOdds } from "./oddsMatcher";
 import { settleFixtureBets } from "./tipEvaluator";
 import { COUNTRY_NAME_SK } from "./teamNamesSk";
-import { notifyAdmin } from "./telegram";
 
 // TIPREX (18. 11. 2026, Michal: „nový projekt vyhodnocovania stávok pre zahraničný trh, nie to isté ako TipRadar,
 // špeciálny model, kurzy od 1,70, viac tipov denne“). Samostatný model (názov TIPREX = tip + rex, kráľ tipov, Michal 18. 11.; pracovne VERDIQ).
@@ -447,19 +446,24 @@ export async function tiprexTestAlert(): Promise<boolean> {
 
 /** 7. 12. 2026 (Michal „prečo TipRadaru“): upozornenie posiela bot TIPRION do Michalovho súkromného chatu
  *  (TELEGRAM_ADMIN_CHAT_ID – ID používateľa je rovnaké pre všetkých botov; Michal musí v @TiprionBot stlačiť Štart).
- *  Keď to nejde, záloha cez bota TipRadaru. */
-async function tiprionAlert(text: string, strict = false): Promise<boolean> {
+ *  19. 12. 2026 (Michal „prečo mi chodia do bota TipRadar aj tipy pre tiprion“): záloha cez bota TipRadaru ZRUŠENÁ –
+ *  správy TIPRION idú LEN cez bota TIPRION; keď to nejde, nepošle sa nič (chyba sa zapíše do logu). */
+export async function tiprionAlert(text: string, strict = false): Promise<boolean> {
   const admin = process.env.TELEGRAM_ADMIN_CHAT_ID;
-  if (process.env.TIPRION_TELEGRAM_BOT_TOKEN && admin) {
-    try { await tgApi("sendMessage", { chat_id: admin, text, parse_mode: "HTML", disable_web_page_preview: true }); return true; }
-    catch (e: any) {
-      if (strict) {
-        let bot = "bota TIPRION"; try { const me = await tgApi("getMe"); if (me?.username) bot = "@" + me.username; } catch { /* nič */ }
-        throw new Error(`Bot ${bot} ti ešte nemôže písať – otvor ho v Telegrame a stlač Štart (Start), potom skús znova.`);
-      }
-    }
+  if (!process.env.TIPRION_TELEGRAM_BOT_TOKEN || !admin) {
+    if (strict) throw new Error("V Renderi chýba TIPRION_TELEGRAM_BOT_TOKEN alebo TELEGRAM_ADMIN_CHAT_ID.");
+    console.warn("[TIPRION] upozornenie neodoslané – chýba TIPRION_TELEGRAM_BOT_TOKEN alebo TELEGRAM_ADMIN_CHAT_ID");
+    return false;
   }
-  return notifyAdmin(text);
+  try { await tgApi("sendMessage", { chat_id: admin, text, parse_mode: "HTML", disable_web_page_preview: true }); return true; }
+  catch (e: any) {
+    if (strict) {
+      let bot = "bota TIPRION"; try { const me = await tgApi("getMe"); if (me?.username) bot = "@" + me.username; } catch { /* nič */ }
+      throw new Error(`Bot ${bot} ti ešte nemôže písať – otvor ho v Telegrame a stlač Štart (Start), potom skús znova.`);
+    }
+    console.warn("[TIPRION] upozornenie neodoslané:", e?.message);
+    return false;
+  }
 }
 
 /** Pravidlá výberu (od 19. 11. 2026 20:23): vráti dôvod vyradenia, alebo null keď tip prejde. */

@@ -14,7 +14,7 @@ import { getDay, getAllDays, setDay } from "./dailyStore";
 import { saveSlip, deleteSlip, listSlipIds, getSlipImage, MAX_SLIP_CHARS } from "./slipStore";
 import { recordMarketPredictions, settleMarketPredictions, marketSummary } from "./marketTracker";
 import { snapshotOpeningOdds } from "./oddsMove";
-import { tiprexTestAlert, sendTiprexPick, sendTiprexFree, tiprionTelegramStatus, tiprionTelegramConnect, recordTiprexPicks, updateTiprexClosing, settleTiprex, resettleTiprexCardsOnce, fixBahiaCoritibaOnce, tiprexSummary, tiprexBankPicks, tiprexPublicStats, addTiprexWaitlist, tiprexWaitlistCount } from "./tiprex";
+import { tiprexTestAlert, tiprionAlert, sendTiprexPick, sendTiprexFree, tiprionTelegramStatus, tiprionTelegramConnect, recordTiprexPicks, updateTiprexClosing, settleTiprex, resettleTiprexCardsOnce, fixBahiaCoritibaOnce, tiprexSummary, tiprexBankPicks, tiprexPublicStats, addTiprexWaitlist, tiprexWaitlistCount } from "./tiprex";
 import { scanSurebets, computeSurebets, fixtureResult, topBooksPresent, TOP_BOOKS, surebetStatus, surebetLog, getMyBooks, setMyBooks, startSurebetScanner, setOnScan } from "./surebets";
 import { recordAutoFixture, listAuto, listAutoFixtures, autoFixtureDone, updateAuto, pruneAuto, AutoEntry } from "./autoStore";
 import "dotenv/config";
@@ -378,7 +378,7 @@ app.post("/api/tiprex-public/waitlist", express.json({ limit: "5kb" }), async (r
     if (isNew) {
       const n = await tiprexWaitlistCount().catch(() => 0);
       const esc = (v: string) => v.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-      void notifyAdmin(`⭐ <b>TIPRION – nový záujemca</b>\n${esc(email)}${b.telegram ? `\nTelegram: ${esc(String(b.telegram).slice(0, 64))}` : ""}${b.country ? `\nKrajina: ${esc(String(b.country).slice(0, 64))}` : ""}\n\nV poradovníku spolu: ${n}`).catch(() => {});
+      void tiprionAlert(`⭐ <b>TIPRION – nový záujemca</b>\n${esc(email)}${b.telegram ? `\nTelegram: ${esc(String(b.telegram).slice(0, 64))}` : ""}${b.country ? `\nKrajina: ${esc(String(b.country).slice(0, 64))}` : ""}\n\nV poradovníku spolu: ${n}`).catch(() => {});
     }
     res.json({ ok: true, already: !isNew });
   } catch {
@@ -2500,7 +2500,7 @@ app.get("/api/tiprex/telegram", async (_req, res) => { // 7. 12. 2026: vlastný 
   try { res.json(await tiprionTelegramStatus()); } catch (err: any) { res.status(500).json({ error: err?.message }); }
 });
 app.post("/api/tiprex/telegram/test-alert", async (_req, res) => { // 7. 12. 2026: skúšobné upozornenie Michalovi
-  try { const ok = await tiprexTestAlert(); if (!ok) throw new Error("Upozornenie sa nepodarilo poslať (bot TipRadaru / TELEGRAM_ADMIN_CHAT_ID)."); res.json({ ok }); } catch (err: any) { res.status(400).json({ error: err?.message || "Nepodarilo sa." }); }
+  try { const ok = await tiprexTestAlert(); if (!ok) throw new Error("Upozornenie sa nepodarilo poslať (bot TIPRION / TELEGRAM_ADMIN_CHAT_ID)."); res.json({ ok }); } catch (err: any) { res.status(400).json({ error: err?.message || "Nepodarilo sa." }); }
 });
 app.post("/api/tiprex/telegram/connect", async (_req, res) => {
   try { res.json({ ok: true, chat: await tiprionTelegramConnect() }); } catch (err: any) { res.status(400).json({ error: err?.message || "Nepodarilo sa." }); }
