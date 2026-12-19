@@ -886,6 +886,58 @@ export async function sendTiprexPick(id: string, imageDataUrl?: string, tipNo?: 
 // 12. 12. 2026 (Michal): verejná skupina TIPRION Free (t.me/tiprion) – ten istý text ako do VIP, BEZ obrázka,
 // posiela sa LEN po kliknutí v app.tiprion.com (nič automaticky). Bot @TiprionBot musí byť v skupine správca.
 const freeChat = (): string => process.env.TIPRION_FREE_CHAT_ID || "@tiprion";
+// 19. 12. 2026 (Michal, karta „Jeden album za deň“): do TIPRION Free večer jedna správa – album obrázkov výsledkov dňa
+// (po 10 v jednom albume, Telegram viac nedovolí) a pod prvým albumom súhrn dňa. Len po kliknutí v app.tiprion.com.
+export async function sendTiprexFreeAlbum(items: { id: string; image: string; tipNo?: number }[]): Promise<TiprexPick[]> {
+  const token = tgToken();
+  if (!token) throw new Error("Na serveri chýba token bota.");
+  if (!items.length) throw new Error("Žiadne výsledky na poslanie.");
+  if (items.length > 30) throw new Error("Naraz najviac 30 výsledkov.");
+  const found: { b: Bucket; p: TiprexPick; img: { mime: string; b64: string } }[] = [];
+  for (const it of items) {
+    const f = await findPick(String(it.id));
+    if (!f) throw new Error("Tip sa nenašiel.");
+    if (!(f.p.status === "won" || f.p.status === "lost" || f.p.status === "void")) throw new Error(`${f.p.homeTeam} – ${f.p.awayTeam}: tip ešte nie je vyhodnotený.`);
+    const m = /^data:image\/(png|jpeg);base64,(.+)$/.exec(String(it.image || ""));
+    if (!m) throw new Error("Chýba obrázok výsledku.");
+    if (it.tipNo && it.tipNo > 0 && it.tipNo < 100) f.p.tipNo = Math.round(it.tipNo);
+    found.push({ ...f, img: { mime: `image/${m[1]}`, b64: m[2] } });
+  }
+  const ps = found.map((x) => x.p);
+  const won = ps.filter((p) => p.status === "won").length, lost = ps.filter((p) => p.status === "lost").length, voids = ps.length - won - lost;
+  const profit = ps.reduce((a, p) => a + (p.status === "won" ? p.odds - 1 : p.status === "lost" ? -1 : 0), 0);
+  const u = (x: number) => (x > 0.004 ? "+" : x < -0.004 ? "−" : "") + Math.abs(x).toFixed(2) + "u";
+  const e = (x: string) => String(x ?? "").replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c] as string));
+  const dt = new Date(ps[0].matchDate).toLocaleDateString("en-GB", { timeZone: "Europe/Bratislava", weekday: "short", day: "numeric", month: "short" }).replace(",", "");
+  const head = [`📊 <b>TIPRION · Results ${dt}</b>`, "", `✅ ${won} won · ❌ ${lost} lost${voids ? ` · ↺ ${voids} void` : ""}`, `💰 Day: <b>${u(profit)}</b> (1 unit per tip)`, ""];
+  const lines = ps.map((p) => `${p.status === "won" ? "✅" : p.status === "lost" ? "❌" : "↺"} ${e(p.homeTeam)} – ${e(p.awayTeam)} · ${e(marketEn(p.market))}: ${e(selectionEn(p.selection, p.homeTeam, p.awayTeam))} @ ${p.odds.toFixed(2)}`);
+  const tail = ["", "⚡ Live tips before kick-off on X 👉 x.com/tiprion", "🌐 tiprion.com"];
+  let caption = [...head, ...lines, ...tail].join("\n");
+  if (caption.replace(/<[^>]+>/g, "").length > 1000) caption = [...head.slice(0, -1), ...tail].join("\n"); // Telegram: popis najviac 1024 znakov
+  try {
+    for (let i = 0; i < found.length; i += 10) {
+      const chunk = found.slice(i, i + 10), fd = new FormData();
+      fd.append("chat_id", freeChat());
+      if (chunk.length === 1) {
+        if (i === 0) { fd.append("caption", caption); fd.append("parse_mode", "HTML"); }
+        fd.append("photo", new Blob([Buffer.from(chunk[0].img.b64, "base64")], { type: chunk[0].img.mime }), "tiprion-result-1.jpg");
+        await axios.post(`https://api.telegram.org/bot${token}/sendPhoto`, fd, { timeout: 60000 });
+      } else {
+        fd.append("media", JSON.stringify(chunk.map((x, k) => ({ type: "photo", media: `attach://p${k}`, ...(i === 0 && k === 0 ? { caption, parse_mode: "HTML" } : {}) }))));
+        chunk.forEach((x, k) => fd.append(`p${k}`, new Blob([Buffer.from(x.img.b64, "base64")], { type: x.img.mime }), `tiprion-result-${i + k + 1}.jpg`));
+        await axios.post(`https://api.telegram.org/bot${token}/sendMediaGroup`, fd, { timeout: 60000 });
+      }
+    }
+  } catch (err: any) {
+    const d = err?.response?.data?.description || err?.message || "neznáma chyba";
+    throw new Error(/chat not found|not enough rights|have no rights|not a member|kicked/i.test(d)
+      ? "Bot @TiprionBot nemôže písať do kanála TIPRION Free. Pridaj ho do kanála ako správcu (právo uverejňovať správy) a skús znova. (" + d + ")"
+      : "Telegram správu neprijal: " + d);
+  }
+  const at = new Date().toISOString();
+  for (const b of ["pending", "done"] as Bucket[]) { const l = found.filter((x) => x.b === b).map((x) => { x.p.freeResultSentAt = at; return x.p; }); if (l.length) await savePicks(b, l); }
+  return ps;
+}
 export async function sendTiprexFree(id: string, asTip = false, tipNo?: number): Promise<TiprexPick> {
   const token = tgToken();
   if (!token) throw new Error("Na serveri chýba token bota.");

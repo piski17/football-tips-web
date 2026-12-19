@@ -531,7 +531,7 @@ function renderToday() {
   // 8. 12. 2026 (Michal): všetky obrázky dňa naraz (príspevky / príbehy)
   // 9. 12. 2026 (Michal): pri vyhodnotených tipoch aj obrázky tipov (ako pred zápasom)
   const anySettled = list.some((p) => ["won", "lost", "void"].includes(p.status));
-  const freeAll = list.length ? `<div class="tipbtns bulkbar"><button class="igb free" data-freeall="tip">💬 Free: poslať všetky tipy dňa</button>${anySettled ? `<button class="igb free" data-freeall="res">💬 Free: poslať všetky výsledky dňa</button>` : ""}</div>` : "";
+  const freeAll = list.length ? `<div class="tipbtns bulkbar"><button class="igb free" data-freeall="tip">💬 Free: poslať všetky tipy dňa</button>${anySettled ? `<button class="igb free" data-freealbum="1">📸 Free: album výsledkov dňa</button><button class="igb free" data-freeall="res">💬 Free: všetky výsledky dňa (text)</button>` : ""}</div>` : "";
   if (html) html = freeAll + `<div class="tipbtns bulkbar"><button class="igb" data-bulk="post" data-label="📦 Všetky obrázky dňa – príspevky">📦 Všetky obrázky dňa – príspevky</button><button class="igb" data-bulk="story" data-label="📦 Všetky obrázky dňa – príbehy">📦 Všetky obrázky dňa – príbehy</button></div>` +
     (anySettled ? `<div class="tipbtns bulkbar"><button class="igb" data-bulk="post" data-astip="1" data-label="📦 Tipy dňa (pred zápasom) – príspevky">📦 Tipy dňa (pred zápasom) – príspevky</button><button class="igb" data-bulk="story" data-astip="1" data-label="📦 Tipy dňa (pred zápasom) – príbehy">📦 Tipy dňa (pred zápasom) – príbehy</button></div>` : "") + html;
   if (!html) html = `<p class="muted">${DAY === 0 ? "Dnes zatiaľ žiadny tip. Tipy pribúdajú asi hodinu pred výkopom." : DAY > 0 ? "Na zajtra ešte nie sú tipy – vyberajú sa asi hodinu pred výkopom." : "V tento deň nebol žiadny tip."}</p>`;
@@ -562,6 +562,23 @@ function renderToday() {
     try { for (let i = 0; i < sel.length; i++) { b.textContent = `Posielam ${i + 1}/${sel.length}…`; await sendFree(sel[i], kind); await new Promise((r) => setTimeout(r, 1200)); } }
     catch (err) { alert(err.message); }
     renderToday();
+  });
+  // 19. 12. 2026 (Michal, karta „Jeden album za deň“): večer jedna správa do TIPRION Free – obrázky výsledkov dňa ako album + súhrn dňa
+  document.querySelectorAll("#todayList [data-freealbum]").forEach((b) => b.onclick = async () => {
+    const sel = list.filter((p) => ["won", "lost", "void"].includes(p.status));
+    if (!sel.length) return alert("V tento deň ešte nie je vyhodnotený žiadny tip.");
+    const pend = list.length - sel.length, again = sel.some((p) => p.freeResultSentAt);
+    if (!confirm(`Poslať do TIPRION Free album ${sel.length} ${sel.length === 1 ? "výsledku" : "výsledkov"} so súhrnom dňa?${pend ? `\n\nPozor: ${pend} ${pend === 1 ? "tip ešte čaká" : "tipy ešte čakajú"} na výsledok – do albumu ${pend === 1 ? "nepôjde" : "nepôjdu"}.` : ""}${again ? "\n\nNiektoré výsledky už v TIPRION Free sú." : ""}`)) return;
+    b.disabled = true; const old = b.textContent;
+    try {
+      const items = [];
+      for (let i = 0; i < sel.length; i++) { b.textContent = `Pripravujem ${i + 1}/${sel.length}…`; const p = sel[i]; p.tipNo = tipNoOf(p); items.push({ id: p.id, tipNo: p.tipNo, image: (await IG.draw(p, false)).toDataURL("image/jpeg", 0.82) }); }
+      b.textContent = "Posielam…";
+      const r = await fetch("/api/tiprex/send-free-album", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ items }) });
+      const j = await r.json(); if (!r.ok) throw new Error(j.error || "Chyba");
+      (j.sent || []).forEach((x) => { const p = LAST.picks.find((q) => q.id === x.id); if (p) p.freeResultSentAt = x.freeResultSentAt; });
+      renderToday();
+    } catch (err) { alert(err.message); b.disabled = false; b.textContent = old; }
   });
   document.querySelectorAll("#todayList .send").forEach((b) => b.onclick = async () => {
     if (b.classList.contains("done") && !confirm("Toto už bolo poslané. Poslať znova?")) return;

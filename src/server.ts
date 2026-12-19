@@ -14,7 +14,7 @@ import { getDay, getAllDays, setDay } from "./dailyStore";
 import { saveSlip, deleteSlip, listSlipIds, getSlipImage, MAX_SLIP_CHARS } from "./slipStore";
 import { recordMarketPredictions, settleMarketPredictions, marketSummary } from "./marketTracker";
 import { snapshotOpeningOdds } from "./oddsMove";
-import { tiprexTestAlert, tiprionAlert, sendTiprexPick, sendTiprexFree, tiprionTelegramStatus, tiprionTelegramConnect, recordTiprexPicks, updateTiprexClosing, settleTiprex, resettleTiprexCardsOnce, fixBahiaCoritibaOnce, tiprexSummary, tiprexBankPicks, tiprexPublicStats, addTiprexWaitlist, tiprexWaitlistCount } from "./tiprex";
+import { tiprexTestAlert, tiprionAlert, sendTiprexPick, sendTiprexFree, sendTiprexFreeAlbum, tiprionTelegramStatus, tiprionTelegramConnect, recordTiprexPicks, updateTiprexClosing, settleTiprex, resettleTiprexCardsOnce, fixBahiaCoritibaOnce, tiprexSummary, tiprexBankPicks, tiprexPublicStats, addTiprexWaitlist, tiprexWaitlistCount } from "./tiprex";
 import { scanSurebets, computeSurebets, fixtureResult, topBooksPresent, TOP_BOOKS, surebetStatus, surebetLog, getMyBooks, setMyBooks, startSurebetScanner, setOnScan } from "./surebets";
 import { recordAutoFixture, listAuto, listAutoFixtures, autoFixtureDone, updateAuto, pruneAuto, AutoEntry } from "./autoStore";
 import "dotenv/config";
@@ -399,7 +399,7 @@ app.use((req, res, next) => {
   // 6. 12. 2026 (Michal): vlastná appka TIPRION na tiprion.com/app (heslo ako app.tipradar.eu) – len stránka TIPRION, jej bank a API.
   const isBank = req.path === "/bank" || req.path === "/bank/" || req.path === "/api/virtual-bank";
   if (isBank && String(req.query.src ?? "") !== "tiprex") { res.status(404).end(); return; }
-  if (isBank || req.path === "/app" || req.path === "/app/" || req.path === "/api/tiprex" || req.path === "/api/tiprex/send" || req.path === "/api/tiprex/send-free" || req.path.startsWith("/api/tiprex/telegram") || req.path === "/favicon.svg") { next(); return; }
+  if (isBank || req.path === "/app" || req.path === "/app/" || req.path === "/api/tiprex" || req.path === "/api/tiprex/send" || req.path === "/api/tiprex/send-free" || req.path === "/api/tiprex/send-free-album" || req.path.startsWith("/api/tiprex/telegram") || req.path === "/favicon.svg") { next(); return; }
   if (req.method !== "GET" && req.method !== "HEAD") { res.status(404).end(); return; }
   if (req.path === "/" || req.path === "/index.html") {
     res.set("Cache-Control", "no-cache"); res.sendFile(path.join(TIPRION_LANDING, "index.html"));
@@ -740,7 +740,8 @@ app.post("/api/public/coop/:token", express.json({ limit: "10kb" }), async (req,
 });
 
 app.use(basicAuth);
-app.use(express.json({ limit: "2mb" }));
+const jsonBody = express.json({ limit: "2mb" });
+app.use((req, res, next) => (req.path === "/api/tiprex/send-free-album" ? next() : jsonBody(req, res, next))); // 19. 12. 2026: album výsledkov TIPRION Free má vlastný väčší limit
 app.use(express.static(path.join(__dirname, "..", "public")));
 // Celý kurz Škola stávkovania (11. 12. 2026, Michal) – len v app.tipradar.eu za heslom, aj PDF na stiahnutie.
 app.get(["/skola-stavkovania", "/skola-stavkovania/"], (_req, res) => {
@@ -2494,6 +2495,10 @@ app.post("/api/tiprex/send", express.json(), async (req, res) => { // 6. 12. 202
 });
 app.post("/api/tiprex/send-free", express.json(), async (req, res) => { // 12. 12. 2026: TIPRION Free – len text, po kliknutí
   try { const p = await sendTiprexFree(String(req.body?.id ?? ""), req.body?.asTip === true, Number(req.body?.tipNo) || undefined); res.json({ ok: true, freeSentAt: p.freeSentAt, freeResultSentAt: p.freeResultSentAt }); }
+  catch (err: any) { res.status(400).json({ error: err?.message || "Nepodarilo sa poslať." }); }
+});
+app.post("/api/tiprex/send-free-album", express.json({ limit: "25mb" }), async (req, res) => { // 19. 12. 2026: TIPRION Free – album výsledkov dňa
+  try { const items = Array.isArray(req.body?.items) ? req.body.items : []; const ps = await sendTiprexFreeAlbum(items.map((x: any) => ({ id: String(x?.id ?? ""), image: String(x?.image ?? ""), tipNo: Number(x?.tipNo) || undefined }))); res.json({ ok: true, sent: ps.map((p) => ({ id: p.id, freeResultSentAt: p.freeResultSentAt })) }); }
   catch (err: any) { res.status(400).json({ error: err?.message || "Nepodarilo sa poslať." }); }
 });
 app.get("/api/tiprex/telegram", async (_req, res) => { // 7. 12. 2026: vlastný bot TIPRION – stav
