@@ -88,6 +88,9 @@ export interface TiprexPick {
   freeSentAt?: string;
   freeResultSentAt?: string;
   freeTgMessageId?: number;
+  /** 20. 12. 2026 (Michal): kedy Michal ručne pridal tip / výsledok na X (Twitter) – len značka, nič sa neposiela */
+  xSentAt?: string;
+  xResultSentAt?: string;
 }
 
 async function redis(command: (string | number)[]): Promise<any> {
@@ -958,6 +961,16 @@ export async function sendTiprexFree(id: string, asTip = false, tipNo?: number):
   }
   if (isResult) f.p.freeResultSentAt = new Date().toISOString();
   else { f.p.freeSentAt = new Date().toISOString(); if (msgId) f.p.freeTgMessageId = msgId; }
+  await savePicks(f.b, [f.p]);
+  return f.p;
+}
+
+// 20. 12. 2026 (Michal): na X (x.com/tiprion) pridáva tipy a výsledky ručne – appka si len zapamätá, čo už je pridané.
+export async function markTiprexX(id: string, kind: "tip" | "res", on: boolean): Promise<TiprexPick> {
+  const f = await findPick(id);
+  if (!f) throw new Error("Tip sa nenašiel.");
+  const at = on ? new Date().toISOString() : undefined;
+  if (kind === "res") f.p.xResultSentAt = at; else f.p.xSentAt = at;
   await savePicks(f.b, [f.p]);
   return f.p;
 }
