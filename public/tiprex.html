@@ -135,6 +135,7 @@ td.num, th.num { text-align: right; }
     <section class="panel"><h2>Podľa trhu</h2><div class="scroll"><table id="markets"></table></div></section>
   </div>
 
+  <section class="panel"><h2>Stávkovky v tipoch</h2><p class="muted small" style="margin:-4px 0 10px">Z ktorých zahraničných stávkoviek bol kurz tipu (okrem Pinnacle, ten je v každom tipe). Kurz tipu = priemer Pinnacle + 2 stávkovky s najvyšším kurzom – tu je, ako často bola ktorá z nich medzi tými dvoma.</p><div class="scroll"><table id="books"></table></div></section>
   <section class="panel"><h2>Súťaže dnes</h2><p class="muted small" style="margin:-4px 0 10px">16 súťaží TipRadaru a 17 ďalších len pre TIPRION (Európska a Konferenčná liga, Ligue 2, Primeira Liga, Serie B, League One, Rakúsko, Švajčiarsko, Grécko, Poľsko, Česko, Chorvátsko, MLS, Brazília, Argentína, Mexiko, Saudská Arábia, Japonsko). Pri každej, ktorá dnes hrá, koľko známych zahraničných stávkoviek dnes ponúka kurzy (z posledného prehľadania). Tipy idú len zo zápasov, kde ich je aspoň 2 (a Pinnacle).</p><div class="scroll"><table id="leagues"></table></div></section>
   <section class="panel"><h2>Po dňoch</h2><div class="scroll"><table id="days"></table></div></section>
   <section class="panel"><h2>Tipy</h2><p class="muted small" style="margin:-4px 0 10px">Čakajúce aj vyhodnotené, najnovšie hore. Vklad 1 jednotka na každý tip.</p><div class="scroll"><table id="picks"></table></div></section>
@@ -684,6 +685,11 @@ async function load() {
     : "Kurz pred výkopom (či sa trh pohol v náš prospech) sa začne merať s prvými tipmi.";
   document.getElementById("bands").innerHTML = aggRows(d.byBand.filter((r) => r.n), "Kurz");
   document.getElementById("markets").innerHTML = aggRows(d.byMarket.filter((r) => r.n), "Trh");
+  // 20. 12. 2026 (Michal): ktoré stávkovky sa v tipoch používajú najviac (z poľa book „priemer: Pinnacle x, A y, B z“)
+  { const cnt = new Map(); let n = 0;
+    d.picks.forEach((p) => { const names = String(p.book || "").replace(/^priemer:\s*/i, "").split(",").map((x) => x.trim().replace(/\s+\d+(?:[.,]\d+)?$/, "")).filter((x) => x && !/^pinnacle$/i.test(x)); if (!names.length) return; n++; names.forEach((b) => cnt.set(b, (cnt.get(b) || 0) + 1)); });
+    const rows = [...cnt.entries()].sort((a, b) => b[1] - a[1]);
+    document.getElementById("books").innerHTML = rows.length ? `<tr><th>Stávkovka</th><th class="num">V koľkých tipoch</th><th class="num">Podiel</th></tr>` + rows.map(([b, c], i) => `<tr><td>${i < 3 ? "⭐ " : ""}${esc(b)}</td><td class="num">${c} z ${n}</td><td class="num">${Math.round(c / n * 100)} %</td></tr>`).join("") : `<tr><td class="muted">Zatiaľ žiadne tipy.</td></tr>`; }
   document.getElementById("days").innerHTML = aggRows(d.byDay.filter((r) => r.n).map((r) => ({ ...r, key: day(r.key) })), "Deň");
   const tm = (iso) => new Date(iso).toLocaleTimeString("sk-SK", { timeZone: "Europe/Bratislava", hour: "2-digit", minute: "2-digit" });
   const fx = d.fixtures || [];
