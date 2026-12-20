@@ -81,10 +81,6 @@ td.num, th.num { text-align: right; }
 .bulkbar { margin: 0 0 12px; }
 .igb.free { border-color: rgba(76,195,138,.45); }
 .igb.free.ok { background: rgba(76,195,138,.14); color: #7EE2AE; }
-.igb.xb { border-color: rgba(255,255,255,.35); }
-.igb.xb.ok { background: #fff; color: #000; border-color: #fff; }
-.xsum { font-size: 13px; margin: 0 0 10px; }
-.xsum b.miss { color: #F0A35E; }
 .igb { font: 600 13.5px var(--body); border-radius: 999px; padding: 8px 14px; cursor: pointer; border: 1px solid var(--line); background: transparent; color: var(--text); }
 .igb:hover { border-color: #C9A24A; }
 #igModal { position: fixed; inset: 0; z-index: 50; background: rgba(0,0,0,.78); display: grid; place-items: center; padding: 16px; overflow-y: auto; }
@@ -529,18 +525,14 @@ function renderToday() {
             : `<button class="send" data-id="${esc(p.id)}">Poslať do Telegramu</button>`);
         return `<div class="tiprow"><div>${esc(p.market)}: <b>${esc(p.selection)}</b> <span class="muted small">kurz</span> <b>${nf(p.odds)}</b> <span class="muted small">· šanca ${Math.round(p.p)} %</span>${res}</div><div class="tipbtns"><button class="igb" data-ig="${esc(p.id)}">📷 ${settled ? "Obrázok výsledku" : "Obrázok na IG"}</button>${settled ? `<button class="igb" data-igtip="${esc(p.id)}">📷 Obrázok tipu</button>` : ""}${btn}` +
           // 12. 12. 2026 (Michal): TIPRION Free (verejná skupina) – len text bez obrázka, rovnaký ako do VIP; Michal posiela sám
-          `${freeBtn(p, "tip")}${settled ? freeBtn(p, "res") : ""}${xBtn(p, "tip")}${settled ? xBtn(p, "res") : ""}</div></div>`;
+          `${freeBtn(p, "tip")}${settled ? freeBtn(p, "res") : ""}</div></div>`;
       }).join("") + `</div>`;
   }).join("");
   // 8. 12. 2026 (Michal): všetky obrázky dňa naraz (príspevky / príbehy)
   // 9. 12. 2026 (Michal): pri vyhodnotených tipoch aj obrázky tipov (ako pred zápasom)
   const anySettled = list.some((p) => ["won", "lost", "void"].includes(p.status));
   const freeAll = list.length ? `<div class="tipbtns bulkbar"><button class="igb free" data-freeall="tip">💬 Free: poslať všetky tipy dňa</button>${anySettled ? `<button class="igb free" data-freealbum="1">📸 Free: album výsledkov dňa</button><button class="igb free" data-freeall="res">💬 Free: všetky výsledky dňa (text)</button>` : ""}</div>` : "";
-  // 20. 12. 2026 (Michal): prehľad, čo z dňa už je na X
-  const settledL = list.filter((p) => ["won", "lost", "void"].includes(p.status));
-  const xT = list.filter((p) => p.xSentAt).length, xR = settledL.filter((p) => p.xResultSentAt).length;
-  const xSum = list.length ? `<p class="xsum">𝕏 Na X pridané: tipy <b class="${xT < list.length ? "miss" : ""}">${xT} z ${list.length}</b>${settledL.length ? ` · výsledky <b class="${xR < settledL.length ? "miss" : ""}">${xR} z ${settledL.length}</b>` : ""}</p>` : "";
-  if (html) html = xSum + freeAll + `<div class="tipbtns bulkbar"><button class="igb" data-bulk="post" data-label="📦 Všetky obrázky dňa – príspevky">📦 Všetky obrázky dňa – príspevky</button><button class="igb" data-bulk="story" data-label="📦 Všetky obrázky dňa – príbehy">📦 Všetky obrázky dňa – príbehy</button></div>` +
+  if (html) html = freeAll + `<div class="tipbtns bulkbar"><button class="igb" data-bulk="post" data-label="📦 Všetky obrázky dňa – príspevky">📦 Všetky obrázky dňa – príspevky</button><button class="igb" data-bulk="story" data-label="📦 Všetky obrázky dňa – príbehy">📦 Všetky obrázky dňa – príbehy</button></div>` +
     (anySettled ? `<div class="tipbtns bulkbar"><button class="igb" data-bulk="post" data-astip="1" data-label="📦 Tipy dňa (pred zápasom) – príspevky">📦 Tipy dňa (pred zápasom) – príspevky</button><button class="igb" data-bulk="story" data-astip="1" data-label="📦 Tipy dňa (pred zápasom) – príbehy">📦 Tipy dňa (pred zápasom) – príbehy</button></div>` : "") + html;
   if (!html) html = `<p class="muted">${DAY === 0 ? "Dnes zatiaľ žiadny tip. Tipy pribúdajú asi hodinu pred výkopom." : DAY > 0 ? "Na zajtra ešte nie sú tipy – vyberajú sa asi hodinu pred výkopom." : "V tento deň nebol žiadny tip."}</p>`;
   if (waiting) html += `<p class="muted small">Ešte ${waiting} ${waiting === 1 ? "dnešný zápas čaká" : waiting < 5 ? "dnešné zápasy čakajú" : "dnešných zápasov čaká"} na analýzu – stránka sa obnovuje sama každé 2 minúty.</p>`;
@@ -560,19 +552,6 @@ function renderToday() {
     if (b.classList.contains("ok") && !confirm("Toto už bolo poslané do TIPRION Free. Poslať znova?")) return;
     b.disabled = true; b.textContent = "Posielam…";
     try { await sendFree(p, b.dataset.kind); renderToday(); } catch (err) { alert(err.message); renderToday(); }
-  });
-  // 20. 12. 2026 (Michal): značka „Pridané na X“ – Michal pridáva na X sám, appka si len pamätá
-  document.querySelectorAll("#todayList [data-x]").forEach((b) => b.onclick = async () => {
-    const p = LAST.picks.find((x) => x.id === b.dataset.x); if (!p) return;
-    const kind = b.dataset.kind, on = !b.classList.contains("ok");
-    if (!on && !confirm(`Zrušiť značku „${kind === "tip" ? "Tip" : "Výsledok"} pridaný na X“?`)) return;
-    b.disabled = true;
-    try {
-      const r = await fetch("/api/tiprex/mark-x", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: p.id, kind, on }) });
-      const j = await r.json(); if (!r.ok) throw new Error(j.error || "Chyba");
-      p.xSentAt = j.xSentAt || undefined; p.xResultSentAt = j.xResultSentAt || undefined;
-    } catch (err) { alert(err.message); }
-    renderToday();
   });
   document.querySelectorAll("#todayList [data-freeall]").forEach((b) => b.onclick = async () => {
     const kind = b.dataset.freeall, done = (p) => kind === "tip" ? p.freeSentAt : p.freeResultSentAt;
@@ -620,13 +599,6 @@ function freeBtn(p, kind) {
   const at = kind === "tip" ? p.freeSentAt : p.freeResultSentAt, tm = at ? new Date(at).toLocaleTimeString("sk-SK", { timeZone: "Europe/Bratislava", hour: "2-digit", minute: "2-digit" }) : "";
   const lbl = kind === "tip" ? "Free: poslať tip" : "Free: poslať výsledok";
   return `<button class="igb free${at ? " ok" : ""}" data-free="${esc(p.id)}" data-kind="${kind}" title="Len text bez obrázka do skupiny TIPRION Free">💬 ${at ? `✓ Free: ${kind === "tip" ? "tip" : "výsledok"} poslaný ${tm}` : lbl}</button>`;
-}
-// 20. 12. 2026 (Michal): značka, či je tip / výsledok už na X (Twitter) – nič sa neposiela, len zaškrtnutie
-function xBtn(p, kind) {
-  const at = kind === "tip" ? p.xSentAt : p.xResultSentAt;
-  const d = at ? new Date(at).toLocaleString("sk-SK", { timeZone: "Europe/Bratislava", day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit" }) : "";
-  const what = kind === "tip" ? "Tip" : "Výsledok";
-  return `<button class="igb xb${at ? " ok" : ""}" data-x="${esc(p.id)}" data-kind="${kind}" title="${at ? "Klikni pre zrušenie značky" : "Klikni, keď to pridáš na X"}">𝕏 ${at ? `✓ ${what} na X ${d}` : `${what} pridaný na X?`}</button>`;
 }
 // 7. 12. 2026 (Michal): vlastný bot TIPRION – stav a pripojenie kanála jedným klikom
 async function loadTg() {
