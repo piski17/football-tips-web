@@ -1,17 +1,19 @@
 # TipRadar – história všetkých tipov
 
-Automatická záloha z tipradar.eu · naposledy aktualizované **19. 12. 2026 13:41:14**
+Automatická záloha z tipradar.eu · naposledy aktualizované **20. 12. 2026 13:46:25**
 
 | Tipov | Vyšlo | Nevyšlo | Vrátené | Úspešnosť | Zisk |
 |---|---|---|---|---|---|
-| 216 | 159 | 57 | 0 | 74 % | **+38,85 j.** |
+| 218 | 160 | 58 | 0 | 73 % | **+38,59 j.** |
 
 Zisk je v jednotkách (1 jednotka = vklad na jeden tip). Súbory: [tipy.csv](tipy.csv) (Excel) · [tipy.json](tipy.json)
 
-## december 2026 · 66 tipov · 46 vyšlo · +10,84 j.
+## december 2026 · 68 tipov · 47 vyšlo · +10,58 j.
 
 | Deň | Zápas | Tip | Kurz | Skóre | Výsledok | Zisk |
 |---|---|---|---|---|---|---|
+| 19. 12. 2026 | SV Elversberg – Hamburger SV | Góly: Nad 2,5 | 1,50 | 1:1 | ❌ nevyšiel | -1,00 |
+| 19. 12. 2026 | FC Augsburg – SC Paderborn | Handicap – rohy: FC Augsburg −1,5 | 1,74 | 3:2 | ✅ vyšiel | +0,74 |
 | 18. 12. 2026 | Kasımpaşa – Fenerbahçe Istanbul | Handicap: Kasımpaşa +1,5 | 1,74 | 0:0 | ✅ vyšiel | +0,74 |
 | 18. 12. 2026 | Lecce – Inter Miláno | Handicap – rohy: Lecce +3,5 | 1,60 | 1:5 | ✅ vyšiel | +0,60 |
 | 14. 12. 2026 | Hull City – Tottenham | Handicap – rohy: Tottenham +1 | 1,57 | 2:0 | ✅ vyšiel | +0,57 |
