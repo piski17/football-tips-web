@@ -722,8 +722,16 @@ export async function tiprexPublicStats() {
   }
   let run = 0;
   const series = [...perDay].sort((a, b) => a[0].localeCompare(b[0])).map(([d, g]) => { run += g; return { d, u: Math.round(run * 100) / 100 }; });
+  // 20. 12. 2026 (Michal): na tiprion.com „kde podať naše tipy“ – Pinnacle (v každom tipe) + 3 stávkovky, ktoré dávajú kurz najčastejšie
+  const bookCnt = new Map<string, number>(); let bookN = 0;
+  for (const p of done) {
+    const names = String(p.book || "").replace(/^priemer:\s*/i, "").split(",").map((x) => x.trim().replace(/\s+\d+(?:[.,]\d+)?$/, "")).filter((x) => x && !/^pinnacle$/i.test(x));
+    if (!names.length) continue; bookN++; for (const b of names) bookCnt.set(b, (bookCnt.get(b) ?? 0) + 1);
+  }
+  const books = [...bookCnt].sort((a, b) => b[1] - a[1]).slice(0, 3).map(([name, c]) => ({ name, share: Math.round((c / bookN) * 100) }));
   return {
     startedAt: "2026-11-18",
+    books,
     series,
     total: { n: t.n, won: t.won, lost: t.lost, void: t.void, profit: t.profit, hit: t.hit, avgOdds: t.avgOdds, clvPlus: t.clvPlus, clvN: t.clvN },
     byMonth: [...byMonth].map(([k, a]) => ({ key: k, ...fin(a) })).sort((x, y) => y.key.localeCompare(x.key)).map((r) => ({ key: r.key, n: r.n, won: r.won, profit: r.profit })),

@@ -182,6 +182,14 @@ footer .age { display: inline-grid; place-items: center; width: 34px; height: 34
 .wcard { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 26px; }
 .wcard b { display: block; font: 700 19px var(--display); letter-spacing: -.02em; margin-bottom: 8px; }
 .wcard p { margin: 0; color: var(--muted); font-size: 15.5px; }
+.books { margin-top: 56px; }
+.books h3 { font: 700 24px var(--display); letter-spacing: -.02em; margin: 0 0 8px; }
+.bchips { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 22px; }
+@media (max-width: 760px) { .bchips { grid-template-columns: repeat(2, 1fr); } }
+.bchip { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 18px 14px; }
+.bchip b { display: block; font: 700 18px var(--display); letter-spacing: -.01em; }
+.bchip span { display: block; color: var(--muted); font-size: 14px; margin-top: 4px; }
+.bnote { color: var(--muted); font-size: 13.5px; margin-top: 16px; }
 .tg-wrap { display: grid; grid-template-columns: 1fr 380px; gap: 56px; align-items: center; text-align: left; }
 .tg-wrap h2, .tg-wrap .sub, .tg-wrap .eyebrow { margin-left: 0 !important; text-align: left !important; justify-content: flex-start !important; }
 @media (max-width: 860px) { .tg-wrap { grid-template-columns: 1fr; gap: 32px; text-align: center; } .tg-wrap h2, .tg-wrap .sub { margin-left: auto !important; text-align: center !important; } .tg-wrap .eyebrow { justify-content: center !important; } .phone { margin: 0 auto; } }
@@ -312,6 +320,12 @@ footer .age { display: inline-grid; place-items: center; width: 34px; height: 34
       <div class="wcard"><b>Checked by the sharpest market</b><p>Every tip must also pass Pinnacle – the bookmaker professional bettors trust most. If the market disagrees, we stay out.</p></div>
       <div class="wcard"><b id="wClv">Odds from 1.70</b><p id="wClvP">No short-priced favourites. We only tip where the odds are higher than the real chance – that is where long-term profit comes from.</p></div>
       <div class="wcard"><b>Every result in public</b><p>Wins and losses are recorded automatically after each match. No deleted tips, no cherry-picking.</p></div>
+    </div>
+    <div class="books" id="booksBox" hidden>
+      <h3>Where you can bet our tips</h3>
+      <p class="sub">Every tip is offered by Pinnacle and at least 2 other major bookmakers. These carry our tips most often:</p>
+      <div class="bchips" id="bChips"></div>
+      <p class="bnote">Use a bookmaker licensed in your country. 18+ · Bet responsibly.</p>
     </div>
   </div>
 </section>
@@ -495,6 +509,14 @@ footer .age { display: inline-grid; place-items: center; width: 34px; height: 34
   var MARK = { won: "✓", lost: "✕", void: "↺" };
   fetch("/api/tiprex-public/stats", { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (d) {
     var t = d.total || {};
+    // 20. 12. 2026 (Michal): kde podať naše tipy – Pinnacle + 3 najčastejšie stávkovky
+    var BK = d.books || [];
+    if (BK.length) {
+      var esc2 = function (x) { return String(x).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
+      document.getElementById("bChips").innerHTML = '<div class="bchip"><b>Pinnacle</b><span>in every tip</span></div>' +
+        BK.map(function (b) { return '<div class="bchip"><b>' + esc2(b.name) + '</b><span>in ' + b.share + ' % of tips</span></div>'; }).join("");
+      document.getElementById("booksBox").hidden = false;
+    }
     // živé čísla v úvode
     if (t.n) {
       document.getElementById("hN").textContent = t.n; document.getElementById("hNs").textContent = "tips so far";
