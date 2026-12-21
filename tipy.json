@@ -1,11 +1,11 @@
 {
- "updated": "2026-12-20T12:46:25.663Z",
+ "updated": "2026-12-21T16:00:02.012Z",
  "summary": {
-  "tips": 218,
-  "won": 160,
-  "lost": 58,
-  "void": 0,
-  "profit": 38.59
+  "tips": 224,
+  "won": 162,
+  "lost": 60,
+  "void": 2,
+  "profit": 37.96
  },
  "tips": [
   {
@@ -1969,6 +1969,60 @@
    "score": "1:1",
    "status": "lost",
    "profit": -1
+  },
+  {
+   "day": "2026-12-20",
+   "match": "Castellón – Granada",
+   "bet": "Handicap: Castellón −1",
+   "odds": 1.58,
+   "score": "1:0",
+   "status": "void",
+   "profit": 0
+  },
+  {
+   "day": "2026-12-20",
+   "match": "Deportivo La Coruña – Real Madrid",
+   "bet": "Handicap: Deportivo La Coruña +2,5",
+   "odds": 1.62,
+   "score": "0:3",
+   "status": "lost",
+   "profit": -1
+  },
+  {
+   "day": "2026-12-20",
+   "match": "Arsenal – Manchester United",
+   "bet": "Handicap: Arsenal −1",
+   "odds": 1.6,
+   "score": "3:2",
+   "status": "void",
+   "profit": 0
+  },
+  {
+   "day": "2026-12-20",
+   "match": "Sint-Truiden – Kortrijk",
+   "bet": "Handicap: Sint-Truiden −1",
+   "odds": 1.56,
+   "score": "5:1",
+   "status": "won",
+   "profit": 0.56
+  },
+  {
+   "day": "2026-12-20",
+   "match": "FC Turín – Cagliari",
+   "bet": "Fauly: Pod 23,5",
+   "odds": 1.71,
+   "score": "",
+   "status": "lost",
+   "profit": -1
+  },
+  {
+   "day": "2026-12-20",
+   "match": "Brighton – Ipswich",
+   "bet": "Handicap: Brighton -1,5",
+   "odds": 1.81,
+   "score": "",
+   "status": "won",
+   "profit": 0.81
   }
  ]
 }

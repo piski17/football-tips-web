@@ -1,17 +1,23 @@
 # TipRadar – história všetkých tipov
 
-Automatická záloha z tipradar.eu · naposledy aktualizované **20. 12. 2026 13:46:25**
+Automatická záloha z tipradar.eu · naposledy aktualizované **21. 12. 2026 17:00:02**
 
 | Tipov | Vyšlo | Nevyšlo | Vrátené | Úspešnosť | Zisk |
 |---|---|---|---|---|---|
-| 218 | 160 | 58 | 0 | 73 % | **+38,59 j.** |
+| 224 | 162 | 60 | 2 | 73 % | **+37,96 j.** |
 
 Zisk je v jednotkách (1 jednotka = vklad na jeden tip). Súbory: [tipy.csv](tipy.csv) (Excel) · [tipy.json](tipy.json)
 
-## december 2026 · 68 tipov · 47 vyšlo · +10,58 j.
+## december 2026 · 74 tipov · 49 vyšlo · +9,95 j.
 
 | Deň | Zápas | Tip | Kurz | Skóre | Výsledok | Zisk |
 |---|---|---|---|---|---|---|
+| 20. 12. 2026 | Brighton – Ipswich | Handicap: Brighton -1,5 | 1,81 |  | ✅ vyšiel | +0,81 |
+| 20. 12. 2026 | FC Turín – Cagliari | Fauly: Pod 23,5 | 1,71 |  | ❌ nevyšiel | -1,00 |
+| 20. 12. 2026 | Sint-Truiden – Kortrijk | Handicap: Sint-Truiden −1 | 1,56 | 5:1 | ✅ vyšiel | +0,56 |
+| 20. 12. 2026 | Arsenal – Manchester United | Handicap: Arsenal −1 | 1,60 | 3:2 | ↩️ vrátený | 0,00 |
+| 20. 12. 2026 | Deportivo La Coruña – Real Madrid | Handicap: Deportivo La Coruña +2,5 | 1,62 | 0:3 | ❌ nevyšiel | -1,00 |
+| 20. 12. 2026 | Castellón – Granada | Handicap: Castellón −1 | 1,58 | 1:0 | ↩️ vrátený | 0,00 |
 | 19. 12. 2026 | SV Elversberg – Hamburger SV | Góly: Nad 2,5 | 1,50 | 1:1 | ❌ nevyšiel | -1,00 |
 | 19. 12. 2026 | FC Augsburg – SC Paderborn | Handicap – rohy: FC Augsburg −1,5 | 1,74 | 3:2 | ✅ vyšiel | +0,74 |
 | 18. 12. 2026 | Kasımpaşa – Fenerbahçe Istanbul | Handicap: Kasımpaşa +1,5 | 1,74 | 0:0 | ✅ vyšiel | +0,74 |
