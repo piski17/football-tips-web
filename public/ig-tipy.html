@@ -7,7 +7,7 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..800;1,9..144,300..800&amp;family=Figtree:wght@400..800&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..800;1,9..144,300..800&amp;family=Figtree:wght@400..800&amp;family=Inter:wght@400;600;700&amp;display=swap" rel="stylesheet">
 <style>
 /* Výsledky tipov na Instagram (13. 11. 2026) – obrázky dňa + krátky text, ako pri surebetoch. Farby Kameň. */
 :root {
@@ -93,6 +93,7 @@ textarea { width: 100%; min-height: 300px; font: 14px/1.5 var(--body); color: va
           <div class="chips" id="modeChips">
             <button type="button" class="chip" data-m="pre">Pred zápasom (tipy dňa)</button>
             <button type="button" class="chip on" data-m="post">Výsledky</button>
+            <button type="button" class="chip" data-m="ticket">Tiket</button>
           </div>
         </div>
         <div class="opt">
@@ -171,7 +172,7 @@ textarea { width: 100%; min-height: 300px; font: 14px/1.5 var(--body); color: va
   const tipTxt = (t) => `${t.market}: ${t.selection}`;
 
   // ---------- Stav ----------
-  const st = { day: null, data: null, fmt: "post", page: 0, cvs: [], mode: "post", period: "day" };
+  const st = { day: null, data: null, fmt: "post", page: 0, cvs: [], mode: "post", period: "day", stats: {}, tsel: new Set(), ticketNote: "" };
   try { const h = localStorage.getItem("tr_ig_handle"); if (h) $("handle").value = h; const b = localStorage.getItem("tr_ig_bank"); if (b) $("bank").value = b; const pc = localStorage.getItem("tr_ig_pct"); if (pc) $("pct").value = pc; } catch (e) { /* bez úložiska */ }
   // Michal 15. 11.: namiesto pevného vkladu kapitál (bank) a % vkladu – vklad na tip = bank × %.
   const bank = () => { const v = Number(String($("bank").value).replace(",", ".")); return v > 0 ? v : 1000; };
@@ -456,6 +457,142 @@ textarea { width: 100%; min-height: 300px; font: 14px/1.5 var(--body); color: va
     return a.m === b.m ? `${a.d}. – ${b.d}. ${b.m}. ${b.y}` : `${a.d}. ${a.m}. – ${b.d}. ${b.m}. ${b.y}`;
   }
   const PW = () => (st.period === "week" ? "týždňa" : "mesiaca");
+  // ---------- Tiket (Michal 23. 12. 2026: „tipy ako tiket na Tipsporte“) – vlastný vzhľad TipRadar, farby appky ----------
+  // Najviac 4 tipy, z jedného zápasu najviac 1. Do štatistík sa ďalej rátajú tipy po jednom, tiket je len obrázok.
+  const TICKET_MAX = 4;
+  const T = { bg: "#0F151B", panel: "#18222C", card: "#202C38", text: "#DCE2E8", hi: "#F2F4F6", muted: "#93A0AC", acc: "#F07A45", win: "#4CC38A", loss: "#FF6B5B" };
+  const I_FONT = "Inter";
+  const isTicket = () => st.period === "day" && st.mode === "ticket";
+  const sameMatch = (a, b) => a.home === b.home && a.away === b.away;
+  const ticketable = (t) => !(t.legs && t.legs.length) && !!t.odds;
+  /** Stav tiketu ako v stávkovej kancelárii; vrátený tip má kurz 1,00. Výhra sa ráta zo zaokrúhleného celkového kurzu. */
+  function ticketInfo(tips) {
+    const status = tips.some((t) => t.status === "lost") ? "lost" : tips.some((t) => t.status === "pending") ? "pending" : tips.every((t) => t.status === "void") ? "void" : "won";
+    const odds = Math.round(tips.reduce((a, t) => a * (t.status === "void" ? 1 : t.odds), 1) * 100 + 1e-6) / 100;
+    const chance = tips.reduce((a, t) => a * (t.probability || 0) / 100, 1) * 100;
+    return { status, odds, chance, win: status === "lost" ? 0 : Math.round(stake() * odds * 100 + 1e-6) / 100 };
+  }
+  const eur2 = (n) => num(n, 2).replace(/\B(?=(\d{3})+(?!\d))/g, "\u00a0") + " €";
+  const resultTxt = (t) => (t.status === "pending" ? "" : st.stats[t.id] || (t.score ? `Výsledok ${t.score.home} : ${t.score.away}` : ""));
+  /** Pri rohoch, kartách, strelách a fauloch sa na tiket doplní skutočný počet (inak ostane skóre zápasu). */
+  async function loadTicketStats(tips) {
+    const ids = tips.filter((t) => t.status !== "pending" && !(t.id in st.stats) && /rohy|karty|strely|fauly/i.test(t.market)).map((t) => t.id);
+    if (!ids.length) return;
+    try {
+      const r = await fetch("/api/ig/ticket-stats?ids=" + encodeURIComponent(ids.join(",")), { cache: "no-store" });
+      if (r.ok) Object.assign(st.stats, (await r.json()).stats);
+    } catch (e) { /* ostane skóre zápasu */ }
+  }
+  function drawTicket(data, fmt) {
+    const story = fmt === "story", W = 1080, H = story ? 1920 : 1350, tips = data.tips, n = tips.length;
+    const cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+    const ctx = cv.getContext("2d"), X = 60, IW = W - 2 * X, R = X + IW;
+    const text = (s, x, y, w, size, col, o = {}) => {
+      ctx.fillStyle = col; ctx.textAlign = o.right ? "right" : "left"; fit(ctx, s, w, size, o.max || IW, o.fam || I_FONT, 15);
+      ctx.fillText(s, x, y); const len = ctx.measureText(s).width; ctx.textAlign = "left"; return len;
+    };
+    ctx.fillStyle = T.bg; ctx.fillRect(0, 0, W, H);
+    const g = ctx.createRadialGradient(W * 0.85, -60, 0, W * 0.85, -60, 800);
+    g.addColorStop(0, "rgba(240,122,69,.17)"); g.addColorStop(1, "rgba(240,122,69,0)"); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    // hlavička
+    const y0 = story ? 270 : 98;
+    ctx.strokeStyle = T.acc; ctx.lineWidth = 2.6; ctx.beginPath(); ctx.arc(X + 33, y0, 32, 0, Math.PI * 2); ctx.stroke();
+    ctx.globalAlpha = 0.6; ctx.lineWidth = 1.8; ctx.beginPath(); ctx.arc(X + 33, y0, 17, 0, Math.PI * 2); ctx.stroke();
+    ctx.globalAlpha = 0.35; ctx.fillStyle = T.acc; ctx.beginPath(); ctx.moveTo(X + 33, y0); ctx.arc(X + 33, y0, 29, -Math.PI / 2, -Math.PI / 4); ctx.closePath(); ctx.fill(); ctx.globalAlpha = 1;
+    ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(X + 33, y0); ctx.lineTo(X + 53.5, y0 - 20.5); ctx.stroke(); ctx.beginPath(); ctx.arc(X + 33, y0, 4, 0, Math.PI * 2); ctx.fill();
+    const lw = text("Tip", X + 86, y0 + 17, 400, 50, T.hi, { fam: H_FONT });
+    ctx.font = font(400, 50, H_FONT, true); ctx.fillStyle = T.acc; ctx.fillText("Radar", X + 86 + lw, y0 + 17);
+    text(dayLong(data.day), R, y0 + 10, 400, 28, T.muted, { right: true });
+    // telo tiketu
+    const top = y0 + (story ? 86 : 78), bottom = H - (story ? 300 : 108);
+    rr(ctx, X, top, IW, bottom - top, 32); ctx.fillStyle = T.panel; ctx.fill();
+    if (!n) { text("Vyberte tipy na tiket.", X + 48, top + 90, 400, 36, T.muted); return cv; }
+    const inf = ticketInfo(tips), dense = !story && n > 2;
+    const hh = dense ? 100 : 130;
+    text("Tiket dňa", X + 48, top + hh / 2 + 18, 400, dense ? 42 : 48, T.hi, { fam: H_FONT });
+    const pill = { won: ["Vyšiel", T.win, "#0A1A12"], lost: ["Nevyšiel", T.loss, "#2A0B07"], void: ["Vrátený", T.muted, T.bg], pending: ["Čaká na zápasy", "rgba(240,122,69,.18)", "#FFA57C"] }[inf.status];
+    ctx.font = font(700, 26, I_FONT); const pw = ctx.measureText(pill[0]).width + 52;
+    rr(ctx, R - 48 - pw, top + hh / 2 - 27, pw, 54, 27); ctx.fillStyle = pill[1]; ctx.fill(); text(pill[0], R - 48 - pw + 26, top + hh / 2 + 9, 700, 26, pill[2]);
+    // karty zápasov
+    const sumH = dense ? 218 : story ? 340 : 300, gap = dense ? 12 : 20;
+    const cardsTop = top + hh, cutY = bottom - sumH;
+    const ch = Math.min(story ? 270 : 258, (cutY - 34 - cardsTop - gap * (n - 1)) / n);
+    const free = cutY - 34 - cardsTop - (ch * n + gap * (n - 1));
+    const k = Math.min(1, ch / 240);
+    const q = (v) => Math.round(v * k);
+    let cy = cardsTop + free / 2;
+    for (const t of tips) {
+      const cx = X + 28, cw = IW - 56, px = cx + 32, rx = cx + cw - 32, res = resultTxt(t);
+      rr(ctx, cx, cy, cw, ch, 22); ctx.fillStyle = T.card; ctx.fill();
+      const maxW = cw - 64 - 150, block = q(res ? 178 : 122), y = cy + (ch - block) / 2;
+      const p = dayParts(isoSk(t.kickoff) || data.day);
+      text(`${p.d}. ${p.m}. · ${kickTime(t.kickoff)} · ${league(t.league)}`, px, y + q(20), 400, Math.max(19, q(25)), T.muted, { max: maxW });
+      text(`${t.home} – ${t.away}`, px, y + q(70), 600, q(36), T.hi, { max: maxW });
+      // trh a tip: spoločne zmenšiť, aby sa zmestili
+      const mk = `${t.market.replace("Handicap – rohy", "Handicap rohov")}: `; let sz = Math.max(20, q(28));
+      const tw = () => { ctx.font = font(400, sz, I_FONT); const a = ctx.measureText(mk).width; ctx.font = font(600, sz, I_FONT); return a + ctx.measureText(t.selection).width; };
+      while (tw() > maxW && sz > 15) sz--;
+      const mw = text(mk, px, y + q(116), 400, sz, T.text); text(t.selection, px + mw, y + q(116), 600, sz, T.hi);
+      if (res) {
+        const rs = Math.max(18, q(25)); ctx.font = font(600, rs, I_FONT); const rw = ctx.measureText(res).width + 30, rh = rs * 1.6, ry = y + q(136);
+        rr(ctx, px, ry, rw, rh, 9); ctx.fillStyle = "rgba(240,122,69,.16)"; ctx.fill(); text(res, px + 15, ry + rh * 0.68, 600, rs, "#FFA57C");
+      }
+      const od = num(t.status === "void" ? 1 : t.odds, 2);
+      if (t.status === "pending") text(od, rx, cy + ch / 2 + q(15), 700, q(42), T.hi, { right: true });
+      else { ticketMark(ctx, rx - q(30), cy + ch / 2 - q(38), q(30), t.status); text(od, rx, cy + ch / 2 + q(48), 700, q(38), T.hi, { right: true }); }
+      cy += ch + gap;
+    }
+    // perforácia
+    ctx.save(); rr(ctx, X, top, IW, bottom - top, 32); ctx.clip(); ctx.fillStyle = T.bg;
+    for (const x of [X, R]) { ctx.beginPath(); ctx.arc(x, cutY, 22, 0, Math.PI * 2); ctx.fill(); } ctx.restore();
+    ctx.strokeStyle = "rgba(255,255,255,.2)"; ctx.lineWidth = 3; ctx.setLineDash([9, 7]); ctx.beginPath(); ctx.moveTo(X + 44, cutY); ctx.lineTo(R - 44, cutY); ctx.stroke(); ctx.setLineDash([]);
+    // súčet
+    const L = X + 48, RR = R - 48, a = cutY + sumH * 0.3, b = cutY + sumH * 0.52, c = cutY + sumH * 0.83, fs = dense ? 28 : 31;
+    text("Celkový kurz", L, a, 400, fs, T.text); text(num(inf.odds, 2), RR, a, 600, fs, T.hi, { right: true });
+    text("Vklad (príklad)", L, b, 400, fs, T.text); text(eur2(stake()), RR, b, 600, fs, T.hi, { right: true });
+    text(inf.status === "pending" ? "Možná výhra" : inf.status === "void" ? "Vrátený vklad" : "Výhra", L, c, 400, dense ? 32 : 36, T.hi);
+    text(eur2(inf.win), RR, c, 700, dense ? 50 : 58, inf.status === "lost" ? T.loss : inf.status === "won" ? T.win : T.hi, { right: true, max: IW * 0.6 });
+    ctx.textAlign = "center"; ctx.fillStyle = T.muted; ctx.font = font(400, 24, I_FONT);
+    ctx.fillText("Tipy modelu TipRadar. Nie je to tiket podaný v stávkovej kancelárii. 18+", W / 2, bottom + 56); ctx.textAlign = "left";
+    return cv;
+  }
+  function ticketMark(ctx, cx, cy, r, status) {
+    ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fillStyle = status === "won" ? T.win : status === "lost" ? T.loss : T.muted; ctx.fill();
+    ctx.strokeStyle = T.bg; ctx.lineWidth = Math.max(3, r * 0.18); ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.beginPath();
+    if (status === "won") { ctx.moveTo(cx - r * 0.43, cy + r * 0.03); ctx.lineTo(cx - r * 0.13, cy + r * 0.33); ctx.lineTo(cx + r * 0.47, cy - r * 0.3); }
+    else if (status === "lost") { const d = r * 0.34; ctx.moveTo(cx - d, cy - d); ctx.lineTo(cx + d, cy + d); ctx.moveTo(cx + d, cy - d); ctx.lineTo(cx - d, cy + d); }
+    else { ctx.moveTo(cx - r * 0.4, cy); ctx.lineTo(cx + r * 0.4, cy); }
+    ctx.stroke(); ctx.lineCap = "butt"; ctx.lineJoin = "miter";
+  }
+  const isoSk = (iso) => { const d = new Date(iso); return isNaN(d) ? "" : d.toLocaleDateString("sv-SE", { timeZone: "Europe/Bratislava" }); };
+  function captionTicket(data) {
+    const tips = data.tips, inf = ticketInfo(tips);
+    const icon = (s) => (s === "won" ? "✅" : s === "lost" ? "❌" : s === "void" ? "↩️" : "⚽");
+    const lines = [`🎫 Tiket dňa · ${dayLong(data.day)}`, ""];
+    for (const t of tips) {
+      const res = resultTxt(t);
+      lines.push(`${icon(t.status)} ${t.home} – ${t.away}${t.status === "pending" ? ` · ${kickTime(t.kickoff)}` : ""}`, `👉 ${tipTxt(t)} – kurz ${num(t.status === "void" ? 1 : t.odds, 2)}${res ? ` (${res[0].toLowerCase() + res.slice(1)})` : ""}`, "");
+    }
+    lines.push(`🎯 Celkový kurz: ${num(inf.odds, 2)}`);
+    lines.push({ won: "✅ Tiket vyšiel", lost: "❌ Tiket nevyšiel", void: "↩️ Tiket vrátený", pending: "⏳ Čaká na zápasy" }[inf.status]);
+    lines.push("", "18+ · Hrajte zodpovedne.");
+    return lines.join("\n");
+  }
+  async function renderTicket() {
+    const vt = viewTips(), view = { ...st.data, tips: vt }, key = vt.map((t) => t.id).join() + st.day;
+    await loadTicketStats(vt);
+    if (!isTicket() || key !== viewTips().map((t) => t.id).join() + st.day) return; // medzitým sa zmenil výber
+    st.cvs = [drawTicket(view, st.fmt)]; st.page = 0;
+    $("img").src = st.cvs[0].toDataURL("image/png");
+    $("preview").classList.toggle("story", st.fmt === "story");
+    $("pageWrap").style.display = "none";
+    const inf = ticketInfo(vt);
+    $("pageInfo").className = st.ticketNote ? "note warn" : "note";
+    $("pageInfo").textContent = st.ticketNote || (!vt.length ? "Zaškrtnite pri tipoch hore „Na tiket“ (len tipy s kurzom)." : `Tiket vyjde, len keď vyjdú všetky tipy – podľa modelu je šanca približne ${num(inf.chance, 0)} %. Do štatistík sa tipy rátajú ďalej po jednom.`);
+    $("text").value = vt.length ? captionTicket(view) : "";
+    $("stakeInfo").textContent = `Vklad na tiket: ${eur(stake())} € (${num(pct(), pct() % 1 ? 1 : 0)} % z ${eur(bank())} €).`;
+    for (const id of ["shareBtn", "downBtn", "pngBtn"]) $(id).disabled = !vt.length;
+  }
   /** Riadky prehľadu: týždeň po dňoch (len dni s tipmi), mesiac po týždňoch (po – ne, orezané na mesiac). */
   function breakdown(tips, r) {
     const out = [];
@@ -821,7 +958,8 @@ textarea { width: 100%; min-height: 300px; font: 14px/1.5 var(--body); color: va
     if (!fontsReady) fontsReady = Promise.all([
       `600 80px "${H_FONT}"`, `700 80px "${H_FONT}"`, `italic 500 80px "${H_FONT}"`,
       `500 30px "${B_FONT}"`, `600 30px "${B_FONT}"`, `700 30px "${B_FONT}"`, `800 30px "${B_FONT}"`,
-    ].map((x) => document.fonts.load(x).catch(() => {}))).then(() => document.fonts.ready);
+      `400 50px "${H_FONT}"`, `italic 400 50px "${H_FONT}"`, `400 30px "Inter"`, `600 30px "Inter"`, `700 30px "Inter"`,
+    ].map((x) => document.fonts.load(x, "Tiket dňa šŠčžľ 0123 ş").catch(() => {}))).then(() => document.fonts.ready);
     return fontsReady;
   }
   // Michal 13. 11.: pri každom tipe políčko „Na obrázok“ – predvolene 3 najsilnejšie (tie idú klientom),
@@ -833,14 +971,33 @@ textarea { width: 100%; min-height: 300px; font: 14px/1.5 var(--body); color: va
     try { ids = JSON.parse(localStorage.getItem(selKey()) || "null"); } catch (e) { /* nič */ }
     const all = st.data.tips.map((t) => t.id);
     st.sel = new Set(Array.isArray(ids) ? ids.filter((id) => all.includes(id)) : [...st.data.tips].sort(byProb).slice(0, 3).map((t) => t.id));
+    // Tiket: vlastný výber, predvolene 2 najsilnejšie tipy z rôznych zápasov.
+    let tids = null; st.ticketNote = "";
+    try { tids = JSON.parse(localStorage.getItem(tselKey()) || "null"); } catch (e) { /* nič */ }
+    st.tsel = new Set();
+    if (Array.isArray(tids)) { for (const t of st.data.tips) if (tids.includes(t.id) && ticketable(t)) st.tsel.add(t.id); }
+    else { const two = []; for (const t of [...st.data.tips].filter(ticketable).sort(byProb)) if (two.length < 2 && !two.some((x) => sameMatch(x, t))) two.push(t); two.forEach((t) => st.tsel.add(t.id)); }
+  }
+  const tselKey = () => "tr_ig_tiket_" + st.day;
+  const curSel = () => (st.mode === "ticket" ? st.tsel : st.sel);
+  /** Zaškrtnutie tipu na tiket: z jedného zápasu len 1 (nový nahradí starý), spolu najviac TICKET_MAX. */
+  function pickTicket(id, on) {
+    st.ticketNote = "";
+    if (!on) st.tsel.delete(id);
+    else {
+      const t = st.data.tips.find((x) => x.id === id);
+      for (const o of st.data.tips) if (st.tsel.has(o.id) && sameMatch(o, t)) { st.tsel.delete(o.id); st.ticketNote = "Z jedného zápasu môže byť na tikete len 1 tip – predchádzajúci som nahradil."; }
+      if (st.tsel.size >= TICKET_MAX) st.ticketNote = `Na tiket sa zmestia najviac ${TICKET_MAX} tipy.`; else st.tsel.add(id);
+    }
+    try { localStorage.setItem(tselKey(), JSON.stringify([...st.tsel])); } catch (e) { /* nič */ }
   }
   function saveSel() { try { localStorage.setItem(selKey(), JSON.stringify([...st.sel])); } catch (e) { /* nič */ } }
   function listOrder() {
     const t = [...st.data.tips].sort(byProb);
-    return [...t.filter((x) => st.sel.has(x.id)), ...t.filter((x) => !st.sel.has(x.id))];
+    const s = curSel(); return [...t.filter((x) => s.has(x.id)), ...t.filter((x) => !s.has(x.id))];
   }
   function viewTips() {
-    const chosen = st.data.tips.filter((t) => st.sel.has(t.id));
+    const chosen = st.data.tips.filter((t) => curSel().has(t.id));
     return chosen.sort(byProb); // Michal 13. 11.: pred zápasom aj výsledky rovnako – od najvyššej dôvery
   }
   async function render() {
@@ -848,11 +1005,12 @@ textarea { width: 100%; min-height: 300px; font: 14px/1.5 var(--body); color: va
     await loadFonts();
     if (st.period === "challenge") return renderChallenge();
     if (st.period !== "day") return renderReport();
+    for (const x of $("modeChips").children) x.classList.toggle("on", x.dataset.m === st.mode);
+    if (st.mode === "ticket") return renderTicket();
     const vt = viewTips();
     const pages = pagesOf(vt);
     if (st.page >= pages.length) st.page = pages.length - 1;
     const handle = $("handle").value.trim();
-    for (const x of $("modeChips").children) x.classList.toggle("on", x.dataset.m === st.mode);
     // Michal 13. 11.: pred zápasom zoradené od najsilnejšieho tipu (najvyššia dôvera hore); výsledky podľa času výkopu.
     const view = { ...st.data, tips: vt };
     st.cvs = pages.map((_, i) => draw(view, st.fmt, i, handle));
@@ -910,7 +1068,7 @@ textarea { width: 100%; min-height: 300px; font: 14px/1.5 var(--body); color: va
     }
     const tips = listOrder();
     $("tipList").innerHTML = tips.length
-      ? tips.map((t) => `<div class="tip"><label class="pick" title="Pridať na obrázok"><input type="checkbox" data-id="${esc(t.id)}"${st.sel.has(t.id) ? " checked" : ""}> Na obrázok</label><span class="pct">${num(t.probability || 0, 0)} %</span><span class="s ${t.status}">${STATUS[t.status] || ""}</span><span class="m"><b>${esc(t.home)} – ${esc(t.away)}</b>${t.score ? " " + scoreTxt(t.score) : ""}<small>${esc(t.legs && t.legs.length ? "Tiket" : tipTxt(t))}${t.odds ? " · kurz " + num(t.odds, 2) : ""} · ${esc(league(t.league))} ${kickTime(t.kickoff)}</small></span><span>${t.units == null ? "" : signed(t.units, 2) + " j."}</span></div>`).join("")
+      ? tips.map((t) => `<div class="tip"><label class="pick" title="${isTicket() && !ticketable(t) ? "Tip bez kurzu sa na tiket nedá pridať" : "Pridať na obrázok"}"><input type="checkbox" data-id="${esc(t.id)}"${curSel().has(t.id) ? " checked" : ""}${isTicket() && !ticketable(t) ? " disabled" : ""}> ${isTicket() ? "Na tiket" : "Na obrázok"}</label><span class="pct">${num(t.probability || 0, 0)} %</span><span class="s ${t.status}">${STATUS[t.status] || ""}</span><span class="m"><b>${esc(t.home)} – ${esc(t.away)}</b>${t.score ? " " + scoreTxt(t.score) : ""}<small>${esc(t.legs && t.legs.length ? "Tiket" : tipTxt(t))}${t.odds ? " · kurz " + num(t.odds, 2) : ""} · ${esc(league(t.league))} ${kickTime(t.kickoff)}</small></span><span>${t.units == null ? "" : signed(t.units, 2) + " j."}</span></div>`).join("")
       : `<div class="empty">V tento deň nebol žiadny tip, ktorý sa ráta do štatistík.</div>`;
     const days = st.data.days || [];
     const before = days.filter((d) => d < st.day), after = days.filter((d) => d > st.day);
@@ -939,10 +1097,10 @@ textarea { width: 100%; min-height: 300px; font: 14px/1.5 var(--body); color: va
     if (st.period !== "day") { renderList(); render(); return; }
     initSel();
     const sm0 = summary(st.data.tips);
-    st.mode = sm0.pending > 0 && sm0.done === 0 ? "pre" : "post";
+    if (st.mode !== "ticket") st.mode = sm0.pending > 0 && sm0.done === 0 ? "pre" : "post";
     renderList(); render();
   }
-  const fileBase = () => (st.period === "challenge" ? `tipradar-vyzva-den-${chDayNo(st.day)}-${st.day}` : st.period === "week" ? `tipradar-tyzden-${st.data.from}` : st.period === "month" ? `tipradar-mesiac-${st.data.from.slice(0, 7)}` : `tipradar-${st.mode === "pre" ? "tipy" : "vysledky"}-${st.day}`);
+  const fileBase = () => (st.period === "challenge" ? `tipradar-vyzva-den-${chDayNo(st.day)}-${st.day}` : st.period === "week" ? `tipradar-tyzden-${st.data.from}` : st.period === "month" ? `tipradar-mesiac-${st.data.from.slice(0, 7)}` : `tipradar-${st.mode === "ticket" ? "tiket" : st.mode === "pre" ? "tipy" : "vysledky"}-${st.day}`);
   function fileName(i) { return `${fileBase()}-${st.fmt === "story" ? "pribeh" : "prispevok"}-${i + 1}.png`; }
   const toBlob = (cv) => new Promise((res) => cv.toBlob(res, "image/png"));
   async function files() { return Promise.all(st.cvs.map(async (cv, i) => new File([await toBlob(cv)], fileName(i), { type: "image/png" }))); }
@@ -951,10 +1109,11 @@ textarea { width: 100%; min-height: 300px; font: 14px/1.5 var(--body); color: va
   $("fmtChips").addEventListener("click", (e) => { const c = e.target.closest(".chip"); if (!c) return; st.fmt = c.dataset.f; for (const x of $("fmtChips").children) x.classList.toggle("on", x === c); render(); });
   $("tipList").addEventListener("change", (e) => {
     const c = e.target.closest("input[data-id]"); if (!c) return;
+    if (isTicket()) { pickTicket(c.dataset.id, c.checked); renderList(); render(); return; }
     if (c.checked) st.sel.add(c.dataset.id); else st.sel.delete(c.dataset.id);
     saveSel(); renderList(); render();
   });
-  $("modeChips").addEventListener("click", (e) => { const c = e.target.closest(".chip"); if (!c) return; st.mode = c.dataset.m; render(); });
+  $("modeChips").addEventListener("click", (e) => { const c = e.target.closest(".chip"); if (!c) return; st.mode = c.dataset.m; st.page = 0; st.ticketNote = ""; renderList(); render(); });
   $("pageChips").addEventListener("click", (e) => { const c = e.target.closest(".chip"); if (!c) return; st.page = Number(c.dataset.p); render(); });
   $("day").addEventListener("change", () => { if (/^\d{4}-\d{2}-\d{2}$/.test($("day").value)) load($("day").value); });
   $("periodChips").addEventListener("click", (e) => { const c = e.target.closest(".chip"); if (!c || c.dataset.p === st.period) return; st.period = c.dataset.p; load(st.day); });

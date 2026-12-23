@@ -2451,6 +2451,45 @@ app.get("/api/ig/range", async (req, res) => {
     res.status(502).json({ error: errText(err) });
   }
 });
+// 23. 12. 2026 (Michal): Tiket – pri rohoch, kartách, strelách a fauloch skutočný počet z API (namiesto skóre zápasu).
+const ticketStatCache = new Map<string, string>();
+app.get("/api/ig/ticket-stats", async (req, res) => {
+  try {
+    const ids = String(req.query.ids ?? "").split(",").filter(Boolean).slice(0, 4);
+    const tips = statsTips(await listTips()).filter((t) => ids.includes(t.id) && t.status !== "pending" && t.fixtureId > 0);
+    const out: Record<string, string> = {};
+    await Promise.all(tips.map(async (t) => {
+      const key = `${t.fixtureId}|${t.market}`;
+      let txt = ticketStatCache.get(key);
+      if (txt === undefined) {
+        const s = await getFixtureCornersAndCards(t.fixtureId);
+        const [label, list, total] = /rohy/i.test(t.market) ? ["Rohy", s.cornersByTeam, s.corners] as const
+          : /karty/i.test(t.market) ? ["Karty", s.cardsByTeam, s.cards] as const
+          : /strely/i.test(t.market) ? ["Strely na bránu", s.shotsByTeam, s.shotsOnGoal] as const
+          : /fauly/i.test(t.market) ? ["Fauly", s.foulsByTeam, s.fouls] as const : ["", null, null] as const;
+        if (!label || /polčas/i.test(t.market)) return;
+        const home = list && list.length === 2 ? list.find((x) => x.team === t.homeTeam) ?? list[0] : null;
+        const away = list && home ? list.find((x) => x !== home) ?? null : null;
+        if (/domácich|hostí/i.test(t.market)) {
+          const side = /domácich/i.test(t.market) ? home : away;
+          if (!side) return;
+          txt = `${label}: ${side.value}`;
+        } else if (/handicap/i.test(t.market)) {
+          if (!home || !away) return;
+          txt = `${label} ${home.value} : ${away.value}`;
+        } else {
+          if (total == null) return;
+          txt = `${label} spolu: ${total}`;
+        }
+        ticketStatCache.set(key, txt);
+      }
+      out[t.id] = txt;
+    }));
+    res.json({ stats: out });
+  } catch (err: any) {
+    res.status(502).json({ error: errText(err) });
+  }
+});
 app.get("/api/ig/day", async (req, res) => {
   try {
     const q = typeof req.query.day === "string" ? req.query.day : "";
