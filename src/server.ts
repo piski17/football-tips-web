@@ -18,6 +18,7 @@ import { tiprexTestAlert, tiprionAlert, sendTiprexPick, sendTiprexFree, sendTipr
 import { scanSurebets, computeSurebets, fixtureResult, topBooksPresent, TOP_BOOKS, surebetStatus, surebetLog, getMyBooks, setMyBooks, startSurebetScanner, setOnScan } from "./surebets";
 import { recordAutoFixture, listAuto, listAutoFixtures, autoFixtureDone, updateAuto, pruneAuto, AutoEntry } from "./autoStore";
 import "dotenv/config";
+import axios from "axios";
 import express, { NextFunction, Request, Response } from "express";
 import path from "path";
 import {
@@ -2410,6 +2411,8 @@ app.get(["/ig-tipy", "/ig-tipy/"], (_req, res) => {
   res.sendFile(path.join(__dirname, "..", "public", "ig-tipy.html"));
 });
 const igScore = (h?: number | null, a?: number | null) => (typeof h === "number" && typeof a === "number" ? { home: h, away: a } : null);
+/** Číslo tímu z adresy znaku (API-Football) – znak na tiket ide cez /api/ig/logo. */
+const igLogoId = (url?: string): number | null => { const m = /\/football\/teams\/(\d+)\.png$/.exec(url ?? ""); return m ? Number(m[1]) : null; };
 function igView(t: SavedTip) {
   const score = igScore;
   return {
@@ -2417,6 +2420,8 @@ function igView(t: SavedTip) {
       day: tipDayKey(t),
       kickoff: t.matchDate,
       league: t.leagueName,
+      homeLogo: igLogoId(t.homeTeamLogo),
+      awayLogo: igLogoId(t.awayTeamLogo),
       home: translateTeamName(t.homeTeam),
       away: translateTeamName(t.awayTeam),
       market: t.market,
@@ -2452,6 +2457,24 @@ app.get("/api/ig/range", async (req, res) => {
   }
 });
 // 23. 12. 2026 (Michal): Tiket – pri rohoch, kartách, strelách a fauloch skutočný počet z API (namiesto skóre zápasu).
+// 23. 12. 2026: znak tímu cez náš server – obrázok z cudzej adresy by sa z plátna nedal stiahnuť.
+const igLogoCache = new Map<number, Buffer>();
+app.get("/api/ig/logo/:id", async (req, res) => {
+  const id = Number(req.params.id);
+  if (!Number.isInteger(id) || id <= 0) return res.status(400).end();
+  try {
+    let img = igLogoCache.get(id);
+    if (!img) {
+      const r = await axios.get(`https://media.api-sports.io/football/teams/${id}.png`, { responseType: "arraybuffer", timeout: 8000, maxContentLength: 2_000_000 });
+      img = Buffer.from(r.data);
+      if (igLogoCache.size >= 300) igLogoCache.clear();
+      igLogoCache.set(id, img);
+    }
+    res.set("Cache-Control", "private, max-age=604800").type("png").send(img);
+  } catch {
+    res.status(404).end();
+  }
+});
 const ticketStatCache = new Map<string, string>();
 app.get("/api/ig/ticket-stats", async (req, res) => {
   try {
