@@ -364,7 +364,7 @@ textarea { width: 100%; min-height: 300px; font: 14px/1.5 var(--body); color: va
     text("Radar", X + 86 + lw, y0 + 17, 400, 52, T.acc, { fam: H_FONT, it: true });
     text($("handle").value.trim(), R, y0 + 10, 600, 27, T.text, { right: true, max: 400 });
     // tvar tiketu: jeden kus s výrezmi pri perforácii
-    const top = y0 + 74, bottom = H - (story ? 290 : 92), stub = story ? 330 : n > 3 ? 236 : 280, cutY = bottom - stub, nr = 26, cr = 36;
+    const top = y0 + 74, bottom = H - (story ? 290 : single ? 92 : 60), stub = story ? 330 : n > 3 ? 236 : 280, cutY = bottom - stub, nr = 26, cr = 36;
     const shape = () => {
       ctx.beginPath(); ctx.moveTo(X + cr, top); ctx.arcTo(R, top, R, top + cr, cr); ctx.lineTo(R, cutY - nr); ctx.arc(R, cutY, nr, -Math.PI / 2, Math.PI / 2, true);
       ctx.lineTo(R, bottom - cr); ctx.arcTo(R, bottom, R - cr, bottom, cr); ctx.lineTo(X + cr, bottom); ctx.arcTo(X, bottom, X, bottom - cr, cr);
@@ -430,7 +430,7 @@ textarea { width: 100%; min-height: 300px; font: 14px/1.5 var(--body); color: va
     text(F.val, rx, m + 24 * u, 700, Math.round(74 * Math.min(u, 1.1)), S.ink, { right: true, max: single && !pre ? 400 : 470 });
     text(F.sub, rx, m + 74 * u, 600, 25, S.ink, { right: true, max: 440 });
     ctx.textAlign = "center"; ctx.fillStyle = "#A9B4BE"; ctx.font = font(400, 23, I_FONT);
-    ctx.fillText(!single ? "Tipy modelu TipRadar. Nie je to tiket podaný v stávkovej kancelárii. 18+" : pre ? "Tipy modelu TipRadar. Hrajte zodpovedne. 18+" : "Kurz v čase zverejnenia tipu. Hrajte zodpovedne. 18+", W / 2, bottom + 54); ctx.textAlign = "left";
+    if (single) ctx.fillText(pre ? "Tipy modelu TipRadar. Hrajte zodpovedne. 18+" : "Kurz v čase zverejnenia tipu. Hrajte zodpovedne. 18+", W / 2, bottom + 54); ctx.textAlign = "left";
     return cv;
   }
   /** Znak tímu na svetlom krúžku; bez loga začiatočné písmená tímu. */
