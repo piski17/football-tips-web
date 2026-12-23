@@ -2478,7 +2478,7 @@ app.get("/api/ig/logo/:id", async (req, res) => {
 const ticketStatCache = new Map<string, string>();
 app.get("/api/ig/ticket-stats", async (req, res) => {
   try {
-    const ids = String(req.query.ids ?? "").split(",").filter(Boolean).slice(0, 4);
+    const ids = String(req.query.ids ?? "").split(",").filter(Boolean).slice(0, 20);
     const tips = statsTips(await listTips()).filter((t) => ids.includes(t.id) && t.status !== "pending" && t.fixtureId > 0);
     const out: Record<string, string> = {};
     await Promise.all(tips.map(async (t) => {
