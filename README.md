@@ -1,6 +1,6 @@
 # TipRadar – história všetkých tipov
 
-Automatická záloha z tipradar.eu · naposledy aktualizované **24. 12. 2026 15:16:10**
+Automatická záloha z tipradar.eu · naposledy aktualizované **25. 12. 2026 15:13:01**
 
 | Tipov | Vyšlo | Nevyšlo | Vrátené | Úspešnosť | Zisk |
 |---|---|---|---|---|---|
