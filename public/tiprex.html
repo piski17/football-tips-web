@@ -137,9 +137,6 @@ td.num, th.num { text-align: right; }
 
   <section class="panel"><h2>Stávkovky v tipoch</h2><p class="muted small" style="margin:-4px 0 10px">Z ktorých zahraničných stávkoviek bol kurz tipu (okrem Pinnacle, ten je v každom tipe). Kurz tipu = priemer Pinnacle + 2 stávkovky s najvyšším kurzom – tu je, ako často bola ktorá z nich medzi tými dvoma.</p><div class="scroll"><table id="books"></table></div></section>
   <section class="panel"><h2>Súťaže dnes</h2><p class="muted small" style="margin:-4px 0 10px">16 súťaží TipRadaru a 17 ďalších len pre TIPRION (Európska a Konferenčná liga, Ligue 2, Primeira Liga, Serie B, League One, Rakúsko, Švajčiarsko, Grécko, Poľsko, Česko, Chorvátsko, MLS, Brazília, Argentína, Mexiko, Saudská Arábia, Japonsko). Pri každej, ktorá dnes hrá, koľko známych zahraničných stávkoviek dnes ponúka kurzy (z posledného prehľadania). Tipy idú len zo zápasov, kde ich je aspoň 2 (a Pinnacle).</p><div class="scroll"><table id="leagues"></table></div></section>
-  <section class="panel"><h2>Kontrola handicapov hostí</h2><p class="muted small" style="margin:-4px 0 10px">Do 26. 12. 2026 mali tipy na handicap hostí kurz priradený k opačnej hranici. Kontrola spočíta, ako by dopadli so správnou. Nič nemení – štatistiky ostávajú.</p>
-    <div class="tipbtns"><button class="send" id="hcpRun">Skontrolovať</button><button class="igb" id="hcpCopy" hidden>Kopírovať výsledok</button></div>
-    <pre id="hcpOut" class="small" style="white-space:pre-wrap;margin:12px 0 0;font:inherit;line-height:1.6"></pre></section>
   <section class="panel"><h2>Po dňoch</h2><div class="scroll"><table id="days"></table></div></section>
   <section class="panel"><h2>Tipy</h2><p class="muted small" style="margin:-4px 0 10px">Čakajúce aj vyhodnotené, najnovšie hore. Vklad 1 jednotka na každý tip.</p><div class="scroll"><table id="picks"></table></div></section>
 </div>
@@ -484,26 +481,6 @@ function tipNoOf(p) {
   return i >= 0 ? i + 1 : (p.tipNo || 1);
 }
 // 6. 12. 2026 (Michal): menu „Dnes“ – zápasy dňa s tipmi TIPRION a tlačidlo Poslať do Telegramu
-// 26. 12. 2026: kontrola handicapov hostí (len na čítanie)
-document.getElementById("hcpRun").onclick = async (e) => {
-  const b = e.currentTarget, out = document.getElementById("hcpOut"), cp = document.getElementById("hcpCopy");
-  b.disabled = true; cp.hidden = true; out.textContent = "Kontrolujem, môže to trvať asi minútu…";
-  try {
-    const r = await fetch("/api/tiprex/hcp-check", { cache: "no-store" }); const d = await r.json(); if (!r.ok) throw new Error(d.error || "Chyba");
-    const u = (n) => (n >= 0 ? "+" : "−") + nf(Math.abs(n)) + " j.", st = { won: "vyšiel", lost: "nevyšiel", void: "vrátený", pending: "čaká" };
-    out.textContent = [
-      `Tipov s chybou: ${d.affected} (všetkých vyhodnotených: ${d.total}, zisk spolu ${u(d.totalProfit)})`,
-      `Zisk týchto tipov v štatistikách: ${u(d.profitNow)}`,
-      `Zisk so správnou hranicou: ${u(d.profitFixed)}${d.unknown ? ` (${d.unknown} sa nepodarilo overiť)` : ""}`,
-      `Zisk TIPRION spolu po oprave: ${u(d.totalProfit - d.profitNow + d.profitFixed)}`,
-      `Zápis v API: ${Object.entries(d.notation).map(([k, v]) => `${k} – domáci ${v.home}, tím ${v.own}, neznáme ${v.unknown}`).join("; ") || "ešte bez údajov"}`, "",
-      ...d.rows.map((x) => `${skKey(new Date(x.at))} · ${x.match} · ${x.market}: ${x.selection} · ${nf(x.odds)} · ${st[x.status]} → správne ${x.fixed}: ${x.fixedStatus ? st[x.fixedStatus] : x.status === "pending" ? "čaká" : "neznáme"}`),
-    ].join("\n");
-    cp.hidden = false;
-  } catch (err) { out.textContent = "Nepodarilo sa: " + err.message; }
-  b.disabled = false;
-};
-document.getElementById("hcpCopy").onclick = async (e) => { const b = e.currentTarget; try { await navigator.clipboard.writeText(document.getElementById("hcpOut").textContent); b.textContent = "✓ Skopírované"; setTimeout(() => (b.textContent = "Kopírovať výsledok"), 1500); } catch (err) { getSelection().selectAllChildren(document.getElementById("hcpOut")); } };
 let LAST = null, DAYK = "";
 const skKey = (dt0) => dt0.toLocaleDateString("sv-SE", { timeZone: "Europe/Bratislava" });
 function renderToday() {

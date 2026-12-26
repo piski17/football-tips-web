@@ -2,7 +2,7 @@ import * as fs from "fs";
 import * as path from "path";
 import axios from "axios";
 import { cachedRedis } from "./upstashCache";
-import { scannedFixtures, isTopBook, FixtureOdds, fetchFixtureOdds, hcpNotationSeen } from "./surebets";
+import { scannedFixtures, isTopBook, FixtureOdds, fetchFixtureOdds } from "./surebets";
 import { findOdds, marketProbabilityDetail, MarketOdds } from "./oddsMatcher";
 import { settleFixtureBets } from "./tipEvaluator";
 import { COUNTRY_NAME_SK } from "./teamNamesSk";
@@ -110,6 +110,17 @@ function writeFile(d: Record<Bucket, Record<string, TiprexPick>>): void {
 /** Minimálny počet odohraných zápasov v sezóne pri oboch tímoch (TipRadar má 3 / 5). */
 const TIPREX_MIN_GAMES = 10; // 5. 12. 2026 (Michal): 10 zápasov (predtým 8)
 const isWomenLeague = (league: string) => /women|ženy|\(ž\.\)/i.test(league || "");
+/**
+ * 26. 12. 2026 (Michal, karta „Vyradiť ich“): tipy na ázijský handicap HOSTÍ zapísané pred opravou zápisu z API (normalizeFixtureHcp)
+ * mali kurz opačnej hranice (API píše hranicu hostí z pohľadu domácich) – 65 tipov nejde do zoznamu ani štatistík, v databáze ostávajú.
+ * Handicap 0 je v poriadku (obe hranice sú rovnaké).
+ */
+const HCP_FIX_AT = "2026-12-26T17:50:00Z";
+function isBadAwayHcp(p: TiprexPick): boolean {
+  if (!p.market.startsWith("Ázijský handicap") || p.recordedAt >= HCP_FIX_AT) return false;
+  const m = p.selection.match(/^(.*) [+−-](\d+(?:\.\d+)?)$/);
+  return m != null && m[1] === p.awayTeam && parseFloat(m[2]) !== 0;
+}
 async function listPicks(b: Bucket): Promise<TiprexPick[]> {
   // 19. 11. 2026 22:36 (Michal): tipy spred nových pravidiel, ktoré by podľa nich neprešli, sa vymažú zo zoznamu aj štatistík
   // (v databáze ostávajú – recheck.pass === false). Nové tipy recheck nemajú, tých sa to netýka.
@@ -121,7 +132,7 @@ async function listPicks(b: Bucket): Promise<TiprexPick[]> {
     const cur = best.get(k);
     if (!cur || p.p > cur.p || (p.p === cur.p && p.ev > cur.ev)) best.set(k, p);
   }
-  return [...best.values()];
+  return [...best.values()].filter((p) => !isBadAwayHcp(p)); // až po výbere, aby sa namiesto nich neobjavili iné staré tipy
 }
 async function listPicksRaw(b: Bucket): Promise<TiprexPick[]> {
   if (!useUpstash) return Object.values(readFile()[b]);
@@ -609,37 +620,6 @@ export async function settleTiprex(): Promise<number> {
     settling = false;
   }
   return done;
-}
-
-/**
- * 26. 12. 2026: kontrola starých tipov na ázijský handicap HOSTÍ. Do opravy (normalizeFixtureHcp) mali kurz opačnej
- * hranice (API píše hranicu hostí z pohľadu domácich). Pre každý sa vypočíta výsledok so správnou hranicou.
- * LEN NA ČÍTANIE – nič sa neukladá, štatistiky sa nemenia.
- */
-const HCP_FIX_AT = "2026-12-26T17:50:00Z";
-export async function tiprexHcpCheck() {
-  const all = [...(await listPicks("done")), ...(await listPicks("pending"))];
-  const rows: { at: string; match: string; market: string; selection: string; fixed: string; odds: number; status: string; fixedStatus: string | null }[] = [];
-  const affected = all.filter((p) => p.market.startsWith("Ázijský handicap") && p.recordedAt < HCP_FIX_AT && p.selection.replace(/ [+−-]\d+(?:\.\d+)?$/, "") === p.awayTeam)
-    .sort((a, b) => a.matchDate.localeCompare(b.matchDate));
-  for (const p of affected) {
-    const fixed = p.selection.replace(/ ([+−-])(\d+(?:\.\d+)?)$/, (_m, s, n) => ` ${s === "+" ? "−" : "+"}${n}`);
-    let fixedStatus: string | null = null;
-    if (p.status !== "pending") { try { fixedStatus = (await settleFixtureBets(p, [{ market: p.market, selection: fixed }]))?.[0] ?? null; } catch { /* ostane neznámy */ } }
-    rows.push({ at: p.matchDate, match: `${p.homeTeam} – ${p.awayTeam}`, market: p.market, selection: p.selection, fixed, odds: p.odds, status: p.status, fixedStatus });
-  }
-  const units = (st: string | null, odds: number) => (st === "won" ? odds - 1 : st === "lost" ? -1 : 0);
-  const settled = rows.filter((r) => r.status !== "pending");
-  return {
-    total: all.filter((p) => p.status !== "pending").length,
-    totalProfit: all.reduce((s, p) => s + units(p.status, p.odds), 0),
-    affected: rows.length,
-    unknown: settled.filter((r) => r.fixedStatus == null).length,
-    profitNow: settled.reduce((s, r) => s + units(r.status, r.odds), 0),
-    profitFixed: settled.reduce((s, r) => s + units(r.fixedStatus, r.odds), 0),
-    notation: hcpNotationSeen,
-    rows,
-  };
 }
 
 // ---------- Súhrn pre stránku /tiprex ----------
