@@ -2,6 +2,7 @@ import * as fs from "fs";
 import * as path from "path";
 import axios from "axios";
 import { cachedRedis } from "./upstashCache";
+import { hcpAwayNotation, flipHcpAwayValue } from "./oddsMatcher";
 
 // Surebety (2. 11. 2026, Michalov vedľajší projekt – SKÚŠKA na 2 týždne).
 // Server z kurzov API-Football hľadá zápasy, kde dve stávkovky ponúkajú opačné
@@ -101,6 +102,22 @@ export interface SurebetLeague { id: number; name: string; country: string; extr
 /** Súťaže TipRadaru (LEAGUE_PRESETS zo server.ts) – nastaví ich startSurebetScanner. */
 let LEAGUES: SurebetLeague[] = [];
 
+/** 26. 12. 2026: ázijské handicapy hostí z pohľadu hostí (API ich píše z pohľadu domácich – normalizeHcpOdds v oddsMatcher). */
+export function normalizeFixtureHcp(fo: FixtureOdds): void {
+  for (const bet of Object.values(fo.bets)) {
+    if (!/asian handicap|handicap asian/i.test(bet.name)) continue;
+    const mid = (list: BookOdd[]) => { const s = list.map((o) => o.odd).sort((a, b) => a - b); return s.length % 2 ? s[(s.length - 1) / 2] : (s[s.length / 2 - 1] + s[s.length / 2]) / 2; };
+    const mode = hcpAwayNotation(Object.entries(bet.values).filter(([, l]) => l.length).map(([value, l]) => ({ value, odd: mid(l) })));
+    if (mode === "own") continue;
+    const values: Record<string, BookOdd[]> = {};
+    for (const [value, list] of Object.entries(bet.values)) {
+      if (!/^away/i.test(value)) values[value] = list;
+      else if (mode === "home") values[flipHcpAwayValue(value)] = list;
+    }
+    bet.values = values;
+  }
+}
+
 /** Jedna súťaž: najbližšie zápasy (mená tímov) + ich kurzy. Asi 2 – 4 požiadavky. */
 async function scanLeague(lg: SurebetLeague, out: Map<number, FixtureOdds>, counter: { n: number }): Promise<void> {
   const http = api();
@@ -173,6 +190,7 @@ export async function fetchFixtureOdds(meta: { fixtureId: number; league: string
     }
     page++;
   } while (page <= total && page <= 5);
+  normalizeFixtureHcp(fo);
   return Object.keys(fo.bets).length ? fo : null;
 }
 
@@ -187,6 +205,7 @@ export async function scanSurebets(): Promise<void> {
     for (const lg of LEAGUES) {
       try { await scanLeague(lg, out, counter); } catch (err: any) { failed.push(`${lg.name}: ${String(err?.message ?? err)}`); }
     }
+    for (const f of out.values()) normalizeFixtureHcp(f);
     const books = new Set<string>();
     for (const f of out.values()) for (const b of Object.values(f.bets)) for (const list of Object.values(b.values)) for (const o of list) books.add(o.book);
     lastScan = { at: new Date().toISOString(), fixtures: [...out.values()], requests: counter.n, books: [...books].sort((a, b) => a.localeCompare(b)), ...(failed.length ? { error: failed.join(" · ").slice(0, 300) } : {}) };

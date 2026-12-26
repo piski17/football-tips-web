@@ -263,7 +263,7 @@ function parseOverUnder(text: string): { dir: "over" | "under"; line: number } |
 
 
 // ---------- Ázijský handicap (18. 11. 2026, Michal: handicapy naostro – góly, rohy, karty, strely na bránu) ----------
-// Hodnota v API: „Home -1.5“ / „Away +1.5“. Len polovičné hranice (x,5) – bez vrátených stávok, ako pri nad/pod.
+// Po normalizeHcpOdds: „Home -1.5“ / „Away +1.5“ (hranica z pohľadu daného tímu). Len polovičné hranice (x,5) – bez vrátených stávok, ako pri nad/pod.
 export type HcpKind = "goals" | "corners" | "cards" | "shots";
 export const HCP_MARKETS: Record<string, HcpKind> = {
   "Ázijský handicap": "goals",
@@ -315,6 +315,56 @@ export function isHcpBet(name: string, kind: HcpKind): boolean {
   if (kind === "cards") return /card|booking/.test(b) && !/point/.test(b);
   if (kind === "shots") return /shot/.test(b) && /target|goal/.test(b);
   return !/(corner|card|booking|shot|foul|offside)/.test(b);
+}
+/**
+ * 26. 12. 2026 (Hull – Liverpool, handicap rohov: appka „Liverpool +1,5“ za 1,56, Tipsport „Liverpool −1,5“ za 1,56):
+ * API-Football pri ázijskom handicape píše hranicu HOSTÍ z pohľadu DOMÁCICH – „Home +1.5“ a „Away +1.5“ sú dve strany
+ * tej istej stávky, teda „Away +1.5“ = hostia −1,5. Kód všade čaká hranicu z pohľadu daného tímu, preto sa hodnoty hostí
+ * hneď po načítaní prepíšu. Zápis sa neháda – overí sa z kurzov (dve strany tej istej stávky majú spolu 1/k1 + 1/k2 ≈ 1).
+ * Vráti „home“ (hranica z pohľadu domácich), „own“ (z pohľadu tímu) alebo null (nedá sa zistiť).
+ */
+const HCP_ANY_RE = /^(home|away)\s*([+-]?\d+(?:\.\d+)?)$/i;
+export function hcpAwayNotation(values: { value: string; odd: number }[]): "home" | "own" | null {
+  const home = new Map<number, number>(), away = new Map<number, number>();
+  for (const v of values) {
+    const m = String(v.value).trim().match(HCP_ANY_RE);
+    if (!m || !(v.odd > 1)) continue;
+    (m[1].toLowerCase() === "home" ? home : away).set(parseFloat(m[2]), v.odd);
+  }
+  let votes = 0;
+  const pair = (h: number, a: number | undefined) => { if (!a) return false; const sum = 1 / h + 1 / a; return sum > 0.97 && sum < 1.18; };
+  for (const [line, h] of home) {
+    if (line === 0) continue;
+    const same = pair(h, away.get(line)), opposite = pair(h, away.get(-line));
+    if (same !== opposite) votes += same ? 1 : -1;
+  }
+  // Pri hranici z pohľadu tímu kurz hostí s vyššou hranicou klesá, pri hranici z pohľadu domácich stúpa.
+  const lines = [...away.keys()].sort((a, b) => a - b);
+  for (let i = 1; i < lines.length; i++) {
+    const d = away.get(lines[i])! - away.get(lines[i - 1])!;
+    if (Math.abs(d) > 0.02) votes += d > 0 ? 1 : -1;
+  }
+  return votes > 0 ? "home" : votes < 0 ? "own" : null;
+}
+const isAsianHcpName = (name: string) => /asian handicap|handicap asian/i.test(name);
+/** „Away +1.5“ → „Away -1.5“. */
+export function flipHcpAwayValue(value: string): string {
+  const m = String(value).trim().match(/^away\s*([+-]?)(\d+(?:\.\d+)?)$/i);
+  if (!m || parseFloat(m[2]) === 0) return value;
+  return `Away ${m[1] === "-" ? "+" : "-"}${m[2]}`;
+}
+/** Hranice hostí v ázijských handicapoch z pohľadu hostí; ak sa zápis nedá zistiť, kurzy hostí sa vynechajú. */
+export function normalizeHcpOdds(odds: MarketOdds[]): MarketOdds[] {
+  const mode = new Map<string, "home" | "own" | null>();
+  for (const name of new Set(odds.filter((o) => isAsianHcpName(o.bet)).map((o) => o.bet))) mode.set(name, hcpAwayNotation(odds.filter((o) => o.bet === name)));
+  const out: MarketOdds[] = [];
+  for (const o of odds) {
+    const m = mode.get(o.bet);
+    if (m === undefined || !/^away/i.test(o.value.trim())) { out.push(o); continue; }
+    if (m === null) continue;
+    out.push(m === "home" ? { ...o, value: flipHcpAwayValue(o.value) } : o);
+  }
+  return out;
 }
 function parseHcpValue(v: string): { side: "home" | "away"; line: number } | null {
   const m = String(v).trim().match(/^(home|away)\s*([+-]?\d+(?:\.\d+)?)$/i);

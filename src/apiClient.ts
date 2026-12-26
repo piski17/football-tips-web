@@ -1,4 +1,4 @@
-import { MarketOdds } from "./oddsMatcher";
+import { MarketOdds, normalizeHcpOdds } from "./oddsMatcher";
 import axios, { AxiosInstance } from "axios";
 import axiosRetry from "axios-retry";
 import {
@@ -1358,13 +1358,14 @@ export async function getFixtureOdds(fixtureId: number, fresh = false): Promise<
       page++;
     } while (page <= totalPages && page <= 3);
 
-    const result: MarketOdds[] = [];
+    const raw: MarketOdds[] = [];
     for (const { bet, value, odds } of collected.values()) {
       const sorted = [...odds].sort((a, b) => a - b);
       const mid = Math.floor(sorted.length / 2);
       const median = sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
-      result.push({ bet, value, odd: Math.round(median * 100) / 100, bookmakers: sorted.length });
+      raw.push({ bet, value, odd: Math.round(median * 100) / 100, bookmakers: sorted.length });
     }
+    const result = normalizeHcpOdds(raw); // 26. 12. 2026: handicap hostí z pohľadu hostí
     setCached(cacheKey, result, TTL_ODDS);
     return result;
   } catch {
