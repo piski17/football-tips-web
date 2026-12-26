@@ -14,7 +14,7 @@ import { getDay, getAllDays, setDay } from "./dailyStore";
 import { saveSlip, deleteSlip, listSlipIds, getSlipImage, MAX_SLIP_CHARS } from "./slipStore";
 import { recordMarketPredictions, settleMarketPredictions, marketSummary } from "./marketTracker";
 import { snapshotOpeningOdds } from "./oddsMove";
-import { tiprexTestAlert, tiprionAlert, sendTiprexPick, sendTiprexFree, sendTiprexFreeAlbum, tiprionTelegramStatus, tiprionTelegramConnect, recordTiprexPicks, updateTiprexClosing, settleTiprex, resettleTiprexCardsOnce, fixBahiaCoritibaOnce, tiprexSummary, tiprexBankPicks, tiprexPublicStats, addTiprexWaitlist, tiprexWaitlistCount } from "./tiprex";
+import { tiprexTestAlert, tiprionAlert, sendTiprexPick, sendTiprexFree, sendTiprexFreeAlbum, tiprionTelegramStatus, tiprionTelegramConnect, recordTiprexPicks, updateTiprexClosing, settleTiprex, resettleTiprexCardsOnce, fixBahiaCoritibaOnce, tiprexSummary, tiprexHcpCheck, tiprexBankPicks, tiprexPublicStats, addTiprexWaitlist, tiprexWaitlistCount } from "./tiprex";
 import { scanSurebets, computeSurebets, fixtureResult, topBooksPresent, TOP_BOOKS, surebetStatus, surebetLog, getMyBooks, setMyBooks, startSurebetScanner, setOnScan } from "./surebets";
 import { recordAutoFixture, listAuto, listAutoFixtures, autoFixtureDone, updateAuto, pruneAuto, AutoEntry } from "./autoStore";
 import "dotenv/config";
@@ -400,7 +400,7 @@ app.use((req, res, next) => {
   // 6. 12. 2026 (Michal): vlastná appka TIPRION na tiprion.com/app (heslo ako app.tipradar.eu) – len stránka TIPRION, jej bank a API.
   const isBank = req.path === "/bank" || req.path === "/bank/" || req.path === "/api/virtual-bank";
   if (isBank && String(req.query.src ?? "") !== "tiprex") { res.status(404).end(); return; }
-  if (isBank || req.path === "/app" || req.path === "/app/" || req.path === "/api/tiprex" || req.path === "/api/tiprex/send" || req.path === "/api/tiprex/send-free" || req.path === "/api/tiprex/send-free-album" || req.path.startsWith("/api/tiprex/telegram") || req.path === "/favicon.svg") { next(); return; }
+  if (isBank || req.path === "/app" || req.path === "/app/" || req.path === "/api/tiprex" || req.path === "/api/tiprex/hcp-check" || req.path === "/api/tiprex/send" || req.path === "/api/tiprex/send-free" || req.path === "/api/tiprex/send-free-album" || req.path.startsWith("/api/tiprex/telegram") || req.path === "/favicon.svg") { next(); return; }
   if (req.method !== "GET" && req.method !== "HEAD") { res.status(404).end(); return; }
   if (req.path === "/" || req.path === "/index.html") {
     res.set("Cache-Control", "no-cache"); res.sendFile(path.join(TIPRION_LANDING, "index.html"));
@@ -2571,6 +2571,10 @@ app.post("/api/tiprex/telegram/test-alert", async (_req, res) => { // 7. 12. 202
 });
 app.post("/api/tiprex/telegram/connect", async (_req, res) => {
   try { res.json({ ok: true, chat: await tiprionTelegramConnect() }); } catch (err: any) { res.status(400).json({ error: err?.message || "Nepodarilo sa." }); }
+});
+app.get("/api/tiprex/hcp-check", async (_req, res) => { // 26. 12. 2026: kontrola handicapov hostí (len na čítanie)
+  try { res.json(await tiprexHcpCheck()); }
+  catch (err: any) { res.status(500).json({ error: String(err?.message ?? err) }); }
 });
 app.get("/api/tiprex", async (_req, res) => {
   try { res.json(await tiprexSummary()); }

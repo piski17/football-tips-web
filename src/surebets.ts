@@ -103,11 +103,15 @@ export interface SurebetLeague { id: number; name: string; country: string; extr
 let LEAGUES: SurebetLeague[] = [];
 
 /** 26. 12. 2026: ázijské handicapy hostí z pohľadu hostí (API ich píše z pohľadu domácich – normalizeHcpOdds v oddsMatcher). */
+/** Ako API zapisuje hranicu hostí v poslednom prehľadaní: stávka → počet zápasov (home = z pohľadu domácich, own = z pohľadu tímu). */
+export const hcpNotationSeen: Record<string, { home: number; own: number; unknown: number }> = {};
 export function normalizeFixtureHcp(fo: FixtureOdds): void {
   for (const bet of Object.values(fo.bets)) {
     if (!/asian handicap|handicap asian/i.test(bet.name)) continue;
     const mid = (list: BookOdd[]) => { const s = list.map((o) => o.odd).sort((a, b) => a - b); return s.length % 2 ? s[(s.length - 1) / 2] : (s[s.length / 2 - 1] + s[s.length / 2]) / 2; };
     const mode = hcpAwayNotation(Object.entries(bet.values).filter(([, l]) => l.length).map(([value, l]) => ({ value, odd: mid(l) })));
+    const seen = (hcpNotationSeen[bet.name] ??= { home: 0, own: 0, unknown: 0 });
+    seen[mode ?? "unknown"]++;
     if (mode === "own") continue;
     const values: Record<string, BookOdd[]> = {};
     for (const [value, list] of Object.entries(bet.values)) {
@@ -205,6 +209,7 @@ export async function scanSurebets(): Promise<void> {
     for (const lg of LEAGUES) {
       try { await scanLeague(lg, out, counter); } catch (err: any) { failed.push(`${lg.name}: ${String(err?.message ?? err)}`); }
     }
+    for (const k of Object.keys(hcpNotationSeen)) delete hcpNotationSeen[k];
     for (const f of out.values()) normalizeFixtureHcp(f);
     const books = new Set<string>();
     for (const f of out.values()) for (const b of Object.values(f.bets)) for (const list of Object.values(b.values)) for (const o of list) books.add(o.book);
