@@ -14,6 +14,7 @@ import { getDay, getAllDays, setDay } from "./dailyStore";
 import { saveSlip, deleteSlip, listSlipIds, getSlipImage, MAX_SLIP_CHARS } from "./slipStore";
 import { recordMarketPredictions, settleMarketPredictions, marketSummary } from "./marketTracker";
 import { snapshotOpeningOdds } from "./oddsMove";
+import { settleV2, updateV2Closing, v2Summary } from "./tiprionV2";
 import { tiprexTestAlert, tiprionAlert, sendTiprexPick, sendTiprexFree, sendTiprexFreeAlbum, tiprionTelegramStatus, tiprionTelegramConnect, recordTiprexPicks, updateTiprexClosing, settleTiprex, resettleTiprexCardsOnce, fixBahiaCoritibaOnce, tiprexSummary, tiprexBankPicks, tiprexPublicStats, addTiprexWaitlist, tiprexWaitlistCount } from "./tiprex";
 import { scanSurebets, computeSurebets, fixtureResult, topBooksPresent, TOP_BOOKS, surebetStatus, surebetLog, getMyBooks, setMyBooks, startSurebetScanner, setOnScan } from "./surebets";
 import { recordAutoFixture, listAuto, listAutoFixtures, autoFixtureDone, updateAuto, pruneAuto, AutoEntry } from "./autoStore";
@@ -400,7 +401,7 @@ app.use((req, res, next) => {
   // 6. 12. 2026 (Michal): vlastná appka TIPRION na tiprion.com/app (heslo ako app.tipradar.eu) – len stránka TIPRION, jej bank a API.
   const isBank = req.path === "/bank" || req.path === "/bank/" || req.path === "/api/virtual-bank";
   if (isBank && String(req.query.src ?? "") !== "tiprex") { res.status(404).end(); return; }
-  if (isBank || req.path === "/app" || req.path === "/app/" || req.path === "/api/tiprex" || req.path === "/api/tiprex/send" || req.path === "/api/tiprex/send-free" || req.path === "/api/tiprex/send-free-album" || req.path.startsWith("/api/tiprex/telegram") || req.path === "/favicon.svg") { next(); return; }
+  if (isBank || req.path === "/app" || req.path === "/app/" || req.path === "/api/tiprex" || req.path === "/api/tiprex/v2" || req.path === "/api/tiprex/send" || req.path === "/api/tiprex/send-free" || req.path === "/api/tiprex/send-free-album" || req.path.startsWith("/api/tiprex/telegram") || req.path === "/favicon.svg") { next(); return; }
   if (req.method !== "GET" && req.method !== "HEAD") { res.status(404).end(); return; }
   if (req.path === "/" || req.path === "/index.html") {
     res.set("Cache-Control", "no-cache"); res.sendFile(path.join(TIPRION_LANDING, "index.html"));
@@ -2572,6 +2573,10 @@ app.post("/api/tiprex/telegram/test-alert", async (_req, res) => { // 7. 12. 202
 app.post("/api/tiprex/telegram/connect", async (_req, res) => {
   try { res.json({ ok: true, chat: await tiprionTelegramConnect() }); } catch (err: any) { res.status(400).json({ error: err?.message || "Nepodarilo sa." }); }
 });
+app.get("/api/tiprex/v2", async (_req, res) => { // 27. 12. 2026: nový systém TIPRION – tichá skúška
+  try { res.json(await v2Summary()); }
+  catch (err: any) { res.status(500).json({ error: String(err?.message ?? err) }); }
+});
 app.get("/api/tiprex", async (_req, res) => {
   try { res.json(await tiprexSummary()); }
   catch (err: any) { res.status(500).json({ error: String(err?.message ?? err) }); }
@@ -2623,6 +2628,7 @@ app.get("/api/surebets/result", async (req, res) => {
 startSurebetScanner(LEAGUE_PRESETS, TIPREX_EXTRA_LEAGUES); // TIPREX: kurzy aj ďalších súťaží (do surebetov sa nerátajú)
 setOnScan(async () => {
   await updateTiprexClosing().catch((err) => console.error("TIPREX – CLV zlyhalo:", err)); // TIPREX: posledný férový kurz pred výkopom (CLV)
+  await updateV2Closing().catch((err) => console.error("TIPRION nový systém – kurz pred výkopom:", err?.message ?? err));
   await snapshotOpeningOdds().catch((err) => console.error("Ranné kurzy Pinnacle zlyhali:", err)); // 23. 11. 2026: pohyb kurzov
 });
 
@@ -3994,7 +4000,7 @@ async function runAutoAnalysis(): Promise<void> {
 setInterval(() => void runAutoAnalysis().catch((err) => console.error("Automatická analýza zlyhala:", err)), 15 * 60 * 1000);
 setTimeout(() => void runAutoAnalysis().catch(() => {}), 60 * 1000);
 setInterval(() => void settleMarketPredictions().catch(() => {}), 15 * 60 * 1000);
-setInterval(() => void settleTiprex().catch(() => {}), 15 * 60 * 1000);
+setInterval(() => void settleTiprex().catch(() => {}).then(() => settleV2()).catch(() => {}), 15 * 60 * 1000);
 setTimeout(() => void fixBahiaCoritibaOnce().then((n) => { if (n) console.log(`TIPREX Bahia – Coritiba karty opravené na prehru: ${n}`); }).catch((e) => console.error("TIPREX oprava Bahia zlyhala:", e)), 90 * 1000);
 setTimeout(() => void resettleTiprexCardsOnce().then((n) => { if (n) console.log(`TIPREX karty prepočítané aj s druhými žltými: ${n}`); }).catch((e) => console.error("TIPREX prepočet kariet zlyhal:", e)), 60 * 1000);
 

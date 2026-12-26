@@ -6,6 +6,7 @@ import { scannedFixtures, isTopBook, FixtureOdds, fetchFixtureOdds } from "./sur
 import { findOdds, marketProbabilityDetail, MarketOdds } from "./oddsMatcher";
 import { settleFixtureBets } from "./tipEvaluator";
 import { COUNTRY_NAME_SK } from "./teamNamesSk";
+import { recordV2Pick } from "./tiprionV2";
 
 // TIPREX (18. 11. 2026, Michal: „nový projekt vyhodnocovania stávok pre zahraničný trh, nie to isté ako TipRadar,
 // špeciálny model, kurzy od 1,70, viac tipov denne“). Samostatný model (názov TIPREX = tip + rex, kráľ tipov, Michal 18. 11.; pracovne VERDIQ).
@@ -202,7 +203,7 @@ const median = (xs: number[]) => {
   return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
 };
 
-interface PriceView { best: number; book: string; median: number; sharpP: number; sharpSource: "Pinnacle" | "trh"; avg3?: number; avgBooks?: string }
+export interface PriceView { best: number; book: string; median: number; sharpP: number; sharpSource: "Pinnacle" | "trh"; avg3?: number; avgBooks?: string }
 /** 19. 11. 2026 20:23 (Michal): kurz tipu = priemer z 3 stávkoviek – Pinnacle + 2 ďalšie (2 najvyššie kurzy zo známych zahraničných). */
 function avgOf3(prices: { book: string; odd: number }[], top: { book: string; odd: number }[]): { avg3?: number; avgBooks?: string } {
   const pin = prices.find((p) => /^pinnacle$/i.test(p.book.trim()));
@@ -419,6 +420,8 @@ export async function recordTiprexPicks(
       }
     }
   }
+  // 27. 12. 2026: nový systém na tichú skúšku (src/tiprionV2.ts) – terajšie tipy neovplyvňuje
+  await recordV2Pick({ ...fixture, league: fixture.league || f.league }, f.country, priced).catch((err) => console.error("TIPRION – nový systém:", err?.message ?? err));
   for (const { market, selection, modelP, pv } of priced) {
     // 19. 11. 2026 20:21 (Michal): Pinnacle POVINNE – tip len z trhov, ktoré má Pinnacle; ten istý tip (rovnaká hranica)
     // musia mať aj aspoň 2 ďalšie zahraničné stávkovky (MIN_TOP_BOOKS). Medián „trh“ bez Pinnacle sa už na nové tipy nepoužíva (len na CLV starých).
@@ -515,7 +518,7 @@ function ruleFail(modelP: number, pv: PriceView): string | null {
   return null;
 }
 
-function closingView(f: FixtureOdds, p: TiprexPick): PriceView | null {
+export function closingView(f: FixtureOdds, p: Pick<TiprexPick, "market" | "selection" | "homeTeam" | "awayTeam">): PriceView | null {
   const kind = (Object.keys(HCP_MARKET) as HcpKind[]).find((k) => HCP_MARKET[k] === p.market);
   if (!kind) return priceView(oddsByBook(f), p, p.homeTeam, p.awayTeam);
   const m = p.selection.match(/^(.*) ([+−-])(\d+(?:\.\d+)?)$/);
@@ -1033,4 +1036,9 @@ export async function tiprexWaitlistCount(): Promise<number> {
 /** Virtuálny bank TIPREXU (25. 11. 2026, Michal): všetky tipy (vyhodnotené aj čakajúce), rovnaké ako v prehľade. */
 export async function tiprexBankPicks(): Promise<TiprexPick[]> {
   return [...(await listPicks("done")), ...(await listPicks("pending"))];
+}
+
+/** Tipy terajšieho systému zapísané od daného času (na porovnanie s novým systémom). */
+export async function tiprexPicksSince(from: string): Promise<TiprexPick[]> {
+  return [...(await listPicks("done")), ...(await listPicks("pending"))].filter((p) => p.recordedAt >= from);
 }

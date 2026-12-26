@@ -137,6 +137,11 @@ td.num, th.num { text-align: right; }
 
   <section class="panel"><h2>Stávkovky v tipoch</h2><p class="muted small" style="margin:-4px 0 10px">Z ktorých zahraničných stávkoviek bol kurz tipu (okrem Pinnacle, ten je v každom tipe). Kurz tipu = priemer Pinnacle + 2 stávkovky s najvyšším kurzom – tu je, ako často bola ktorá z nich medzi tými dvoma.</p><div class="scroll"><table id="books"></table></div></section>
   <section class="panel"><h2>Súťaže dnes</h2><p class="muted small" style="margin:-4px 0 10px">16 súťaží TipRadaru a 17 ďalších len pre TIPRION (Európska a Konferenčná liga, Ligue 2, Primeira Liga, Serie B, League One, Rakúsko, Švajčiarsko, Grécko, Poľsko, Česko, Chorvátsko, MLS, Brazília, Argentína, Mexiko, Saudská Arábia, Japonsko). Pri každej, ktorá dnes hrá, koľko známych zahraničných stávkoviek dnes ponúka kurzy (z posledného prehľadania). Tipy idú len zo zápasov, kde ich je aspoň 2 (a Pinnacle).</p><div class="scroll"><table id="leagues"></table></div></section>
+  <section class="panel"><h2>Nový systém – skúška</h2>
+    <p class="muted small" style="margin:-4px 0 10px">Od 27. 12. 2026 beží potichu vedľa terajšieho na tých istých zápasoch. Rozhoduje Pinnacle, model môže tip len zamietnuť. Len góly a handicap gólov, kurz známej stávkovky aspoň o 3 % lepší ako férový kurz Pinnacle, najviac 1 tip na zápas. Nikam sa neposiela a neráta sa do štatistík.</p>
+    <div class="scroll"><table id="v2cmp"><tr><td class="muted">Načítavam…</td></tr></table></div>
+    <p class="note" id="v2note"></p>
+    <div class="scroll"><table id="v2picks"></table></div></section>
   <section class="panel"><h2>Po dňoch</h2><div class="scroll"><table id="days"></table></div></section>
   <section class="panel"><h2>Tipy</h2><p class="muted small" style="margin:-4px 0 10px">Čakajúce aj vyhodnotené, najnovšie hore. Vklad 1 jednotka na každý tip.</p><div class="scroll"><table id="picks"></table></div></section>
 </div>
@@ -727,6 +732,21 @@ async function load() {
       }).join("")
     : `<tr><td class="muted">Zatiaľ žiadne tipy. Prvé pribudnú hodinu pred výkopom najbližších zápasov.</td></tr>`;
 }
+// 27. 12. 2026 (Michal): nový systém na tichú skúšku – porovnanie s terajším
+async function loadV2() {
+  const r = await fetch("/api/tiprex/v2", { cache: "no-store" }); const d = await r.json(); if (!r.ok) throw new Error(d.error);
+  const row = (name, s) => `<tr><td>${name}</td><td class="num">${s.n}</td><td class="num">${s.won}</td><td class="num ${cls(s.profit)}">${s.n ? units(s.profit) : "–"}</td><td class="num ${s.clv == null ? "" : cls(s.clv)}">${s.clv == null ? "–" : `${s.clv >= 0 ? "+" : "−"}${nf(Math.abs(s.clv), 1)} %`}</td><td class="num">${s.pending}</td></tr>`;
+  document.getElementById("v2cmp").innerHTML = `<tr><th>Od 27. 12. 2026</th><th class="num">Vyhodnotené</th><th class="num">Vyšlo</th><th class="num">Zisk</th><th class="num">Kurz oproti trhu pred výkopom</th><th class="num">Čaká</th></tr>` +
+    row("<b>Nový</b> – najlepší kurz", d.novy) + row("<b>Nový</b> – priemerný kurz", d.novyAvg) + row("<b>Terajší</b> – priemerný kurz", d.terajsi);
+  document.getElementById("v2note").textContent = `Porovnávaj riadky s priemerným kurzom, rátajú kurz rovnako. Rozhodneme po ${d.target} tipoch nového systému (teraz ${d.novy.n}).`;
+  document.getElementById("v2picks").innerHTML = d.picks.length
+    ? `<tr><th></th><th>Zápas</th><th>Tip</th><th class="num">Kurz</th><th>Stávkovka</th><th class="num">Pinnacle</th><th class="num">Model</th></tr>` + d.picks.map((p) => `<tr><td><span class="st ${p.status}">${ST[p.status]}</span></td>
+      <td>${esc(p.homeTeam)} – ${esc(p.awayTeam)}<br><span class="muted small">${dt(p.matchDate)} · ${esc(p.league)}</span></td><td>${esc(p.market)}: <b>${esc(p.selection)}</b></td>
+      <td class="num"><b>${nf(p.odds)}</b>${p.closingFair ? `<br><span class="muted small">pred výkopom ${nf(p.closingFair)}</span>` : ""}</td><td>${esc(p.book)}</td><td class="num">${Math.round(p.sharpP)} %</td><td class="num">${Math.round(p.modelP)} %</td></tr>`).join("")
+    : `<tr><td class="muted">Zatiaľ žiadny tip. Pribudnú asi hodinu pred výkopom, keď niektorý zápas prejde.</td></tr>`;
+}
+const loadV2Safe = () => loadV2().catch(() => { document.getElementById("v2cmp").innerHTML = '<tr><td class="muted">Nepodarilo sa načítať.</td></tr>'; });
+setInterval(loadV2Safe, 120000); loadV2Safe();
 setInterval(() => load().catch(() => {}), 120000);
 load().catch(() => { document.getElementById("kpis").innerHTML = '<div class="kpi"><small>Nepodarilo sa načítať</small></div>'; });
 </script>
