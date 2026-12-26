@@ -87,6 +87,8 @@ export interface TiprexPick {
   /** 12. 12. 2026: verejná skupina TIPRION Free – len text, poslané ručne tlačidlom */
   freeSentAt?: string;
   freeResultSentAt?: string;
+  /** Len pri čítaní: handicap zapísaný pred opravou 26. 12. 2026 (away = opravená hranica aj výsledok, home = platí, len šanca Pinnacle nie). */
+  oldHcp?: "home" | "away";
   freeTgMessageId?: number;
 }
 
@@ -111,15 +113,34 @@ function writeFile(d: Record<Bucket, Record<string, TiprexPick>>): void {
 const TIPREX_MIN_GAMES = 10; // 5. 12. 2026 (Michal): 10 zápasov (predtým 8)
 const isWomenLeague = (league: string) => /women|ženy|\(ž\.\)/i.test(league || "");
 /**
- * 26. 12. 2026 (Michal, karta „Vyradiť ich“): tipy na ázijský handicap HOSTÍ zapísané pred opravou zápisu z API (normalizeFixtureHcp)
- * mali kurz opačnej hranice (API píše hranicu hostí z pohľadu domácich) – 65 tipov nejde do zoznamu ani štatistík, v databáze ostávajú.
- * Handicap 0 je v poriadku (obe hranice sú rovnaké).
+ * 26. 12. 2026: do opravy zápisu z API (normalizeFixtureHcp) sa hranica HOSTÍ pri ázijskom handicape čítala s opačným znamienkom
+ * (API ju píše z pohľadu domácich). Tipy na hostí majú preto kurz opačnej hranice a férová šanca Pinnacle je pri handicapoch
+ * oboch strán zle spárovaná.
+ * Michal 27. 12. 0:09 („B“): 65 vyhodnotených tipov na hostí OSTÁVA v štatistikách so správnou hranicou a výsledkom.
+ * Opravuje sa len pri čítaní, v databáze je pôvodný záznam. Handicap 0 má obe hranice rovnaké.
  */
 const HCP_FIX_AT = "2026-12-26T17:50:00Z";
-function isBadAwayHcp(p: TiprexPick): boolean {
-  if (!p.market.startsWith("Ázijský handicap") || p.recordedAt >= HCP_FIX_AT) return false;
-  const m = p.selection.match(/^(.*) [+−-](\d+(?:\.\d+)?)$/);
-  return m != null && m[1] === p.awayTeam && parseFloat(m[2]) !== 0;
+const HCP_LINE = /^(.*) ([+−-])(\d+(?:\.\d+)?)$/;
+const isOldHcp = (p: TiprexPick): boolean =>
+  p.market.startsWith("Ázijský handicap") && p.recordedAt < HCP_FIX_AT && parseFloat(p.selection.match(HCP_LINE)?.[3] ?? "0") !== 0;
+const isOldAwayHcp = (p: TiprexPick): boolean => isOldHcp(p) && p.selection.match(HCP_LINE)?.[1] === p.awayTeam;
+/** Tipy, pri ktorých sa so správnou hranicou mení výsledok (prepočet z výsledkov API 26. 12. 2026); ostatné ostávajú. */
+const HCP_FIXED_STATUS: Record<string, "lost" | "void"> = {
+  "Eintracht Frankfurt|1899 Hoffenheim": "lost", "FC Zurich|FC ST. Gallen": "lost", "Gent|FK Crvena Zvezda": "lost",
+  "Southampton|Middlesbrough": "lost", "Empoli|Hellas Verona": "lost", "Eintracht Braunschweig|VfL Wolfsburg": "lost",
+  "Vitoria|Santos": "lost", "Brentford|Manchester City": "lost", "Brighton|Everton": "lost",
+  "RAAL La Louvière|Antwerp": "void",
+  "AZ Alkmaar|PSV Eindhoven": "lost", "Barnsley|Milton Keynes Dons": "lost", "Standard Liege|Anderlecht": "lost",
+};
+function fixOldHcp(p: TiprexPick): TiprexPick {
+  if (!isOldHcp(p)) return p;
+  const out: TiprexPick = { ...p, oldHcp: "home" };
+  if (p.closingAt && p.closingAt < HCP_FIX_AT) { delete out.closingFair; delete out.closingAt; } // férový kurz zo zlej dvojice
+  if (!isOldAwayHcp(p)) return out;
+  out.oldHcp = "away";
+  out.selection = p.selection.replace(HCP_LINE, (_m, team, sign, n) => `${team} ${sign === "+" ? "−" : "+"}${n}`);
+  out.status = HCP_FIXED_STATUS[`${p.homeTeam}|${p.awayTeam}`] ?? p.status;
+  return out;
 }
 async function listPicks(b: Bucket): Promise<TiprexPick[]> {
   // 19. 11. 2026 22:36 (Michal): tipy spred nových pravidiel, ktoré by podľa nich neprešli, sa vymažú zo zoznamu aj štatistík
@@ -132,7 +153,8 @@ async function listPicks(b: Bucket): Promise<TiprexPick[]> {
     const cur = best.get(k);
     if (!cur || p.p > cur.p || (p.p === cur.p && p.ev > cur.ev)) best.set(k, p);
   }
-  return [...best.values()].filter((p) => !isBadAwayHcp(p)); // až po výbere, aby sa namiesto nich neobjavili iné staré tipy
+  // čakajúce sa po vyhodnotení ukladajú späť – tie sa nemenia
+  return b === "done" ? [...best.values()].map(fixOldHcp) : [...best.values()];
 }
 async function listPicksRaw(b: Bucket): Promise<TiprexPick[]> {
   if (!useUpstash) return Object.values(readFile()[b]);
@@ -624,8 +646,8 @@ export async function settleTiprex(): Promise<number> {
 
 // ---------- Súhrn pre stránku /tiprex ----------
 
-interface Agg { n: number; won: number; lost: number; void: number; profit: number; sumOdds: number; sumP: number; clvN: number; clvSum: number; clvPlus: number }
-const agg = (): Agg => ({ n: 0, won: 0, lost: 0, void: 0, profit: 0, sumOdds: 0, sumP: 0, clvN: 0, clvSum: 0, clvPlus: 0 });
+interface Agg { n: number; won: number; lost: number; void: number; profit: number; sumOdds: number; pN: number; sumP: number; clvN: number; clvSum: number; clvPlus: number }
+const agg = (): Agg => ({ n: 0, won: 0, lost: 0, void: 0, profit: 0, sumOdds: 0, pN: 0, sumP: 0, clvN: 0, clvSum: 0, clvPlus: 0 });
 function add(a: Agg, p: TiprexPick): void {
   if (p.closingFair && p.closingFair > 1) {
     const clv = p.odds / p.closingFair - 1;
@@ -633,7 +655,8 @@ function add(a: Agg, p: TiprexPick): void {
   }
   if (p.status === "void") { a.void++; return; }
   if (p.status !== "won" && p.status !== "lost") return;
-  a.n++; a.sumOdds += p.odds; a.sumP += p.p;
+  a.n++; a.sumOdds += p.odds;
+  if (!p.oldHcp) { a.pN++; a.sumP += p.p; }
   if (p.status === "won") { a.won++; a.profit += p.odds - 1; } else { a.lost++; a.profit -= 1; }
 }
 function fin(a: Agg) {
@@ -641,7 +664,7 @@ function fin(a: Agg) {
     n: a.n, won: a.won, lost: a.lost, void: a.void,
     profit: Math.round(a.profit * 100) / 100,
     hit: a.n ? Math.round((a.won / a.n) * 1000) / 10 : null,
-    expected: a.n ? Math.round((a.sumP / a.n) * 10) / 10 : null,
+    expected: a.pN ? Math.round((a.sumP / a.pN) * 10) / 10 : null,
     avgOdds: a.n ? Math.round((a.sumOdds / a.n) * 100) / 100 : null,
     clv: a.clvN ? Math.round((a.clvSum / a.clvN) * 1000) / 10 : null,
     clvPlus: a.clvN ? Math.round((a.clvPlus / a.clvN) * 100) : null,
@@ -784,6 +807,7 @@ export function selectionEn(sel: string, home: string, away: string): string {
 async function findPick(id: string): Promise<{ b: Bucket; p: TiprexPick } | null> {
   for (const b of ["pending", "done"] as Bucket[]) {
     const p = (await listPicksRaw(b)).find((x) => x.id === id);
+    if (p && b === "done" && isOldAwayHcp(p)) throw new Error("Tento starý tip na handicap hostí mal zlú hranicu (opravené 26. 12. 2026), znova sa neposiela.");
     if (p) return { b, p };
   }
   return null;

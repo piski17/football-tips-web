@@ -524,7 +524,7 @@ function renderToday() {
           : p.sentAt
             ? `<button class="send done" data-id="${esc(p.id)}" title="Klikni pre opätovné poslanie">✓ Poslané ${tm(p.sentAt)}</button>`
             : `<button class="send" data-id="${esc(p.id)}">Poslať do Telegramu</button>`);
-        return `<div class="tiprow"><div>${esc(p.market)}: <b>${esc(p.selection)}</b> <span class="muted small">kurz</span> <b>${nf(p.odds)}</b> <span class="muted small">· šanca ${Math.round(p.p)} %</span>${res}</div><div class="tipbtns"><button class="igb" data-ig="${esc(p.id)}">📷 ${settled ? "Obrázok výsledku" : "Obrázok na IG"}</button>${settled ? `<button class="igb" data-igtip="${esc(p.id)}">📷 Obrázok tipu</button>` : ""}${btn}` +
+        return `<div class="tiprow"><div>${esc(p.market)}: <b>${esc(p.selection)}</b> <span class="muted small">kurz</span> <b>${nf(p.odds)}</b> <span class="muted small">${p.oldHcp ? (p.oldHcp === "away" ? "· opravený handicap" : "") : `· šanca ${Math.round(p.p)} %`}</span>${res}</div><div class="tipbtns"><button class="igb" data-ig="${esc(p.id)}">📷 ${settled ? "Obrázok výsledku" : "Obrázok na IG"}</button>${settled ? `<button class="igb" data-igtip="${esc(p.id)}">📷 Obrázok tipu</button>` : ""}${btn}` +
           // 12. 12. 2026 (Michal): TIPRION Free (verejná skupina) – len text bez obrázka, rovnaký ako do VIP; Michal posiela sám
           `${freeBtn(p, "tip")}${settled ? freeBtn(p, "res") : ""}</div></div>`;
       }).join("") + `</div>`;
@@ -677,7 +677,7 @@ async function load() {
   const eur = t.profit * 10;
   document.getElementById("kpis").innerHTML = `
     <div class="kpi"><small>Vyhodnotené tipy</small><b>${t.n}</b><span>${d.pending} čaká na výsledok</span></div>
-    <div class="kpi"><small>Vyšlo</small><b>${t.won} z ${t.n}</b><span>${t.n ? `model čakal ${Math.round(t.expected / 10)} z 10, vyšlo ${Math.round(t.won / t.n * 10)} z 10` : "–"}</span></div>
+    <div class="kpi"><small>Vyšlo</small><b>${t.won} z ${t.n}</b><span>${t.n ? `${t.expected != null ? `model čakal ${Math.round(t.expected / 10)} z 10, ` : ""}vyšlo ${Math.round(t.won / t.n * 10)} z 10` : "–"}</span></div>
     <div class="kpi"><small>Zisk</small><b class="${cls(t.profit)}">${units(t.profit)}</b><span>pri 10 € na tip: ${eur >= 0 ? "+" : "−"}${nf(Math.abs(eur))} €</span></div>
     <div class="kpi"><small>Priemerný kurz</small><b>${nf(t.avgOdds)}</b><span>priemer Pinnacle + 2 stávkovky</span></div>`;
   document.getElementById("clvNote").innerHTML = t.clvN
@@ -718,11 +718,11 @@ async function load() {
         const g = p.status === "won" ? p.odds - 1 : p.status === "lost" ? -1 : 0;
         return `<tr><td><span class="st ${p.status}">${ST[p.status]}</span></td>
           <td>${esc(p.homeTeam)} – ${esc(p.awayTeam)}<br><span class="muted small">${dt(p.matchDate)} · ${esc(p.league)}</span></td>
-          <td>${esc(p.market)}: <b>${esc(p.selection)}</b></td>
+          <td>${esc(p.market)}: <b>${esc(p.selection)}</b>${p.oldHcp === "away" ? '<br><span class="muted small">opravený handicap (26. 12.)</span>' : ""}</td>
           <td class="num"><b>${nf(p.odds)}</b>${p.closingFair ? `<br><span class="muted small">pred výkopom ${nf(p.closingFair)}</span>` : ""}</td>
           <td>${esc(p.book)}${p.recheck ? `<br><span class="small ${p.recheck.pass ? "pos" : "neg"}">Nové pravidlá: ${p.recheck.pass ? `prešiel${p.recheck.odds ? `, priemer ${nf(p.recheck.odds)}` : ""}` : `neprešiel – ${esc(p.recheck.reason || "")}`}</span>` : p.status === "pending" && p.recordedAt < "2026-11-19T19:35:00Z" ? `<br><span class="small muted">Nové pravidlá: overuje sa z kurzov pred výkopom…</span>` : ""}</td>
-          <td class="num">${Math.round(p.modelP)} %</td>
-          <td class="num">${Math.round(p.sharpP)} %${p.sharpSource !== "Pinnacle" ? ' <span class="muted small">(trh)</span>' : ""}</td>
+          <td class="num">${p.oldHcp === "away" ? "–" : `${Math.round(p.modelP)} %`}</td>
+          <td class="num">${p.oldHcp ? "–" : `${Math.round(p.sharpP)} %`}${!p.oldHcp && p.sharpSource !== "Pinnacle" ? ' <span class="muted small">(trh)</span>' : ""}</td>
           <td class="num ${cls(g)}">${p.status === "won" || p.status === "lost" ? units(g) : "–"}</td></tr>`;
       }).join("")
     : `<tr><td class="muted">Zatiaľ žiadne tipy. Prvé pribudnú hodinu pred výkopom najbližších zápasov.</td></tr>`;
