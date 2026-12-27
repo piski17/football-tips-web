@@ -345,6 +345,8 @@ const TEAM_HCP: { kind: HcpKind; home: string; away: string }[] = [
   { kind: "cards", home: "Karty domácich", away: "Karty hostí" },
   { kind: "shots", home: "Strely na bránu domácich", away: "Strely na bránu hostí" },
 ];
+/** 27. 12. 2026 (Michal, tabuľka Podľa trhu): handicap kariet sa už netipuje (15 tipov, 4 vyšli, −6,55 j.); staré tipy ostávajú v štatistikách. */
+const HCP_OFF: HcpKind[] = ["cards"];
 /** Hranice handicapu, ktoré stávkovky pri zápase naozaj ponúkajú (z pohľadu domácich). */
 function offeredHcpLines(f: FixtureOdds, kind: HcpKind): number[] {
   const set = new Set<number>();
@@ -408,6 +410,7 @@ export async function recordTiprexPicks(
     if (pv) priced.push({ market: c.market, selection: String(c.selection), modelP, pv });
   }
   for (const t of TEAM_HCP) {
+    if (HCP_OFF.includes(t.kind)) continue;
     const hm = lineModels.find((m) => m.market === t.home), am = lineModels.find((m) => m.market === t.away);
     if (!hm || !am || !(hm.mean > 0) || !(am.mean > 0)) continue;
     for (const homeLine of offeredHcpLines(f, t.kind)) {
