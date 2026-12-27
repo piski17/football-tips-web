@@ -384,10 +384,13 @@ export async function recordTiprexPicks(
     analyzed.set(fixture.fixtureId, { at: new Date().toISOString(), picks: 0, note: `málo dát – ${minGames} zápasov v sezóne (treba aspoň ${TIPREX_MIN_GAMES})` });
     return 0;
   }
-  const f = scannedFixtures().find((x) => x.fixtureId === fixture.fixtureId);
-  if (!f) { analyzed.set(fixture.fixtureId, { at: new Date().toISOString(), picks: 0, note: "bez kurzov zahraničných stávkoviek" }); return 0; }
+  const scanned = scannedFixtures().find((x) => x.fixtureId === fixture.fixtureId);
+  if (!scanned) { analyzed.set(fixture.fixtureId, { at: new Date().toISOString(), picks: 0, note: "bez kurzov zahraničných stávkoviek" }); return 0; }
   if (doneFixtures.has(fixture.fixtureId)) return 0;
   doneFixtures.add(fixture.fixtureId);
+  // 27. 12. 2026: kurzy si pred výberom tipu vypýtame nanovo – hodinové prehľadanie môže byť až 60 minút staré. Keď to nejde, platí prehľadanie.
+  const fresh = await fetchFixtureOdds({ fixtureId: fixture.fixtureId, league: scanned.league, country: scanned.country, date: scanned.date, home: scanned.home, away: scanned.away }).catch(() => null);
+  const f = fresh ?? scanned;
   const books = oddsByBook(f);
   const seen = new Set<string>();
   const found: TiprexPick[] = [];
