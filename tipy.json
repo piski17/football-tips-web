@@ -1,11 +1,11 @@
 {
- "updated": "2026-12-27T13:51:22.719Z",
+ "updated": "2026-12-27T21:00:44.212Z",
  "summary": {
-  "tips": 226,
-  "won": 163,
-  "lost": 61,
+  "tips": 212,
+  "won": 154,
+  "lost": 56,
   "void": 2,
-  "profit": 37.71
+  "profit": 37.58
  },
  "tips": [
   {
@@ -72,24 +72,6 @@
    "profit": 0.62
   },
   {
-   "day": "2026-10-11",
-   "match": "SC Freiburg – Schalke 04",
-   "bet": "Góly: Nad 2,5",
-   "odds": 1.64,
-   "score": "",
-   "status": "won",
-   "profit": 0.64
-  },
-  {
-   "day": "2026-10-17",
-   "match": "Valencia CF – Athletic Bilbao",
-   "bet": "Góly: Pod 2,5",
-   "odds": 1.72,
-   "score": "",
-   "status": "won",
-   "profit": 0.72
-  },
-  {
    "day": "2026-10-17",
    "match": "Bayern Mníchov – RB Leipzig",
    "bet": "Rohy hostí: Nad 2,5",
@@ -97,15 +79,6 @@
    "score": "",
    "status": "won",
    "profit": 0.61
-  },
-  {
-   "day": "2026-10-17",
-   "match": "Betis Sevilla – FC Barcelona",
-   "bet": "Góly: Pod 4,5",
-   "odds": 1.61,
-   "score": "",
-   "status": "lost",
-   "profit": -1
   },
   {
    "day": "2026-10-18",
@@ -124,15 +97,6 @@
    "score": "",
    "status": "won",
    "profit": 0.66
-  },
-  {
-   "day": "2026-10-18",
-   "match": "Brighton – Crystal Palace",
-   "bet": "Góly: Pod 3,5",
-   "odds": 1.61,
-   "score": "",
-   "status": "lost",
-   "profit": -1
   },
   {
    "day": "2026-10-19",
@@ -187,15 +151,6 @@
    "score": "3:1",
    "status": "won",
    "profit": 0.51
-  },
-  {
-   "day": "2026-10-31",
-   "match": "Fenerbahçe Istanbul – Göztepe Izmir",
-   "bet": "Góly: Nad 2,5",
-   "odds": 1.52,
-   "score": "",
-   "status": "won",
-   "profit": 0.52
   },
   {
    "day": "2026-10-31",
@@ -271,30 +226,12 @@
   },
   {
    "day": "2026-11-01",
-   "match": "Olympique Marseille – FC Toulouse",
-   "bet": "Góly: Nad 2,5",
-   "odds": 1.5,
-   "score": "2:0",
-   "status": "lost",
-   "profit": -1
-  },
-  {
-   "day": "2026-11-01",
    "match": "Burgos CF – Castellón",
    "bet": "Karty hostí: Pod 2,5",
    "odds": 1.62,
    "score": "",
    "status": "lost",
    "profit": -1
-  },
-  {
-   "day": "2026-11-01",
-   "match": "Amed – Eyüpspor",
-   "bet": "Góly: Nad 2,5",
-   "odds": 1.6,
-   "score": "5:1",
-   "status": "won",
-   "profit": 0.6
   },
   {
    "day": "2026-11-01",
@@ -379,30 +316,12 @@
   },
   {
    "day": "2026-11-03",
-   "match": "Manchester United – AS Rím",
-   "bet": "Góly: Nad 2,5",
-   "odds": 1.5,
-   "score": "3:2",
-   "status": "won",
-   "profit": 0.5
-  },
-  {
-   "day": "2026-11-03",
    "match": "FC Barcelona – Aston Villa",
    "bet": "Góly domácich: Nad 2,5",
    "odds": 1.5,
    "score": "3:0",
    "status": "won",
    "profit": 0.5
-  },
-  {
-   "day": "2026-11-03",
-   "match": "Atlético Madrid – Bayern Mníchov",
-   "bet": "Góly: Nad 2,5",
-   "odds": 1.51,
-   "score": "0:2",
-   "status": "lost",
-   "profit": -1
   },
   {
    "day": "2026-11-03",
@@ -511,15 +430,6 @@
    "score": "1:0",
    "status": "won",
    "profit": 0.58
-  },
-  {
-   "day": "2026-11-07",
-   "match": "Nottingham Forest – Manchester City",
-   "bet": "Góly: Pod 3,5",
-   "odds": 1.5,
-   "score": "3:1",
-   "status": "lost",
-   "profit": -1
   },
   {
    "day": "2026-11-07",
@@ -757,24 +667,6 @@
   },
   {
    "day": "2026-11-14",
-   "match": "RCD Mallorca – Córdoba",
-   "bet": "Góly: Nad 2,5",
-   "odds": 1.53,
-   "score": "3:3",
-   "status": "won",
-   "profit": 0.53
-  },
-  {
-   "day": "2026-11-14",
-   "match": "Almería – FC Andorra",
-   "bet": "Góly: Nad 2,5",
-   "odds": 1.69,
-   "score": "2:1",
-   "status": "won",
-   "profit": 0.69
-  },
-  {
-   "day": "2026-11-14",
    "match": "Real Oviedo – Girona",
    "bet": "Karty: Pod 7,5",
    "odds": 1.5,
@@ -808,15 +700,6 @@
    "score": "",
    "status": "won",
    "profit": 0.53
-  },
-  {
-   "day": "2026-11-16",
-   "match": "Grécko – Srbsko",
-   "bet": "Góly: Pod 3,5",
-   "odds": 1.5,
-   "score": "",
-   "status": "won",
-   "profit": 0.5
   },
   {
    "day": "2026-11-16",
@@ -871,15 +754,6 @@
    "score": "",
    "status": "won",
    "profit": 0.56
-  },
-  {
-   "day": "2026-11-21",
-   "match": "AS Monaco – AJ Auxerre",
-   "bet": "Góly: Nad 2,5",
-   "odds": 1.64,
-   "score": "1:1",
-   "status": "lost",
-   "profit": -1
   },
   {
    "day": "2026-11-21",
@@ -946,15 +820,6 @@
   },
   {
    "day": "2026-11-21",
-   "match": "Sporting Charleroi – Sint-Truiden",
-   "bet": "Góly: Nad 2,5",
-   "odds": 1.62,
-   "score": "2:2",
-   "status": "won",
-   "profit": 0.62
-  },
-  {
-   "day": "2026-11-21",
    "match": "Chelsea – Leeds",
    "bet": "Rohy domácich: Pod 6,5",
    "odds": 1.55,
@@ -1006,15 +871,6 @@
    "score": "4:4",
    "status": "won",
    "profit": 0.63
-  },
-  {
-   "day": "2026-11-22",
-   "match": "Olympique Marseille – Le Mans",
-   "bet": "Góly: Nad 2,5",
-   "odds": 1.57,
-   "score": "",
-   "status": "won",
-   "profit": 0.57
   },
   {
    "day": "2026-11-22",
@@ -1837,15 +1693,6 @@
   },
   {
    "day": "2026-12-12",
-   "match": "SC Paderborn – SV Elversberg",
-   "bet": "Góly: Nad 2,5",
-   "odds": 1.5,
-   "score": "1:4",
-   "status": "won",
-   "profit": 0.5
-  },
-  {
-   "day": "2026-12-12",
    "match": "Levante – Deportivo Alavés",
    "bet": "Fauly: Pod 25,5",
    "odds": 1.8,
@@ -1962,15 +1809,6 @@
    "profit": 0.74
   },
   {
-   "day": "2026-12-19",
-   "match": "SV Elversberg – Hamburger SV",
-   "bet": "Góly: Nad 2,5",
-   "odds": 1.5,
-   "score": "1:1",
-   "status": "lost",
-   "profit": -1
-  },
-  {
    "day": "2026-12-20",
    "match": "Castellón – Granada",
    "bet": "Handicap: Castellón −1",
@@ -2041,6 +1879,42 @@
    "score": "0:0",
    "status": "won",
    "profit": 0.75
+  },
+  {
+   "day": "2026-12-27",
+   "match": "Crystal Palace – Arsenal",
+   "bet": "Handicap: Crystal Palace +1,5",
+   "odds": 1.68,
+   "score": "1:1",
+   "status": "won",
+   "profit": 0.68
+  },
+  {
+   "day": "2026-12-27",
+   "match": "Manchester United – Nottingham Forest",
+   "bet": "Karty hostí: Pod 2,5",
+   "odds": 1.58,
+   "score": "2:0",
+   "status": "won",
+   "profit": 0.58
+  },
+  {
+   "day": "2026-12-27",
+   "match": "Coventry – Chelsea",
+   "bet": "Handicap: Coventry +1",
+   "odds": 1.82,
+   "score": "1:3",
+   "status": "lost",
+   "profit": -1
+  },
+  {
+   "day": "2026-12-27",
+   "match": "Coventry – Chelsea",
+   "bet": "Handicap – rohy: Chelsea -1,5",
+   "odds": 1.75,
+   "score": "",
+   "status": "lost",
+   "profit": -1
   }
  ]
 }

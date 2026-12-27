@@ -1,17 +1,21 @@
 # TipRadar – história všetkých tipov
 
-Automatická záloha z tipradar.eu · naposledy aktualizované **27. 12. 2026 14:51:22**
+Automatická záloha z tipradar.eu · naposledy aktualizované **27. 12. 2026 22:00:44**
 
 | Tipov | Vyšlo | Nevyšlo | Vrátené | Úspešnosť | Zisk |
 |---|---|---|---|---|---|
-| 226 | 163 | 61 | 2 | 73 % | **+37,71 j.** |
+| 212 | 154 | 56 | 2 | 73 % | **+37,58 j.** |
 
 Zisk je v jednotkách (1 jednotka = vklad na jeden tip). Súbory: [tipy.csv](tipy.csv) (Excel) · [tipy.json](tipy.json)
 
-## december 2026 · 76 tipov · 50 vyšlo · +9,70 j.
+## december 2026 · 78 tipov · 51 vyšlo · +9,46 j.
 
 | Deň | Zápas | Tip | Kurz | Skóre | Výsledok | Zisk |
 |---|---|---|---|---|---|---|
+| 27. 12. 2026 | Coventry – Chelsea | Handicap – rohy: Chelsea -1,5 | 1,75 |  | ❌ nevyšiel | -1,00 |
+| 27. 12. 2026 | Coventry – Chelsea | Handicap: Coventry +1 | 1,82 | 1:3 | ❌ nevyšiel | -1,00 |
+| 27. 12. 2026 | Manchester United – Nottingham Forest | Karty hostí: Pod 2,5 | 1,58 | 2:0 | ✅ vyšiel | +0,58 |
+| 27. 12. 2026 | Crystal Palace – Arsenal | Handicap: Crystal Palace +1,5 | 1,68 | 1:1 | ✅ vyšiel | +0,68 |
 | 26. 12. 2026 | Ipswich – Brentford | Handicap – rohy: Ipswich +1,5 | 1,75 | 0:0 | ✅ vyšiel | +0,75 |
 | 26. 12. 2026 | Standard Lutych – Union Saint-Gilloise | Handicap: Standard Lutych +1,5 | 1,64 | 0:3 | ❌ nevyšiel | -1,00 |
 | 20. 12. 2026 | Brighton – Ipswich | Handicap: Brighton -1,5 | 1,81 |  | ✅ vyšiel | +0,81 |
@@ -20,7 +24,6 @@ Zisk je v jednotkách (1 jednotka = vklad na jeden tip). Súbory: [tipy.csv](tip
 | 20. 12. 2026 | Arsenal – Manchester United | Handicap: Arsenal −1 | 1,60 | 3:2 | ↩️ vrátený | 0,00 |
 | 20. 12. 2026 | Deportivo La Coruña – Real Madrid | Handicap: Deportivo La Coruña +2,5 | 1,62 | 0:3 | ❌ nevyšiel | -1,00 |
 | 20. 12. 2026 | Castellón – Granada | Handicap: Castellón −1 | 1,58 | 1:0 | ↩️ vrátený | 0,00 |
-| 19. 12. 2026 | SV Elversberg – Hamburger SV | Góly: Nad 2,5 | 1,50 | 1:1 | ❌ nevyšiel | -1,00 |
 | 19. 12. 2026 | FC Augsburg – SC Paderborn | Handicap – rohy: FC Augsburg −1,5 | 1,74 | 3:2 | ✅ vyšiel | +0,74 |
 | 18. 12. 2026 | Kasımpaşa – Fenerbahçe Istanbul | Handicap: Kasımpaşa +1,5 | 1,74 | 0:0 | ✅ vyšiel | +0,74 |
 | 18. 12. 2026 | Lecce – Inter Miláno | Handicap – rohy: Lecce +3,5 | 1,60 | 1:5 | ✅ vyšiel | +0,60 |
@@ -34,7 +37,6 @@ Zisk je v jednotkách (1 jednotka = vklad na jeden tip). Súbory: [tipy.csv](tip
 | 13. 12. 2026 | Real Sociedad – Getafe | Rohy: Pod 10,5 | 1,63 |  | ❌ nevyšiel | -1,00 |
 | 13. 12. 2026 | Werder Bremen – Bayer Leverkusen | Fauly: Pod 21,5 | 1,52 |  | ✅ vyšiel | +0,52 |
 | 12. 12. 2026 | Levante – Deportivo Alavés | Fauly: Pod 25,5 | 1,80 | 3:3 | ❌ nevyšiel | -1,00 |
-| 12. 12. 2026 | SC Paderborn – SV Elversberg | Góly: Nad 2,5 | 1,50 | 1:4 | ✅ vyšiel | +0,50 |
 | 12. 12. 2026 | Borussia Dortmund – FC Augsburg | Fauly: Pod 21,5 | 1,51 | 4:2 | ✅ vyšiel | +0,51 |
 | 12. 12. 2026 | VfB Stuttgart – Union Berlín | Fauly: Nad 19,5 | 1,51 | 2:1 | ❌ nevyšiel | -1,00 |
 | 12. 12. 2026 | Fulham – Brentford | Handicap – rohy: Brentford +1,5 | 1,50 | 0:2 | ❌ nevyšiel | -1,00 |
@@ -89,7 +91,7 @@ Zisk je v jednotkách (1 jednotka = vklad na jeden tip). Súbory: [tipy.csv](tip
 | 2. 12. 2026 | FC Barcelona – Atlético Madrid | Handicap – rohy: FC Barcelona −1,5 | 1,64 | 2:1 | ❌ nevyšiel | -1,00 |
 | 1. 12. 2026 | Coventry – Ipswich | Fauly: Pod 24,5 | 1,77 | 2:0 | ✅ vyšiel | +0,77 |
 
-## november 2026 · 121 tipov · 89 vyšlo · +18,94 j.
+## november 2026 · 110 tipov · 82 vyšlo · +18,93 j.
 
 | Deň | Zápas | Tip | Kurz | Skóre | Výsledok | Zisk |
 |---|---|---|---|---|---|---|
@@ -131,14 +133,12 @@ Zisk je v jednotkách (1 jednotka = vklad na jeden tip). Súbory: [tipy.csv](tip
 | 22. 11. 2026 | Erzurumspor FK – Göztepe Izmir | Karty: Pod 4,5 | 1,57 | 0:1 | ✅ vyšiel | +0,57 |
 | 22. 11. 2026 | AC Horsens – Silkeborg IF | Strely na bránu domácich: Nad 2,5 | 1,50 |  | ✅ vyšiel | +0,50 |
 | 22. 11. 2026 | FC Barcelona – Villarreal | Karty: Nad 3,5 | 1,73 | 3:2 | ✅ vyšiel | +0,73 |
-| 22. 11. 2026 | Olympique Marseille – Le Mans | Góly: Nad 2,5 | 1,57 |  | ✅ vyšiel | +0,57 |
 | 22. 11. 2026 | Atalanta Bergamo – Inter Miláno | Handicap – rohy: Inter Miláno +0,5 | 1,63 | 4:4 | ✅ vyšiel | +0,63 |
 | 22. 11. 2026 | Getafe – Atlético Madrid | Handicap: Getafe +1,5 | 1,50 | 0:3 | ❌ nevyšiel | -1,00 |
 | 21. 11. 2026 | Middlesbrough – Bristol City | Karty hostí: Pod 2,5 | 1,67 | 2:0 | ✅ vyšiel | +0,67 |
 | 21. 11. 2026 | Tottenham – Ipswich | Góly domácich: Nad 1,5 | 1,50 | 2:0 | ✅ vyšiel | +0,50 |
 | 21. 11. 2026 | Celtic Glasgow – St. Mirren | Karty: Nad 2,5 | 1,57 | 4:1 | ❌ nevyšiel | -1,00 |
 | 21. 11. 2026 | Chelsea – Leeds | Rohy domácich: Pod 6,5 | 1,55 | 1:4 | ✅ vyšiel | +0,55 |
-| 21. 11. 2026 | Sporting Charleroi – Sint-Truiden | Góly: Nad 2,5 | 1,62 | 2:2 | ✅ vyšiel | +0,62 |
 | 21. 11. 2026 | Real Sociedad II – Cádiz | Karty hostí: Pod 3,5 | 1,57 | 0:3 | ✅ vyšiel | +0,57 |
 | 21. 11. 2026 | NEC Nijmegen – PSV Eindhoven | Handicap – rohy: NEC Nijmegen +1,5 | 1,60 | 1:4 | ✅ vyšiel | +0,60 |
 | 21. 11. 2026 | FC Sevilla – Betis Sevilla | Karty hostí: Pod 3,5 | 1,59 | 1:1 | ✅ vyšiel | +0,59 |
@@ -146,20 +146,16 @@ Zisk je v jednotkách (1 jednotka = vklad na jeden tip). Súbory: [tipy.csv](tip
 | 21. 11. 2026 | Feyenoord Rotterdam – Excelsior Rotterdam | Karty: Pod 3,5 | 1,57 |  | ✅ vyšiel | +0,57 |
 | 21. 11. 2026 | SSC Neapol – FC Turín | Rohy hostí: Nad 2,5 | 1,50 | 1:0 | ✅ vyšiel | +0,50 |
 | 21. 11. 2026 | KV Mechelen – Club Bruggy | Handicap – rohy: Club Bruggy +1,5 | 1,50 | 1:5 | ✅ vyšiel | +0,50 |
-| 21. 11. 2026 | AS Monaco – AJ Auxerre | Góly: Nad 2,5 | 1,64 | 1:1 | ❌ nevyšiel | -1,00 |
 | 21. 11. 2026 | RC Štrasburg – Stade Brest | Rohy hostí: Pod 4,5 | 1,56 |  | ✅ vyšiel | +0,56 |
 | 20. 11. 2026 | Cercle Bruggy – KVC Westerlo | Rohy domácich: Pod 6,5 | 1,55 | 1:0 | ✅ vyšiel | +0,55 |
 | 20. 11. 2026 | Athletic Bilbao – Espanyol Barcelona | Karty: Nad 4,5 | 1,64 | 0:1 | ❌ nevyšiel | -1,00 |
 | 17. 11. 2026 | Bosna a Hercegovina – Rumunsko | Rohy domácich: Pod 5,5 | 1,67 |  | ✅ vyšiel | +0,67 |
 | 16. 11. 2026 | Faerské ostrovy – Moldavsko | Góly v 2. polčase: Pod 1,5 | 1,50 | 1:0 | ✅ vyšiel | +0,50 |
 | 16. 11. 2026 | Island – Luxembursko | Rohy domácich: Pod 6,5 | 1,59 | 3:0 | ❌ nevyšiel | -1,00 |
-| 16. 11. 2026 | Grécko – Srbsko | Góly: Pod 3,5 | 1,50 |  | ✅ vyšiel | +0,50 |
 | 15. 11. 2026 | SD Eibar – Cádiz | Rohy domácich: Pod 6,5 | 1,53 |  | ✅ vyšiel | +0,53 |
 | 14. 11. 2026 | Real Valladolid – Castellón | Karty hostí: Pod 3,5 | 1,60 | 0:1 | ✅ vyšiel | +0,60 |
 | 14. 11. 2026 | Portugalsko – Dánsko | Góly domácich: Nad 1,5 | 1,50 | 1:4 | ❌ nevyšiel | -1,00 |
 | 14. 11. 2026 | Real Oviedo – Girona | Karty: Pod 7,5 | 1,50 | 1:2 | ✅ vyšiel | +0,50 |
-| 14. 11. 2026 | Almería – FC Andorra | Góly: Nad 2,5 | 1,69 | 2:1 | ✅ vyšiel | +0,69 |
-| 14. 11. 2026 | RCD Mallorca – Córdoba | Góly: Nad 2,5 | 1,53 | 3:3 | ✅ vyšiel | +0,53 |
 | 13. 11. 2026 | Slovensko – Faerské ostrovy | Góly domácich: Pod 2,5 | 1,50 | 2:2 | ✅ vyšiel | +0,50 |
 | 12. 11. 2026 | Turecko – Belgicko | Rohy hostí: Pod 5,5 | 1,54 | 1:2 | ✅ vyšiel | +0,54 |
 | 12. 11. 2026 | Anglicko – Chorvátsko | Karty hostí: Pod 2,5 | 1,51 | 2:1 | ✅ vyšiel | +0,51 |
@@ -186,7 +182,6 @@ Zisk je v jednotkách (1 jednotka = vklad na jeden tip). Súbory: [tipy.csv](tip
 | 7. 11. 2026 | Osasuna – Athletic Bilbao | Karty: Pod 5,5 | 1,59 | 1:1 | ✅ vyšiel | +0,59 |
 | 7. 11. 2026 | Royal Antverpy – Lommel United | Karty hostí: Pod 2,5 | 1,50 | 2:2 | ✅ vyšiel | +0,50 |
 | 7. 11. 2026 | Excelsior Rotterdam – Go Ahead Eagles | Karty hostí: Pod 1,5 | 1,65 | 0:1 | ✅ vyšiel | +0,65 |
-| 7. 11. 2026 | Nottingham Forest – Manchester City | Góly: Pod 3,5 | 1,50 | 3:1 | ❌ nevyšiel | -1,00 |
 | 7. 11. 2026 | Cagliari – Frosinone | Rohy hostí: Nad 4,5 | 1,58 | 1:0 | ✅ vyšiel | +0,58 |
 | 7. 11. 2026 | Paríž Saint-Germain – Estac Troyes | Rohy domácich: Pod 6,5 | 1,56 | 1:0 | ✅ vyšiel | +0,56 |
 | 7. 11. 2026 | Eyüpspor – Kocaelispor | Karty hostí: Pod 2,5 | 1,50 | 0:2 | ❌ nevyšiel | -1,00 |
@@ -199,9 +194,7 @@ Zisk je v jednotkách (1 jednotka = vklad na jeden tip). Súbory: [tipy.csv](tip
 | 4. 11. 2026 | RC Lens – Como | Karty hostí: Pod 2,5 | 1,50 | 1:9 | ✅ vyšiel | +0,50 |
 | 4. 11. 2026 | Borussia Dortmund – Betis Sevilla | Góly domácich: Nad 1,5 | 1,51 | 2:1 | ✅ vyšiel | +0,51 |
 | 3. 11. 2026 | Portsmouth – Swansea | Karty domácich: Pod 2,5 | 1,53 | 3:1 | ✅ vyšiel | +0,53 |
-| 3. 11. 2026 | Atlético Madrid – Bayern Mníchov | Góly: Nad 2,5 | 1,51 | 0:2 | ❌ nevyšiel | -1,00 |
 | 3. 11. 2026 | FC Barcelona – Aston Villa | Góly domácich: Nad 2,5 | 1,50 | 3:0 | ✅ vyšiel | +0,50 |
-| 3. 11. 2026 | Manchester United – AS Rím | Góly: Nad 2,5 | 1,50 | 3:2 | ✅ vyšiel | +0,50 |
 | 2. 11. 2026 | Sønderjyske – FC Kodaň | Góly domácich: Nad 0,5 | 1,57 |  | ❌ nevyšiel | -1,00 |
 | 2. 11. 2026 | FC Lorient – Stade Brest | Karty: Pod 4,5 | 1,54 | 0:2 | ✅ vyšiel | +0,54 |
 | 2. 11. 2026 | Deportivo La Coruña – Osasuna | Góly v 1. polčase: Nad 0,5 | 1,50 |  | ✅ vyšiel | +0,50 |
@@ -211,11 +204,9 @@ Zisk je v jednotkách (1 jednotka = vklad na jeden tip). Súbory: [tipy.csv](tip
 | 1. 11. 2026 | Paríž FC – AS Monaco | Karty hostí: Pod 2,5 | 1,51 |  | ✅ vyšiel | +0,51 |
 | 1. 11. 2026 | Liverpool – Arsenal | Karty hostí: Pod 2,5 | 1,57 |  | ❌ nevyšiel | -1,00 |
 | 1. 11. 2026 | Eintracht Frankfurt – Hamburger SV | Karty hostí: Pod 2,5 | 1,59 |  | ❌ nevyšiel | -1,00 |
-| 1. 11. 2026 | Amed – Eyüpspor | Góly: Nad 2,5 | 1,60 | 5:1 | ✅ vyšiel | +0,60 |
 | 1. 11. 2026 | Burgos CF – Castellón | Karty hostí: Pod 2,5 | 1,62 |  | ❌ nevyšiel | -1,00 |
-| 1. 11. 2026 | Olympique Marseille – FC Toulouse | Góly: Nad 2,5 | 1,50 | 2:0 | ❌ nevyšiel | -1,00 |
 
-## október 2026 · 29 tipov · 24 vyšlo · +9,07 j.
+## október 2026 · 24 tipov · 21 vyšlo · +9,19 j.
 
 | Deň | Zápas | Tip | Kurz | Skóre | Výsledok | Zisk |
 |---|---|---|---|---|---|---|
@@ -227,20 +218,15 @@ Zisk je v jednotkách (1 jednotka = vklad na jeden tip). Súbory: [tipy.csv](tip
 | 31. 10. 2026 | Southampton – Queens Park Rangers | Rohy domácich: Pod 6,5 | 1,53 |  | ❌ nevyšiel | -1,00 |
 | 31. 10. 2026 | West Ham – West Bromwich | Karty hostí: Pod 2,5 | 1,54 | 1:3 | ✅ vyšiel | +0,54 |
 | 31. 10. 2026 | Middlesbrough – Charlton | Karty hostí: Pod 2,5 | 1,58 | 3:0 | ✅ vyšiel | +0,58 |
-| 31. 10. 2026 | Fenerbahçe Istanbul – Göztepe Izmir | Góly: Nad 2,5 | 1,52 |  | ✅ vyšiel | +0,52 |
 | 31. 10. 2026 | AC Miláno – Inter Miláno | Karty hostí: Pod 2,5 | 1,51 | 3:1 | ✅ vyšiel | +0,51 |
 | 31. 10. 2026 | Ajax Amsterdam – AZ Alkmaar | Karty: Pod 4,5 | 1,50 | 1:0 | ✅ vyšiel | +0,50 |
 | 31. 10. 2026 | Bolton – Bristol City | Karty: Pod 4,5 | 1,50 | 2:3 | ✅ vyšiel | +0,50 |
 | 25. 10. 2026 | FC Toulouse – Estac Troyes | Rohy domácich: Pod 5,5 | 1,66 | 0:0 | ✅ vyšiel | +0,66 |
 | 20. 10. 2026 | Paríž Saint-Germain – FC Barcelona | Rohy domácich: Pod 5,5 | 1,56 |  | ✅ vyšiel | +0,56 |
 | 19. 10. 2026 | Monza – Cagliari | Góly domácich: Pod 1,5 | 1,57 |  | ❌ nevyšiel | -1,00 |
-| 18. 10. 2026 | Brighton – Crystal Palace | Góly: Pod 3,5 | 1,61 |  | ❌ nevyšiel | -1,00 |
 | 18. 10. 2026 | AC Miláno – Atalanta Bergamo | Rohy domácich: Pod 5,5 | 1,66 |  | ✅ vyšiel | +0,66 |
 | 18. 10. 2026 | Olympique Lyon – OGC Nice | Rohy hostí: Nad 3,5 | 1,71 |  | ✅ vyšiel | +0,71 |
-| 17. 10. 2026 | Betis Sevilla – FC Barcelona | Góly: Pod 4,5 | 1,61 |  | ❌ nevyšiel | -1,00 |
 | 17. 10. 2026 | Bayern Mníchov – RB Leipzig | Rohy hostí: Nad 2,5 | 1,61 |  | ✅ vyšiel | +0,61 |
-| 17. 10. 2026 | Valencia CF – Athletic Bilbao | Góly: Pod 2,5 | 1,72 |  | ✅ vyšiel | +0,72 |
-| 11. 10. 2026 | SC Freiburg – Schalke 04 | Góly: Nad 2,5 | 1,64 |  | ✅ vyšiel | +0,64 |
 | 11. 10. 2026 | Liverpool – Manchester City | Góly domácich: Pod 1,5 | 1,62 |  | ✅ vyšiel | +0,62 |
 | 11. 10. 2026 | Estac Troyes – Olympique Marseille | Rohy domácich: Nad 3,5 | 1,62 |  | ✅ vyšiel | +0,62 |
 | 10. 10. 2026 | LOSC Lille – Le Havre | Rohy domácich: Pod 6,5 | 1,64 |  | ✅ vyšiel | +0,64 |
