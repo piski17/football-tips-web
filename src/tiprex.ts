@@ -960,7 +960,7 @@ export async function sendTiprexFreeAlbum(items: { id: string; image: string; ti
   const dt = new Date(ps[0].matchDate).toLocaleDateString("en-GB", { timeZone: "Europe/Bratislava", weekday: "short", day: "numeric", month: "short" }).replace(",", "");
   const head = [`📊 <b>TIPRION · Results ${dt}</b>`, "", `✅ ${won} won · ❌ ${lost} lost${voids ? ` · ↺ ${voids} void` : ""}`, `💰 Day: <b>${u(profit)}</b> (1 unit per tip)`, ""];
   const lines = ps.map((p) => `${p.status === "won" ? "✅" : p.status === "lost" ? "❌" : "↺"} ${e(p.homeTeam)} – ${e(p.awayTeam)} · ${e(marketEn(p.market))}: ${e(selectionEn(p.selection, p.homeTeam, p.awayTeam))} @ ${p.odds.toFixed(2)}`);
-  const tail = ["", "⚡ Live tips before kick-off on X 👉 x.com/tiprion", "🌐 tiprion.com"];
+  const tail = ["", "🌐 tiprion.com"];
   let caption = [...head, ...lines, ...tail].join("\n");
   if (caption.replace(/<[^>]+>/g, "").length > 1000) caption = [...head.slice(0, -1), ...tail].join("\n"); // Telegram: popis najviac 1024 znakov
   try {
