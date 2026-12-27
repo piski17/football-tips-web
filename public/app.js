@@ -1520,7 +1520,7 @@ const BOOKLINE_OPTS = { minProb: BOOKLINE_MIN_PROB, minOdds: BOOKLINE_MIN_ODDS, 
 const BOOK_LINE_STD = /^(Góly( domácich| hostí| v [12]\. polčase)?|Fauly|(Strely na bránu|Rohy|Karty)( domácich| hostí)?)$/; // 24. 11. 23:20 (Michal): aj góly tímov a v polčasoch // 23. 11. (Michal): aj strely tímov // 22. 11. 19:58: zápas + rohy a karty tímov
 const lineThresholds = (market) => ({ minProb: clientMinProb(market), minOdds: clientMinOdds(market) }); // 24. 11. 2026: rovnaký prah pre všetky trhy
 // 22. 11. 2026 17:02 (Michal): políčka aj pri handicapoch (góly, rohy) – hranica z pohľadu domácich + kurz domáci / hostia.
-const HCP_BOOK = /^Handicap( – rohy)?$/; // 22. 11. 18:45: handicap gólov späť; 23. 11. 19:32 (Michal): handicap kariet a striel zrušený
+const HCP_BOOK = /^Handicap( – (rohy|karty))?$/; // 27. 12. 2026 (Michal): handicap kariet späť medzi tipy // 22. 11. 18:45: handicap gólov späť; 23. 11. 19:32 (Michal): handicap kariet a striel zrušený
 const HCP_CAL = { "Handicap": 0.85, "Handicap – rohy": 0.8, "Handicap – karty": 0.9, "Handicap – strely na bránu": 0.95 }; // = MARKET_CALIBRATION hcp_goly / hcp_rohy v predictor.ts
 const fmtHcpSel = (L) => `${L > 0 ? "+" : "−"}${Math.abs(L)}`;
 function hcpPmf(mean, varRatio, max) {
@@ -1558,7 +1558,7 @@ function betHcpHomeLine(bet) {
 }
 // 22. 11. 2026 17:12 (Michal): na telefóne sa do políčka nedá napísať mínus – handicap sa vyberá zo zoznamu.
 function hcpLineSelect(sel, market) {
-  const max = market === "Handicap" ? 3.5 : 5.5;
+  const max = market === "Handicap – rohy" ? 5.5 : 3.5;
   const want = String(sel || "").replace(",", ".").replace("−", "-");
   let o = `<option value="">–</option>`;
   for (let L = -max; L <= max + 1e-9; L += 0.5) { // 22. 11. 17:15 (Michal): aj celé hranice
@@ -2258,7 +2258,7 @@ async function renderDayLateTips(box, opts = {}) {
 }
 // 14. 12. 2026 (Michal): v odohraných zápasoch sa neukazujú ani zrušené druhy stávok zo starých záznamov
 // („Fauly – kto viac“ a trhy, ktoré klientom nejdú – rovnaký zoznam ako NOT_RECOMMENDED_MARKETS v predictor.ts).
-const LATE_HIDDEN_MARKETS = ["Držanie lopty domácich", "Držanie lopty hostí", "Vyššie držanie lopty", "Fauly – kto viac", "Výsledok zápasu", "Karty v 1. polčase", "Karty v 2. polčase", "Handicap – karty", "Handicap – strely na bránu"];
+const LATE_HIDDEN_MARKETS = ["Držanie lopty domácich", "Držanie lopty hostí", "Vyššie držanie lopty", "Fauly – kto viac", "Výsledok zápasu", "Karty v 1. polčase", "Karty v 2. polčase", "Handicap – strely na bránu"];
 function oldHalfHcp(t) {
   if (LATE_HIDDEN_MARKETS.includes(String(t.market || "")) || /kto viac/i.test(String(t.market || ""))) return true;
   // aj štvrťové hranice (1,25, 1,75 …) zo 6. 12. 2026 – v TipRadare len celé a x,5

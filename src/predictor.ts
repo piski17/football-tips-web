@@ -521,7 +521,7 @@ const HCP_DEFAULT_LINES: Record<string, number[]> = {
   "Ázijský handicap": [-1.5, -0.5, 0.5, 1.5],
   "Handicap": [-2.5, -1.5, 1.5, 2.5], // 13. 12. 2026 (Michal): bez ±0,5. 21. 11. 2026: hranice ,5 (Barcelona −1,5 = výhra aspoň o 2)
   "Handicap – rohy": [-3.5, -2.5, -1.5, 1.5, 2.5, 3.5], // 13. 12. 2026: bez ±0,5
-  "Handicap – karty": [-1.5, -0.5, 0.5, 1.5],
+  "Handicap – karty": [-2.5, -1.5, 1.5, 2.5], // 27. 12. 2026: bez ±0,5
   "Handicap – strely na bránu": [-2.5, -1.5, -0.5, 0.5, 1.5, 2.5],
 };
 /** 13. 12. 2026: celé hranice handicapov TipRadaru bez kurzov (z pohľadu domácich) a druh pre kurzy z API. */
@@ -1591,6 +1591,13 @@ export function predictMatch(
       const tc = h2hBlendTeam(tc0, "homeCorners", "awayCorners");
       addHcp("Handicap – rohy", "hcp_rohy", teamJoint(tc.hm, tc.am), `Očakávané rohy ${fmt1(tc.hm.mean)} : ${fmt1(tc.am.mean)}.${h2hTxt(tc, "rohy v priemere")}`);
     }
+    // 27. 12. 2026 (Michal: „pridaj mi medzi tipy handicap kariet“): rovnako ako handicap rohov – top 5 líg + Liga majstrov,
+    // šanca z očakávaných kariet oboch tímov. Návrat: zmazať blok a vrátiť trh do NOT_RECOMMENDED_MARKETS.
+    const tk0 = team("Karty domácich", "Karty hostí");
+    if (tk0 && FOUL_LEAGUE_IDS.includes(Number(fixture.league?.id))) {
+      // Očakávané karty tímov už vzájomné zápasy (aj rozhodcu) obsahujú, preto sa tu druhýkrát nepriratávajú.
+      addHcp("Handicap – karty", "hcp_karty", teamJoint(tk0.hm, tk0.am), `Očakávané žlté karty ${fmt1(tk0.hm.mean)} : ${fmt1(tk0.am.mean)}.${refereeNote("cards")}`);
+    }
     // 21. 11. 2026 (Michal): „kto urobí viac faulov v zápase“ – tím s viac faulmi; pri rovnosti tip prehrá.
     // 14. 12. 2026 (Michal): druh stávky „Fauly – kto viac“ ÚPLNE ODSTRÁNENÝ (klientom aj do sledovaných). Návrat: WHO_MORE_FOULS = true.
     const WHO_MORE_FOULS = false;
@@ -1781,7 +1788,7 @@ export function predictMatch(
   // v ZÁPASE – trhy tímov, polčasy a 1X2 preč; „Fauly – kto viac“ ani do sledovaných.
   // 24. 11. 2026 23:15 (Michal): klientom len góly, rohy, karty, strely na bránu, fauly (v zápase), kto viac faulov, držanie lopty,
   // handicap gólov a rohov. Preč: 1X2, góly/rohy/karty/strely/fauly tímov, polčasy, handicap kariet a striel.
-  const NOT_RECOMMENDED_MARKETS = ["Výsledok zápasu", "Karty v 1. polčase", "Karty v 2. polčase", "Handicap – karty", "Handicap – strely na bránu", "Držanie lopty domácich", "Držanie lopty hostí", "Vyššie držanie lopty", "Fauly domácich", "Fauly hostí"]; // 19. 12. 2026 (Michal): fauly tímov preč, len fauly v zápase // 15. 12. 22:05 (Michal): držanie lopty preč // 15. 12. 22:01 (Michal): handicap rohov späť, od 70 % (clientMinProb) // 24. 11. 2026 23:20 (Michal): späť klientom góly/rohy/karty/strely domácich a hostí, góly v 1./2. polčase (od 72 %) // 23. 11. 19:32 (Michal): handicapy len góly a rohy; 21:20 strely domácich/hostí späť klientom (s tabuľkou)
+  const NOT_RECOMMENDED_MARKETS = ["Výsledok zápasu", "Karty v 1. polčase", "Karty v 2. polčase", "Handicap – strely na bránu", "Držanie lopty domácich", "Držanie lopty hostí", "Vyššie držanie lopty", "Fauly domácich", "Fauly hostí"]; // 19. 12. 2026 (Michal): fauly tímov preč, len fauly v zápase // 15. 12. 22:05 (Michal): držanie lopty preč // 15. 12. 22:01 (Michal): handicap rohov späť, od 70 % (clientMinProb) // 24. 11. 2026 23:20 (Michal): späť klientom góly/rohy/karty/strely domácich a hostí, góly v 1./2. polčase (od 72 %) // 23. 11. 19:32 (Michal): handicapy len góly a rohy; 21:20 strely domácich/hostí späť klientom (s tabuľkou)
   const fewGames =
     Math.min(homeStats.fixtures.played.total ?? 0, awayStats.fixtures.played.total ?? 0) < MIN_GAMES_FOR_TRUST;
   // Liga majstrov: tímy majú v ligovej fáze 1 – 2 zápasy, ale v domácej lige ich

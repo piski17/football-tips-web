@@ -143,6 +143,8 @@ td.num, th.num { text-align: right; }
     <div class="scroll"><table id="v2cmp"><tr><td class="muted">Načítavam…</td></tr></table></div>
     <p class="note" id="v2note"></p>
     <div class="scroll"><table id="v2picks"></table></div></section>
+  <!-- 27. 12. 2026 (Michal): vyradené tipy na handicap kariet – len na pozretie, nerátajú sa -->
+  <section class="panel" id="offPanel" hidden><h2>Handicap kariet – vyradené tipy</h2><p class="note" id="offNote"></p><div class="scroll"><table id="offPicks"></table></div></section>
   <section class="panel"><h2>Po dňoch</h2><div class="scroll"><table id="days"></table></div></section>
   <section class="panel"><h2>Tipy</h2><p class="muted small" style="margin:-4px 0 10px">Čakajúce aj vyhodnotené, najnovšie hore. Vklad 1 jednotka na každý tip.</p><div class="scroll"><table id="picks"></table></div></section>
 </div>
@@ -679,6 +681,12 @@ async function load() {
   const res = await fetch("/api/tiprex", { cache: "no-store" });
   const d = await res.json();
   LAST = d; renderToday();
+  const off = d.offMarket;
+  if (off && off.picks.length) {
+    document.getElementById("offPanel").hidden = false;
+    document.getElementById("offNote").innerHTML = `Do štatistík ani na web sa nerátajú. Vyhodnotené: <b>${off.total.n}</b>, vyšlo <b>${off.total.won}</b>, zisk <span class="${cls(off.total.profit)}">${units(off.total.profit)}</span> Pri značke * je opravená hranica hostí.`;
+    document.getElementById("offPicks").innerHTML = `<tr><th>Dátum</th><th>Zápas</th><th>Tip</th><th>Kurz</th><th>Výsledok</th></tr>` + off.picks.map((p) => `<tr><td>${new Date(p.matchDate).toLocaleDateString("sk-SK", { timeZone: "Europe/Bratislava", day: "numeric", month: "numeric" })}</td><td>${esc(p.homeTeam)} – ${esc(p.awayTeam)}<br><span class="muted small">${esc(p.league)}${p.country ? " · " + esc(p.country) : ""}</span></td><td>${esc(p.selection)}${p.fixed ? " *" : ""}</td><td>${Number(p.odds).toFixed(2).replace(".", ",")}</td><td>${{ won: '<span class="pos">vyšiel</span>', lost: '<span class="neg">nevyšiel</span>', void: "vrátené" }[p.status] || "čaká"}</td></tr>`).join("");
+  }
   const t = d.season || d.total; // 27. 12. 2026 (Michal): od 1. 1. 2027 hlavné čísla za novú sezónu, minulý rok pod nimi
   document.getElementById("pastNote").innerHTML = d.season ? `<b>Sezóna ${d.season.year}</b> – čísla hore sú od 1. 1. ${d.season.year}.` + (d.past || []).map((s) => `<br><b>Rok ${s.year}${s.year === 2026 ? " (od 18. 11.)" : ""}:</b> ${s.n} tipov, vyšlo ${s.won}, zisk <span class="${cls(s.profit)}">${units(s.profit)}</span>`).join("") + `<br><span class="muted">Tabuľky Podľa kurzu, Podľa trhu a Po dňoch sú za celé obdobie od 18. 11. 2026.</span>` : "";
   const eur = t.profit * 10;

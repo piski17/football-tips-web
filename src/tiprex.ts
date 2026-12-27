@@ -736,6 +736,8 @@ function pastSeasons(picks: TiprexPick[], year: number | null) {
 
 export async function tiprexSummary(now = new Date()) {
   const all = [...(await listPicks("done")), ...(await listPicks("pending"))].sort((a, b) => b.matchDate.localeCompare(a.matchDate));
+  // 27. 12. 2026 (Michal: „pošli mi aj tie tipy, čo boli na handicap karty“): vyradené tipy len na pozretie, nikde sa nerátajú.
+  const off = [...(await listPicks("done", true)), ...(await listPicks("pending", true))].filter(isOffMarket).sort((a, b) => b.matchDate.localeCompare(a.matchDate));
   const total = agg();
   const byMarket = new Map<string, Agg>();
   const byBand = new Map<string, Agg>();
@@ -758,6 +760,7 @@ export async function tiprexSummary(now = new Date()) {
     byMarket: [...byMarket].map(([k, a]) => ({ key: k, ...fin(a) })).sort((x, y) => y.n - x.n),
     byBand: ODDS_BANDS.map(([k]) => ({ key: k, ...fin(byBand.get(k) ?? agg()) })),
     byDay: [...byDay].map(([k, a]) => ({ key: k, ...fin(a) })).sort((x, y) => y.key.localeCompare(x.key)),
+    offMarket: { total: fin(aggOf(off)), picks: off.map((p) => ({ matchDate: p.matchDate, homeTeam: p.homeTeam, awayTeam: p.awayTeam, league: p.league, country: p.country, selection: p.selection, odds: p.odds, status: p.status, fixed: p.oldHcp === "away" })) },
     leagues: leagueCoverage(),
     fixtures: todayFixtures(),
     picks: all.slice(0, 3000).map((p) => ({ ...p, marketEn: marketEn(p.market), countryEn: countryEn(p.country), selectionEn: selectionEn(p.selection, p.homeTeam, p.awayTeam) })), // 6. 12. 2026: výber dňa od 18. 11. – všetky tipy; 7. 12.: anglické názvy pre obrázky IG
