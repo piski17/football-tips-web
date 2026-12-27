@@ -1,11 +1,11 @@
 {
- "updated": "2026-12-26T13:37:26.919Z",
+ "updated": "2026-12-27T13:51:22.719Z",
  "summary": {
-  "tips": 224,
-  "won": 162,
-  "lost": 60,
+  "tips": 226,
+  "won": 163,
+  "lost": 61,
   "void": 2,
-  "profit": 37.96
+  "profit": 37.71
  },
  "tips": [
   {
@@ -2023,6 +2023,24 @@
    "score": "",
    "status": "won",
    "profit": 0.81
+  },
+  {
+   "day": "2026-12-26",
+   "match": "Standard Lutych – Union Saint-Gilloise",
+   "bet": "Handicap: Standard Lutych +1,5",
+   "odds": 1.64,
+   "score": "0:3",
+   "status": "lost",
+   "profit": -1
+  },
+  {
+   "day": "2026-12-26",
+   "match": "Ipswich – Brentford",
+   "bet": "Handicap – rohy: Ipswich +1,5",
+   "odds": 1.75,
+   "score": "0:0",
+   "status": "won",
+   "profit": 0.75
   }
  ]
 }

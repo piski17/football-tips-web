@@ -1,17 +1,19 @@
 # TipRadar – história všetkých tipov
 
-Automatická záloha z tipradar.eu · naposledy aktualizované **26. 12. 2026 14:37:26**
+Automatická záloha z tipradar.eu · naposledy aktualizované **27. 12. 2026 14:51:22**
 
 | Tipov | Vyšlo | Nevyšlo | Vrátené | Úspešnosť | Zisk |
 |---|---|---|---|---|---|
-| 224 | 162 | 60 | 2 | 73 % | **+37,96 j.** |
+| 226 | 163 | 61 | 2 | 73 % | **+37,71 j.** |
 
 Zisk je v jednotkách (1 jednotka = vklad na jeden tip). Súbory: [tipy.csv](tipy.csv) (Excel) · [tipy.json](tipy.json)
 
-## december 2026 · 74 tipov · 49 vyšlo · +9,95 j.
+## december 2026 · 76 tipov · 50 vyšlo · +9,70 j.
 
 | Deň | Zápas | Tip | Kurz | Skóre | Výsledok | Zisk |
 |---|---|---|---|---|---|---|
+| 26. 12. 2026 | Ipswich – Brentford | Handicap – rohy: Ipswich +1,5 | 1,75 | 0:0 | ✅ vyšiel | +0,75 |
+| 26. 12. 2026 | Standard Lutych – Union Saint-Gilloise | Handicap: Standard Lutych +1,5 | 1,64 | 0:3 | ❌ nevyšiel | -1,00 |
 | 20. 12. 2026 | Brighton – Ipswich | Handicap: Brighton -1,5 | 1,81 |  | ✅ vyšiel | +0,81 |
 | 20. 12. 2026 | FC Turín – Cagliari | Fauly: Pod 23,5 | 1,71 |  | ❌ nevyšiel | -1,00 |
 | 20. 12. 2026 | Sint-Truiden – Kortrijk | Handicap: Sint-Truiden −1 | 1,56 | 5:1 | ✅ vyšiel | +0,56 |
