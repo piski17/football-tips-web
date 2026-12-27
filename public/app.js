@@ -210,6 +210,8 @@ let MIN_ODDS = 1.5; // 22. 11. 2026 1:24 Michal: späť 1,50; predtým predvolen
 const ALL_MARKETS_FROM = "2026-11-22T17:45:00Z"; // 22. 11. 2026 18:45: od teraz všetky trhy klientom
 // 15. 12. 2026 (Michal): handicap rohov sa do štatistík nerátá nikdy (aj staré tipy) – rovnako server.ts.
 const ALWAYS_EXCLUDED_STATS_MARKETS = ["Držanie lopty domácich", "Držanie lopty hostí", "Vyššie držanie lopty", "Góly"]; // 27. 12. 2026 Michal: góly v zápase zrušené aj zo štatistík (rovnako server.ts) // 15. 12. 22:05 Michal: držanie lopty zrušené aj zo štatistík // 15. 12. 22:01 Michal: handicap rohov späť aj so starými tipmi (bolo ["Handicap – rohy"])
+// 27. 12. 2026 (Michal): tipy na góly v zápase sa v appke už ani nezobrazujú (Dnes, História, automatické); v databáze ostávajú.
+const isHiddenMarketTip = (t) => t.market === "Góly" && !(t.legs && t.legs.length);
 const isExcludedMarketTip = (t) => ALWAYS_EXCLUDED_STATS_MARKETS.includes(t.market) || (EXCLUDED_STATS_MARKETS.includes(t.market) && String(t.matchDate || "") < ALL_MARKETS_FROM) || failsRules1124(t) || failsRules1215(t);
 // 15. 12. 2026 22:07 (Michal): tipy s dôverou pod 70 % alebo hodnotou pod +5 % sa do štatistík nerátajú (aj staré; v databáze ostávajú). Návrat: RETRO_1215 = false (aj server.ts).
 const RETRO_1215 = true;
@@ -2722,7 +2724,7 @@ function renderTipsList(rawTips) {
   // 13. 11. 2026 (Michal): tipy z vyradených súťaží sa v Histórii už nezobrazujú (v databáze ostávajú, nič sa nemaže –
   // po vrátení súťaže do zoznamu sa ukážu a znova rátajú).
   const removedLeagueCount = allTips.filter((t) => !t.watchOnly && t.removedLeague).length;
-  const tips = allTips.filter((t) => !t.watchOnly && !t.removedLeague);
+  const tips = allTips.filter((t) => !t.watchOnly && !t.removedLeague && !isHiddenMarketTip(t));
   // Tipy na trhy, ktoré appka už neponúka, ostávajú v zozname, ale nerátajú sa do štatistík.
   // Tipy z vyradených súťaží (2. 11. 2026) ostávajú v zozname so značkou, ale nerátajú sa do štatistík.
   const statTips = tips.filter((t) => !isExcludedMarketTip(t) && !t.removedLeague);
@@ -2735,7 +2737,7 @@ function renderTipsList(rawTips) {
   renderValueReport(statTips);
   renderLeagueReport(statTips);
   renderOnePerMatch(statTips);
-  const watchTips = allTips.filter((t) => t.watchOnly && !(t.legs && t.legs.length));
+  const watchTips = allTips.filter((t) => t.watchOnly && !isHiddenMarketTip(t) && !(t.legs && t.legs.length));
   renderWatchBand(watchTips.filter(isWatchBandTip));
   renderWatchReport(watchTips.filter((t) => !isWatchBandTip(t)));
   void renderWatchOverview(watchTips, statTips);
@@ -3026,7 +3028,7 @@ function drawAutoTips() {
   const el = document.getElementById("autoResult");
   if (!el || !autoData) return;
   const allFixtures = autoData.fixtures || [];
-  const allList = (autoData.entries || []).filter((t) => !autoStrictOnly || !t.strictFail);
+  const allList = (autoData.entries || []).filter((t) => !isHiddenMarketTip(t) && (!autoStrictOnly || !t.strictFail));
   const leagueSk = (name) => translateLeagueName(name || "Iná súťaž");
   // Súťaže podľa počtu tipov; vybraná súťaž zúži všetko nižšie (KPI, trhy, dni).
   const leagueCount = new Map();
@@ -3632,15 +3634,15 @@ document.getElementById("tipsFilter").addEventListener("click", (e) => {
   const b = e.target.closest("[data-f]");
   if (!b) return;
   tipsFilter = b.dataset.f;
-  renderTipRows(currentHistoryTips.filter((t) => !t.watchOnly && !t.removedLeague));
+  renderTipRows(currentHistoryTips.filter((t) => !t.watchOnly && !t.removedLeague && !isHiddenMarketTip(t)));
 });
 document.getElementById("tipsLeague").addEventListener("change", (e) => {
   tipsLeague = e.target.value;
-  renderTipRows(currentHistoryTips.filter((t) => !t.watchOnly && !t.removedLeague));
+  renderTipRows(currentHistoryTips.filter((t) => !t.watchOnly && !t.removedLeague && !isHiddenMarketTip(t)));
 });
 document.getElementById("showArchivedToggle").addEventListener("change", (e) => {
   showArchivedTips = e.target.checked;
-  renderTipRows(currentHistoryTips.filter((t) => !t.watchOnly && !t.removedLeague));
+  renderTipRows(currentHistoryTips.filter((t) => !t.watchOnly && !t.removedLeague && !isHiddenMarketTip(t)));
 });
 
 tipsListEl.addEventListener("click", async (e) => {
@@ -5839,7 +5841,7 @@ async function renderDnes() {
     const month = today.slice(0, 7);
     const all = Array.isArray(tipsRaw) ? dedupeTips(tipsRaw) : [];
     if (all.length) currentHistoryTips = all; // pre „Poslať tipy dňa“
-    const client = all.filter((t) => !t.watchOnly && !t.removedLeague); // 18. 11. 2026: bez tipov z vyradených súťaží
+    const client = all.filter((t) => !t.watchOnly && !t.removedLeague && !isHiddenMarketTip(t)); // 18. 11. 2026: bez tipov z vyradených súťaží
     const stat = client.filter((t) => !isExcludedMarketTip(t) && !t.removedLeague);
     const units = (l) => l.filter((t) => (t.status === "won" || t.status === "lost") && typeof t.odds === "number" && t.odds > 1).reduce((s, t) => s + (t.status === "won" ? t.odds - 1 : -1), 0);
     const sumUp = (l) => { const won = l.filter((t) => t.status === "won").length, lost = l.filter((t) => t.status === "lost").length; return { won, lost, done: won + lost, profit: units(l) }; };
@@ -5850,7 +5852,7 @@ async function renderDnes() {
     const y = sumUp(yTips), m = sumUp(mTips);
     const sent = todayTips.filter((t) => t.telegramMessages && t.telegramMessages.length).length;
     const autoToday = (auto && auto.entries ? auto.entries : [])
-      .filter((t) => tipDayKey(t.matchDate) === today && new Date(t.matchDate) > now && lateTipForClients(t) && !autoInHistory(t))
+      .filter((t) => !isHiddenMarketTip(t) && tipDayKey(t.matchDate) === today && new Date(t.matchDate) > now && lateTipForClients(t) && !autoInHistory(t))
       .sort((a, b) => b.probability - a.probability)
       ; // 19. 11. 2026 (Michal): limit 3 tipy denne zrušený – klientom posiela podľa uváženia
     const subsList = Array.isArray(subs) ? subs : [];
