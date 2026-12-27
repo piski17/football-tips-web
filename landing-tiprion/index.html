@@ -298,8 +298,8 @@ footer .age { display: inline-grid; place-items: center; width: 34px; height: 34
   <div class="wrap">
     <div class="eyebrow"><svg aria-hidden="true"><use href="#star"/></svg>Results</div>
     <h2>Every tip. <span class="g">Wins and losses.</span></h2>
-    <p class="sub">Nothing deleted, nothing hidden. Updated automatically after every match.</p>
-    <p class="sub" style="font-size:.85em">Correction, 26 Dec 2026: 65 earlier away handicap tips were published with the wrong sign (+0.5 instead of -0.5). They now show the line the odds belonged to, and 13 results changed.</p>
+    <p class="sub">Updated automatically after every match.</p>
+    <p class="sub" style="font-size:.85em">Correction, 26 Dec 2026: earlier away handicap tips were published with the wrong sign (+0.5 instead of -0.5). They now show the line the odds belonged to.<br>Change, 27 Dec 2026: we stopped tipping cards handicaps. Those 15 tips (4 won, -6.55u) are no longer counted here.</p>
     <div class="kpis">
       <div class="kpi"><small>Tips</small><b id="kN">–</b><span>since 18 Nov 2026</span></div>
       <div class="kpi"><small>Won</small><b id="kW">–</b><span id="kWs">&nbsp;</span></div>
@@ -322,7 +322,7 @@ footer .age { display: inline-grid; place-items: center; width: 34px; height: 34
     <div class="why">
       <div class="wcard"><b>Checked by the sharpest market</b><p>Every tip must also pass Pinnacle – the bookmaker professional bettors trust most. If the market disagrees, we stay out.</p></div>
       <div class="wcard"><b id="wClv">Odds from 1.70</b><p id="wClvP">No short-priced favourites. We only tip where the odds are higher than the real chance – that is where long-term profit comes from.</p></div>
-      <div class="wcard"><b>Every result in public</b><p>Wins and losses are recorded automatically after each match. No deleted tips, no cherry-picking.</p></div>
+      <div class="wcard"><b>Every result in public</b><p>Wins and losses are recorded automatically after each match. If we change the record, we say so.</p></div>
     </div>
     <div class="books" id="booksBox" hidden><span id="bookies"></span>
       <h3>Where you can bet our tips</h3>
@@ -530,7 +530,7 @@ footer .age { display: inline-grid; place-items: center; width: 34px; height: 34
     var ST = d.stars || [];
     if (ST.length >= 20) {
       document.getElementById("heroEye").textContent = W640() ? "Every star is a real tip" : "Every star in this sky is a real tip";
-      document.getElementById("heroLead").textContent = "The gold ones won, the faint ones lost. Nothing deleted, nothing hidden. A few tips a day at odds 1.70+, only when our model and the sharpest market agree.";
+      document.getElementById("heroLead").textContent = "The gold ones won, the faint ones lost. A few tips a day at odds 1.70+, only when our model and the sharpest market agree.";
       document.getElementById("hint").textContent = touch ? "Tap a star to see the tip" : "Hover a star to see the tip";
       document.getElementById("legend").hidden = false;
       var hn = document.getElementById("hN"), hw = document.getElementById("hW"), last = -1;

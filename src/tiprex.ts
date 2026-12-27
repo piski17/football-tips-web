@@ -143,7 +143,10 @@ function fixOldHcp(p: TiprexPick): TiprexPick {
   out.status = HCP_FIXED_STATUS[`${p.homeTeam}|${p.awayTeam}`] ?? p.status;
   return out;
 }
-async function listPicks(b: Bucket): Promise<TiprexPick[]> {
+/** 27. 12. 2026 (Michal): handicap kariet je vypnutý a jeho tipy (15, −6,55 j.) nejdú do zoznamu ani štatistík; v databáze ostávajú. Na tiprion.com je o tom poznámka. */
+const isOffMarket = (p: TiprexPick): boolean => p.market === "Ázijský handicap – karty";
+/** `withOff` = aj vypnuté trhy (len na vyhodnotenie čakajúcich). */
+async function listPicks(b: Bucket, withOff = false): Promise<TiprexPick[]> {
   // 19. 11. 2026 22:36 (Michal): tipy spred nových pravidiel, ktoré by podľa nich neprešli, sa vymažú zo zoznamu aj štatistík
   // (v databáze ostávajú – recheck.pass === false). Nové tipy recheck nemajú, tých sa to netýka.
   const all = (await listPicksRaw(b)).filter((p) => !isWomenLeague(p.league) && !(p.recheck && !p.recheck.pass && p.recordedAt < "2026-11-19T19:35:00Z"));
@@ -155,7 +158,8 @@ async function listPicks(b: Bucket): Promise<TiprexPick[]> {
     if (!cur || p.p > cur.p || (p.p === cur.p && p.ev > cur.ev)) best.set(k, p);
   }
   // čakajúce sa po vyhodnotení ukladajú späť – tie sa nemenia
-  return b === "done" ? [...best.values()].map(fixOldHcp) : [...best.values()];
+  const picks = [...best.values()].filter((p) => withOff || !isOffMarket(p));
+  return b === "done" ? picks.map(fixOldHcp) : picks;
 }
 async function listPicksRaw(b: Bucket): Promise<TiprexPick[]> {
   if (!useUpstash) return Object.values(readFile()[b]);
@@ -626,7 +630,7 @@ export async function settleTiprex(): Promise<number> {
   settling = true;
   let done = 0;
   try {
-    const due = (await listPicks("pending")).filter((p) => Date.now() >= new Date(p.matchDate).getTime() + 110 * 60 * 1000);
+    const due = (await listPicks("pending", true)).filter((p) => Date.now() >= new Date(p.matchDate).getTime() + 110 * 60 * 1000);
     const byFixture = new Map<number, TiprexPick[]>();
     for (const p of due) byFixture.set(p.fixtureId, [...(byFixture.get(p.fixtureId) ?? []), p]);
     for (const [, picks] of [...byFixture].slice(0, 20)) {
