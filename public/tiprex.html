@@ -127,6 +127,7 @@ td.num, th.num { text-align: right; }
   <section class="panel">
     <h2>Výsledky skúšky</h2>
     <div class="kpis" id="kpis"><div class="kpi"><small>Načítavam…</small></div></div>
+    <p class="note" id="pastNote"></p>
     <p class="note" id="clvNote"></p>
   </section>
 
@@ -678,7 +679,8 @@ async function load() {
   const res = await fetch("/api/tiprex", { cache: "no-store" });
   const d = await res.json();
   LAST = d; renderToday();
-  const t = d.total;
+  const t = d.season || d.total; // 27. 12. 2026 (Michal): od 1. 1. 2027 hlavné čísla za novú sezónu, minulý rok pod nimi
+  document.getElementById("pastNote").innerHTML = d.season ? `<b>Sezóna ${d.season.year}</b> – čísla hore sú od 1. 1. ${d.season.year}.` + (d.past || []).map((s) => `<br><b>Rok ${s.year}${s.year === 2026 ? " (od 18. 11.)" : ""}:</b> ${s.n} tipov, vyšlo ${s.won}, zisk <span class="${cls(s.profit)}">${units(s.profit)}</span>`).join("") + `<br><span class="muted">Tabuľky Podľa kurzu, Podľa trhu a Po dňoch sú za celé obdobie od 18. 11. 2026.</span>` : "";
   const eur = t.profit * 10;
   document.getElementById("kpis").innerHTML = `
     <div class="kpi"><small>Vyhodnotené tipy</small><b>${t.n}</b><span>${d.pending} čaká na výsledok</span></div>

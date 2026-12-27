@@ -714,7 +714,24 @@ function leagueCoverage() {
   return [...map.values()].map((e) => ({ league: e.league, country: e.country, extra: e.extra, fixtures: e.fixtures, books: [...e.books].sort() })).sort((a, b) => b.books.length - a.books.length);
 }
 
-export async function tiprexSummary() {
+/**
+ * 27. 12. 2026 (Michal): od 1. 1. 2027 nová sezóna – hlavné čísla idú za rok 2027 od nuly, rok 2026 (18. 11. – 31. 12.) ostáva
+ * viditeľný pod nimi. Prepne sa samo podľa dátumu zápasu v slovenskom čase; do 31. 12. 2026 sa nič nemení.
+ */
+const FIRST_SEASON = 2027;
+const yearOf = (p: TiprexPick): number => Number(skDay(p.matchDate).slice(0, 4));
+const seasonNow = (now: Date): number | null => { const y = Number(skDay(now.toISOString()).slice(0, 4)); return y >= FIRST_SEASON ? y : null; };
+const aggOf = (picks: TiprexPick[]): Agg => { const a = agg(); picks.forEach((p) => add(a, p)); return a; };
+/** Predošlé roky (najnovší prvý). */
+function pastSeasons(picks: TiprexPick[], year: number | null) {
+  if (year == null) return [];
+  return [...new Set(picks.map(yearOf))].filter((y) => y < year).sort((a, b) => b - a).map((y) => {
+    const t = fin(aggOf(picks.filter((p) => yearOf(p) === y)));
+    return { year: y, n: t.n, won: t.won, profit: t.profit, avgOdds: t.avgOdds };
+  });
+}
+
+export async function tiprexSummary(now = new Date()) {
   const all = [...(await listPicks("done")), ...(await listPicks("pending"))].sort((a, b) => b.matchDate.localeCompare(a.matchDate));
   const total = agg();
   const byMarket = new Map<string, Agg>();
@@ -732,6 +749,8 @@ export async function tiprexSummary() {
     since: all.length ? all[all.length - 1].matchDate : null,
     rules: { minTopBooks: MIN_TOP_BOOKS, minOdds: VQ_MIN_ODDS, maxOdds: VQ_MAX_ODDS, minEvModel: MIN_EV_MODEL, minEvSharp: MIN_EV_SHARP, minEv: MIN_EV, maxEv: MAX_EV, maxGap: MAX_GAP, perFixture: MAX_PER_FIXTURE },
     total: fin(total),
+    season: seasonNow(now) == null ? null : { year: seasonNow(now), ...fin(aggOf(all.filter((p) => yearOf(p) === seasonNow(now)))) },
+    past: pastSeasons(all, seasonNow(now)),
     pending: all.filter((p) => p.status === "pending").length,
     byMarket: [...byMarket].map(([k, a]) => ({ key: k, ...fin(a) })).sort((x, y) => y.n - x.n),
     byBand: ODDS_BANDS.map(([k]) => ({ key: k, ...fin(byBand.get(k) ?? agg()) })),
@@ -748,8 +767,13 @@ export async function tiprexSummary() {
  * Verejné čísla pre tiprex.eu – LEN vyhodnotené tipy (čakajúce nie, tie budú pre platiacich členov).
  * Bez mena stávkovky a šancí modelu – návštevník vidí zápas, tip, kurz a výsledok.
  */
-export async function tiprexPublicStats() {
-  const done = (await listPicks("done")).filter((p) => p.status !== "pending").sort((a, b) => b.matchDate.localeCompare(a.matchDate));
+export async function tiprexPublicStats(now = new Date()) {
+  const every = (await listPicks("done")).filter((p) => p.status !== "pending").sort((a, b) => b.matchDate.localeCompare(a.matchDate));
+  const year = seasonNow(now);
+  const done = year == null ? every : every.filter((p) => yearOf(p) === year); // hlavné čísla = aktuálna sezóna
+  // Úvodná obloha a stávkovky potrebujú aspoň 20 tipov – kým ich nová sezóna nemá, idú za celé obdobie.
+  const wide = done.length >= 20 ? done : every;
+  const h = fin(aggOf(wide));
   const total = agg();
   const byMonth = new Map<string, Agg>();
   for (const p of done) {
@@ -768,22 +792,25 @@ export async function tiprexPublicStats() {
   const series = [...perDay].sort((a, b) => a[0].localeCompare(b[0])).map(([d, g]) => { run += g; return { d, u: Math.round(run * 100) / 100 }; });
   // 20. 12. 2026 (Michal): na tiprion.com „kde podať naše tipy“ – Pinnacle (v každom tipe) + 3 stávkovky, ktoré dávajú kurz najčastejšie
   const bookCnt = new Map<string, number>(); let bookN = 0;
-  for (const p of done) {
+  for (const p of wide) {
     const names = String(p.book || "").replace(/^priemer:\s*/i, "").split(",").map((x) => x.trim().replace(/\s+\d+(?:[.,]\d+)?$/, "")).filter((x) => x && !/^pinnacle$/i.test(x));
     if (!names.length) continue; bookN++; for (const b of names) bookCnt.set(b, (bookCnt.get(b) ?? 0) + 1);
   }
   const books = [...bookCnt].sort((a, b) => b[1] - a[1]).slice(0, 3).map(([name, c]) => ({ name, share: Math.round((c / bookN) * 100) }));
   return {
-    startedAt: "2026-11-18",
+    startedAt: year == null ? "2026-11-18" : `${year}-01-01`,
+    season: year,
+    past: pastSeasons(every, year),
+    hero: { n: h.n, won: h.won, profit: h.profit, season: year != null && wide === done },
     books,
     series,
     total: { n: t.n, won: t.won, lost: t.lost, void: t.void, profit: t.profit, hit: t.hit, avgOdds: t.avgOdds, clvPlus: t.clvPlus, clvN: t.clvN },
     byMonth: [...byMonth].map(([k, a]) => ({ key: k, ...fin(a) })).sort((x, y) => y.key.localeCompare(x.key)).map((r) => ({ key: r.key, n: r.n, won: r.won, profit: r.profit })),
     // 6. 12. 2026: „nočná obloha“ na tiprion.com – každý vyhodnotený tip je hviezda (od najstaršieho)
-    stars: done.slice(0, 600).reverse().map((p) => ({
+    stars: wide.slice(0, 600).reverse().map((p) => ({
       date: p.matchDate, league: p.league, home: p.homeTeam, away: p.awayTeam, market: marketEn(p.market), selection: selectionEn(p.selection, p.homeTeam, p.awayTeam), odds: p.odds, status: p.status,
     })),
-    recent: done.slice(0, 30).map((p) => ({
+    recent: every.slice(0, 30).map((p) => ({
       date: p.matchDate, league: p.league, home: p.homeTeam, away: p.awayTeam, market: marketEn(p.market), selection: selectionEn(p.selection, p.homeTeam, p.awayTeam), odds: p.odds, status: p.status,
     })),
   };
