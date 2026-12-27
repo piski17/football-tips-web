@@ -6029,7 +6029,7 @@ function renderConf72(statTips) {
   if (sumEl) sumEl.textContent = hi70.n ? `od 70 %: ${hi70.n} tipov · ${Math.round((hi70.won / hi70.n) * 100)}${NB}% · ${fmt2(hi70.profit)} j.` : "Všetky tipy v štatistikách";
   box.innerHTML = `<p class="muted small">Všetky tipy zo štatistík (ako na webe). Je to len porovnanie, v štatistikách sa nič nemení. Zisk pri vklade 1 jednotka na tip.</p>
   <table class="bt-table"><thead><tr><th></th><th>Vyhodnotené</th><th>Vyšlo</th><th>Priem. kurz</th><th>Zisk</th><th>Čaká</th></tr></thead><tbody>
-  ${line("<b>Všetky tipy (teraz)</b>", tot)}${line("<b>Len od 70 %</b>", hi70)}${line("Pod 70 % (vypadli by)", lo70)}${line("Len od 72 %", hi)}${noProb.n ? line("Bez uloženej dôvery (nie sú v riadkoch vyššie)", noProb) : ""}${months.map((m) => line(`Od 70 % · ${Number(m.slice(5))}/${m.slice(0, 4)}`, grp(in70.filter((t) => monthKey(t) === m)))).join("")}</tbody></table>`;
+  ${line("<b>Všetky tipy (teraz)</b>", tot)}${line("<b>Len od 65 %</b>", grp(all.filter((t) => t.probability >= 64.5)))}${line("<b>Len od 70 %</b>", hi70)}${line("Pod 70 % (vypadli by)", lo70)}${line("Len od 72 %", hi)}${noProb.n ? line("Bez uloženej dôvery (nie sú v riadkoch vyššie)", noProb) : ""}${months.map((m) => line(`Od 70 % · ${Number(m.slice(5))}/${m.slice(0, 4)}`, grp(in70.filter((t) => monthKey(t) === m)))).join("")}</tbody></table>`;
 }
 function renderEv10(statTips) {
   const box = document.getElementById("ev10Result");
