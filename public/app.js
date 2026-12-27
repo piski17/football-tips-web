@@ -209,7 +209,7 @@ const STRONG_TIP_MIN_PROBABILITY = 72; // STRONG_TIP_MIN_PROBABILITY v oddsMatch
 let MIN_ODDS = 1.5; // 22. 11. 2026 1:24 Michal: späť 1,50; predtým predvolené: 1,50 (2. 11. 2026 20:50 späť z 1,60, spolu s pásmom 70 – 80 %); ak server pošle MIN_ODDS (/api/public/vip-seats), použije sa ten
 const ALL_MARKETS_FROM = "2026-11-22T17:45:00Z"; // 22. 11. 2026 18:45: od teraz všetky trhy klientom
 // 15. 12. 2026 (Michal): handicap rohov sa do štatistík nerátá nikdy (aj staré tipy) – rovnako server.ts.
-const ALWAYS_EXCLUDED_STATS_MARKETS = ["Držanie lopty domácich", "Držanie lopty hostí", "Vyššie držanie lopty"]; // 15. 12. 22:05 Michal: držanie lopty zrušené aj zo štatistík // 15. 12. 22:01 Michal: handicap rohov späť aj so starými tipmi (bolo ["Handicap – rohy"])
+const ALWAYS_EXCLUDED_STATS_MARKETS = ["Držanie lopty domácich", "Držanie lopty hostí", "Vyššie držanie lopty", "Góly"]; // 27. 12. 2026 Michal: góly v zápase zrušené aj zo štatistík (rovnako server.ts) // 15. 12. 22:05 Michal: držanie lopty zrušené aj zo štatistík // 15. 12. 22:01 Michal: handicap rohov späť aj so starými tipmi (bolo ["Handicap – rohy"])
 const isExcludedMarketTip = (t) => ALWAYS_EXCLUDED_STATS_MARKETS.includes(t.market) || (EXCLUDED_STATS_MARKETS.includes(t.market) && String(t.matchDate || "") < ALL_MARKETS_FROM) || failsRules1124(t) || failsRules1215(t);
 // 15. 12. 2026 22:07 (Michal): tipy s dôverou pod 70 % alebo hodnotou pod +5 % sa do štatistík nerátajú (aj staré; v databáze ostávajú). Návrat: RETRO_1215 = false (aj server.ts).
 const RETRO_1215 = true;
@@ -1517,7 +1517,7 @@ const BOOKLINE_OPTS = { minProb: BOOKLINE_MIN_PROB, minOdds: BOOKLINE_MIN_ODDS, 
 // 22. 11. 2026 15:40 (Michal): okienko aj pri kartách v zápase (nielen tímov).
 // 22. 11. 2026 16:36 (Michal): políčka pri každom klientskom tipe na rohy aj karty (zápas aj tímy).
 // 22. 11. 2026 17:17 (Michal): políčka pri KAŽDOM klientskom tipe nad/pod – góly (zápas, tímy, polčasy), rohy, karty, strely.
-const BOOK_LINE_STD = /^(Góly( domácich| hostí| v [12]\. polčase)?|Fauly|(Strely na bránu|Rohy|Karty)( domácich| hostí)?)$/; // 24. 11. 23:20 (Michal): aj góly tímov a v polčasoch // 23. 11. (Michal): aj strely tímov // 22. 11. 19:58: zápas + rohy a karty tímov
+const BOOK_LINE_STD = /^(Góly( domácich| hostí| v [12]\. polčase)|Fauly|(Strely na bránu|Rohy|Karty)( domácich| hostí)?)$/; // 24. 11. 23:20 (Michal): aj góly tímov a v polčasoch; 27. 12. 2026 (Michal): góly v zápase preč // 23. 11. (Michal): aj strely tímov // 22. 11. 19:58: zápas + rohy a karty tímov
 const lineThresholds = (market) => ({ minProb: clientMinProb(market), minOdds: clientMinOdds(market) }); // 24. 11. 2026: rovnaký prah pre všetky trhy
 // 22. 11. 2026 17:02 (Michal): políčka aj pri handicapoch (góly, rohy) – hranica z pohľadu domácich + kurz domáci / hostia.
 const HCP_BOOK = /^Handicap( – (rohy|karty))?$/; // 27. 12. 2026 (Michal): handicap kariet späť medzi tipy // 22. 11. 18:45: handicap gólov späť; 23. 11. 19:32 (Michal): handicap kariet a striel zrušený
@@ -2258,7 +2258,7 @@ async function renderDayLateTips(box, opts = {}) {
 }
 // 14. 12. 2026 (Michal): v odohraných zápasoch sa neukazujú ani zrušené druhy stávok zo starých záznamov
 // („Fauly – kto viac“ a trhy, ktoré klientom nejdú – rovnaký zoznam ako NOT_RECOMMENDED_MARKETS v predictor.ts).
-const LATE_HIDDEN_MARKETS = ["Držanie lopty domácich", "Držanie lopty hostí", "Vyššie držanie lopty", "Fauly – kto viac", "Výsledok zápasu", "Karty v 1. polčase", "Karty v 2. polčase", "Handicap – strely na bránu"];
+const LATE_HIDDEN_MARKETS = ["Držanie lopty domácich", "Držanie lopty hostí", "Vyššie držanie lopty", "Fauly – kto viac", "Výsledok zápasu", "Karty v 1. polčase", "Karty v 2. polčase", "Handicap – strely na bránu", "Góly"];
 function oldHalfHcp(t) {
   if (LATE_HIDDEN_MARKETS.includes(String(t.market || "")) || /kto viac/i.test(String(t.market || ""))) return true;
   // aj štvrťové hranice (1,25, 1,75 …) zo 6. 12. 2026 – v TipRadare len celé a x,5
@@ -3990,7 +3990,7 @@ function openEditTip(tip) {
 }
 
 // ---- Doplnenie odohraného tipu (tip poslaný klientom, ktorý v TipRadare chýba) ----
-const MANUAL_MARKETS = ["Góly", "Góly domácich", "Góly hostí", "Rohy", "Rohy domácich", "Rohy hostí", "Karty", "Karty domácich", "Karty hostí", "Strely na bránu", "Strely na bránu domácich", "Strely na bránu hostí", "Fauly", "Góly v 1. polčase", "Góly v 2. polčase", "Karty v 1. polčase", "Karty v 2. polčase", "Vyššie držanie lopty"];
+const MANUAL_MARKETS = ["Góly domácich", "Góly hostí", "Rohy", "Rohy domácich", "Rohy hostí", "Karty", "Karty domácich", "Karty hostí", "Strely na bránu", "Strely na bránu domácich", "Strely na bránu hostí", "Fauly", "Góly v 1. polčase", "Góly v 2. polčase", "Karty v 1. polčase", "Karty v 2. polčase", "Vyššie držanie lopty"];
 let manualLastDate = "";
 
 /** Pravidlá odporúčaného tipu pre ručne doplnený tip – vráti dôvod zamietnutia alebo "". */
