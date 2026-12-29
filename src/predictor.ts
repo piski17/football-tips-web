@@ -85,6 +85,10 @@ export function marketCategory(market: string): string | null {
   const m = String(market || "");
   if (m === "Góly") return "goly";
   if (m === "Góly domácich" || m === "Góly hostí") return "goly_timu";
+  // 29. 12. 2026 (Michal): každý tím dá / zahrá viac ako X, všetky strely v zápase.
+  if (m === "Góly každého tímu") return "goly_kazdy";
+  if (m === "Rohy každého tímu") return "rohy_kazdy";
+  if (m === "Strely v zápase") return "strely_celkom";
   if (m === "Rohy") return "rohy";
   if (m === "Rohy domácich" || m === "Rohy hostí") return "rohy_timu";
   if (m === "Karty") return "karty";
@@ -170,6 +174,10 @@ const MARKET_CALIBRATION: Record<string, number> = {
   karty: 0.9,
   karty_timu: 0.9,
   strely_timu: 0.95,
+  // 29. 12. 2026 (Michal): nové trhy bez spätného testu – opatrne ako príbuzné (oba tímy skórujú, rohy tímu, strely).
+  goly_kazdy: 0.85,
+  rohy_kazdy: 0.8,
+  strely_celkom: 0.8,
   // Nové trhy (22. 10. 2026) – zatiaľ bez spätného testu, preto rovnako ako príbuzný trh.
   fauly_timu: 0.9,
   karty_1p: 0.9,
@@ -235,6 +243,7 @@ const EARLY_SEASON_CALIBRATION: Record<string, number> = {
   goly_1p: 0.9,
   goly_2p: 0.9,
   btts: 0.5,
+  goly_kazdy: 0.5,
 };
 /**
  * Góly v Lige majstrov a Európskej lige (22. 10. 2026): dva spätné testy len z LM a EL
@@ -243,7 +252,7 @@ const EARLY_SEASON_CALIBRATION: Record<string, number> = {
  * 1. polčas 69 → 61 %). Najlepšie k v oboch testoch 0,80 a menej – preto navyše × 0,85.
  * Góly v 2. polčase sedeli, tie ostávajú.
  */
-const CUP_GOAL_CALIBRATION: Record<string, number> = { goly: 0.85, goly_timu: 0.85, goly_1p: 0.85 };
+const CUP_GOAL_CALIBRATION: Record<string, number> = { goly: 0.85, goly_timu: 0.85, goly_1p: 0.85, goly_kazdy: 0.85 };
 const CUP_LEAGUE_IDS = [2, 848]; // LM, Konferenčná liga. // 26. 11. 2026 21:00 (Michal): Európska liga (3) VYŇATÁ – štatistiky len z nej samej, ako bežná liga
 /** Koeficient kalibrácie pre trh pri danom počte odohraných zápasov v sezóne. */
 function calibrationFactor(category: string, gamesPlayed: number, leagueId?: number): number {
@@ -307,6 +316,10 @@ const POSS_AUTO_LINES = false;
 const FOULS_MIX_DIFF = 4;
 /** 7. 12. 2026 (Michal): karty počítané ako fauly – pri rozdiele vzájomné vs. liga nad 1,5 karty odhad 50/50. */
 const CARDS_MIX_DIFF = 1.5;
+/** 29. 12. 2026 (Michal): hranice všetkých striel v zápase najviac 5 striel od odhadu. */
+const TOTAL_SHOTS_LINE_SPAN = 5;
+/** Hranice „každý tím zahrá viac ako X rohov“. */
+const EACH_CORNERS_LINES = [1.5, 2.5, 3.5, 4.5, 5.5];
 const DEFAULT_LINES: Record<string, number[]> = {
   "Góly": [1.5, 2.5, 3.5],
   "Góly domácich": [0.5, 1.5, 2.5],
@@ -323,6 +336,7 @@ const DEFAULT_LINES: Record<string, number[]> = {
   "Fauly": [20.5, 21.5, 22.5],
   "Fauly domácich": [9.5, 10.5, 11.5, 12.5],
   "Fauly hostí": [9.5, 10.5, 11.5, 12.5],
+  "Góly každého tímu": [0.5, 1.5],
   "Góly v 1. polčase": [0.5, 1.5],
   "Góly v 2. polčase": [0.5, 1.5, 2.5],
   "Karty v 1. polčase": [0.5, 1.5, 2.5],
@@ -383,13 +397,13 @@ function overdispersedOverUnder(mean: number, line: number, varRatio: number): {
 // Pomer rozptylu k priemeru (z väčšej nestability týchto štatistík).
 // Fauly a rohy kolíšu viac, ako predpokladá čistý Poisson (raz 18, raz 32 faulov),
 // preto aj pri nich počítame s väčším rozptylom – inak model tipy nadhodnocuje.
-const VAR_RATIO = { cards: 1.4, shotsOnGoal: 1.35, offsides: 1.3, fouls: 1.3, corners: 1.2 };
+const VAR_RATIO = { cards: 1.4, shotsOnGoal: 1.35, totalShots: 1.4, offsides: 1.3, fouls: 1.3, corners: 1.2 };
 
 /** Počet zápasov, z ktorých sa počítajú priemery štatistík (rohy, karty, strely, fauly). */
 // 18. 11. 2026 (Michal): rohy, karty, strely, fauly z posledných 5 zápasov tímu (predtým 10).
 const STAT_WINDOW_GAMES = 5;
 function scaleVarRatio(v: typeof VAR_RATIO, k: number): typeof VAR_RATIO {
-  return { cards: v.cards * k, shotsOnGoal: v.shotsOnGoal * k, offsides: v.offsides * k, fouls: v.fouls * k, corners: v.corners * k };
+  return { cards: v.cards * k, shotsOnGoal: v.shotsOnGoal * k, totalShots: v.totalShots * k, offsides: v.offsides * k, fouls: v.fouls * k, corners: v.corners * k };
 }
 
 /**
@@ -603,6 +617,9 @@ export interface LineModel {
   mean: number;
   varRatio: number;
   calibration: number;
+  /** Trhy „každý tím“: očakávanie hostí (mean = domáci) a šanca v % (pred kalibráciou), že OBA tímy hranicu prekonajú. */
+  mean2?: number;
+  overByLine?: Record<string, number>;
 }
 
 export interface LineupInfo {
@@ -897,6 +914,8 @@ export function h2hMinFor(leagueId: number | null | undefined): number {
 
 const H2H_CHECK: Record<string, (x: H2HStats) => number | null | undefined> = {
     "Rohy": (x) => x.corners,
+    "Rohy každého tímu": (x) => (typeof x.homeCorners === "number" && typeof x.awayCorners === "number" ? Math.min(x.homeCorners, x.awayCorners) : null),
+    "Strely v zápase": (x) => x.totalShots,
     "Rohy domácich": (x) => x.homeCorners,
     "Rohy hostí": (x) => x.awayCorners,
     "Karty": (x) => x.cards,
@@ -972,6 +991,7 @@ const H2H_STAT_KEY: Record<string, keyof H2HStats> = {
   rohy: "corners",
   karty: "cards",
   strely: "shotsOnGoal",
+  strely_celkom: "totalShots",
   fauly: "fouls",
   ofsajdy: "offsides",
   drzanie_lopty: "homePossession",
@@ -1030,6 +1050,9 @@ export function predictMatch(
   extraStatsAvg?: {
     homeShotsOnGoal?: number | null;
     awayShotsOnGoal?: number | null;
+    /** Všetky strely tímu (aj mimo bránky). */
+    homeTotalShots?: number | null;
+    awayTotalShots?: number | null;
     homeFouls?: number | null;
     awayFouls?: number | null;
     homeOffsides?: number | null;
@@ -1076,6 +1099,8 @@ export function predictMatch(
       extraStatsAvg = { ...extraStatsAvg };
       if (extraStatsAvg.homeShotsOnGoal != null) extraStatsAvg.homeShotsOnGoal *= tiredHome;
       if (extraStatsAvg.awayShotsOnGoal != null) extraStatsAvg.awayShotsOnGoal *= tiredAway;
+      if (extraStatsAvg.homeTotalShots != null) extraStatsAvg.homeTotalShots *= tiredHome;
+      if (extraStatsAvg.awayTotalShots != null) extraStatsAvg.awayTotalShots *= tiredAway;
     }
   }
   const xg = expectedGoals(homeStats, awayStats, leagueAvg, homePriorsResult, awayPriorsResult);
@@ -1335,6 +1360,14 @@ export function predictMatch(
     }
     // Keď stávkovky k zápasu kurzy majú, počítame LEN hranice, ktoré ponúkajú
     // (17. 10. 2026) – pevné hranice nižšie sú len pre analýzu bez kurzov a spätný test.
+    // 29. 12. 2026 (Michal): rohy každého tímu a všetky strely API spravidla nemá – hranice okolo odhadu, kurz zadá Michal.
+    if (market === "Strely v zápase" && mean != null && mean > 0) {
+      const offered = hasOdds ? offeredLines(marketOdds, market) : [];
+      if (offered.length) return offered;
+      const out: number[] = [];
+      for (let line = Math.max(0.5, Math.floor(mean - TOTAL_SHOTS_LINE_SPAN) + 0.5); line <= mean + TOTAL_SHOTS_LINE_SPAN; line++) out.push(line);
+      return out;
+    }
     if (hasOdds) return offeredLines(marketOdds, market);
     return DEFAULT_LINES[market] ?? [];
   };
@@ -1412,6 +1445,45 @@ export function predictMatch(
       `${fixture.awayTeam.name} má v priemere ${fmt1(ac)} rohu na zápas (aj s ohľadom na súpera), hranica ${line}.${mmNote}`,
       { mean: ac, varRatio: VRT.corners }
     );
+  }
+
+  // 29. 12. 2026 (Michal): „každý tím dá v zápase viac ako X gólov“ a „každý tím zahrá viac ako X rohov“ – hranicu musia prekonať
+  // OBA tímy, preto len strana „nad“ (slovenské stávkovky ponúkajú „každý z tímov …“).
+  const addEachTeam = (market: string, category: string, means: [number, number], varRatio: number, joint: (line: number) => number, lines: number[], what: string) => {
+    const overByLine: Record<string, number> = {};
+    for (let l = 0.5; l <= 9.5; l++) overByLine[String(l)] = Math.round(joint(l) * 1000) / 10;
+    lineModels.push({ market, category, mean: means[0], mean2: means[1], varRatio, calibration: 1, overByLine });
+    for (const line of lines) {
+      candidates.push({
+        market,
+        selection: `Over ${line}`,
+        probability: overByLine[String(line)],
+        category,
+        explanation: `Očakávané ${what}: ${fixture.homeTeam.name} ${fmt1(means[0])}, ${fixture.awayTeam.name} ${fmt1(means[1])}. Tip vyjde, len keď hranicu ${String(line).replace(".", ",")} prekonajú oba tímy.${mmNote}`,
+      });
+    }
+  };
+  {
+    const g = gj ? gj.grid : poissonGrid(xg.home, xg.away);
+    addEachTeam("Góly každého tímu", "goly_kazdy", [xg.home, xg.away], 1, (line) => {
+      let w = 0;
+      for (let h = 0; h < g.length; h++) for (let a = 0; a < g[h].length; a++) if (h > line && a > line) w += g[h][a];
+      return w;
+    }, linesFor("Góly každého tímu"), "góly");
+    if (homeCornersAvg != null && awayCornersAvg != null && homeCornersAvg > 0 && awayCornersAvg > 0) {
+      const ch = countPmf(homeCornersAvg, VRT.corners), ca = countPmf(awayCornersAvg, VRT.corners);
+      addEachTeam("Rohy každého tímu", "rohy_kazdy", [homeCornersAvg, awayCornersAvg], VRT.corners,
+        (line) => (overUnderFromPmf(ch, line).over * overUnderFromPmf(ca, line).over) / 10000, EACH_CORNERS_LINES, "rohy");
+    }
+    // Všetky strely v zápase (aj mimo bránky a zblokované) – iný trh ako „Strely na bránu“.
+    if (extraStatsAvg?.homeTotalShots != null && extraStatsAvg?.awayTotalShots != null) {
+      const hs = extraStatsAvg.homeTotalShots, as = extraStatsAvg.awayTotalShots;
+      const b = blendH2H(hs + as, "totalShots");
+      if (b.h2h) h2hNotes.strely_celkom = `Vo vzájomných zápasoch (${b.h2h.n}) v priemere ${fmt1(b.h2h.avg)} striel.`;
+      if (b.value > 0) addOverUnder("Strely v zápase", "strely_celkom", (line) => overdispersedOverUnder(b.value, line, VR.totalShots), (line) =>
+        `Očakávané všetky strely v zápase (aj mimo bránky): ${fmt1(b.value)} (${fixture.homeTeam.name} ${fmt1(hs)}, ${fixture.awayTeam.name} ${fmt1(as)}), hranica ${String(line).replace(".", ",")}.`,
+        { mean: b.value, varRatio: VR.totalShots });
+    }
   }
 
   // Góly v polčasoch (22. 10. 2026): rovnaké očakávané góly, rozdelené na 1. a 2. polčas.
@@ -1811,11 +1883,11 @@ export function predictMatch(
   };
   const lowValueBets: MarketPick[] = [];
   // Trhy, pri ktorých tip bez kurzu z API ide do výberu s minimálnym kurzom (kurz sa zadá ručne).
-  const MANUAL_ODDS_CATEGORIES = ["drzanie_lopty", "fauly", "fauly_timu", "viacfaulov", "rohy", "rohy_timu", "strely", "strely_timu", "karty", "karty_timu"];
+  const MANUAL_ODDS_CATEGORIES = ["drzanie_lopty", "fauly", "fauly_timu", "viacfaulov", "rohy", "rohy_timu", "strely", "strely_timu", "karty", "karty_timu", "rohy_kazdy", "strely_celkom"];
   // Rohy a karty bez kurzu z API (2. 11. 2026): rozhoduje šanca modelu PRED kalibráciou (tak to vidia stávkovky).
   // Nad 73 % je férový kurz pod ~1,37 a stávkovky (s maržou) dávajú okolo 1,15 – 1,30, takže kurz aspoň 1,50
   // sa takmer nikdy nedá dostať. Príklad: Las Palmas priemer 4,8 rohu, „Under 6,5“ – po kalibrácii 72 %, pred ňou ~78 %.
-  const MANUAL_FAR_LINE_CATEGORIES = ["rohy", "rohy_timu", "karty", "karty_timu"];
+  const MANUAL_FAR_LINE_CATEGORIES = ["rohy", "rohy_timu", "karty", "karty_timu", "rohy_kazdy", "strely_celkom"];
   const MANUAL_MAX_PROBABILITY = 73;
   const MAX_RECOMMEND_LINE: Record<string, number> = {}; // 24. 11. 2026 (Michal): hranice rohov v zápase zrušené (predtým max 12,5 / tím 6,5)
   const lineTooHigh = (b: MarketPick): boolean => {
@@ -1984,6 +2056,9 @@ export function predictMatch(
     for (const bet of pickPool) {
       const cur = bestInCategory.get(catKey(bet));
       const ev = rankValue(bet), curEv = cur ? rankValue(cur) : 0;
+      // 29. 12. 2026 (Michal): nový trh bez kurzu z API nesmie vytlačiť tip rovnakého typu, ktorý kurz má.
+      const newNoOdds = (b: MarketPick) => (b.category === "rohy_kazdy" || b.category === "strely_celkom") && b.expectedValue == null;
+      if (cur && newNoOdds(bet) !== newNoOdds(cur)) { if (newNoOdds(cur)) bestInCategory.set(catKey(bet), bet); continue; }
       // Držanie lopty (bez kurzu): hranica s dôverou najbližšie k spodku pásma má najväčšiu
       // šancu, že kurz v stávkovke dosiahne minimum.
       const better = typeof bet.minOdds === "number" && ev === curEv ? bet.probability < (cur?.probability ?? 101) : bet.probability > (cur?.probability ?? -1);

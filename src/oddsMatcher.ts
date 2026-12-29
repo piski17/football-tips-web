@@ -141,6 +141,8 @@ const OU_PATTERNS: Record<string, RegExp> = {
   "Rohy": /corner/i,
   "Karty": /card/i,
   "Strely na bránu": /shot.*(goal|target)|shotongoal/i,
+  // 29. 12. 2026 (Michal): všetky strely v zápase – len presný názov, aby sa nepomýlili so strelami na bránu.
+  "Strely v zápase": /^(total |match )?shots?( total)?( over\s*\/?\s*under)?$/i,
   "Fauly": /foul/i,
   "Ofsajdy": /offside/i,
 };
@@ -238,12 +240,18 @@ export function plausibleLine(market: string, line: number): boolean {
   return max == null || line <= max;
 }
 
+/** 29. 12. 2026 (Michal): „každý tím dá viac ako X gólov“. */
+export const EACH_GOALS_MARKET = "Góly každého tímu";
+const BTTS_BET = /^both teams (to )?score$/i;
+
 /**
  * Hranice (napr. 8,5 / 9,5 / 10,5), ktoré stávkovky pre daný trh nad/pod ponúkajú.
  * Model potom vyhodnotí každú z nich a vyberie tú s najväčšou hodnotou.
  */
 export function offeredLines(odds: MarketOdds[] | undefined, market: string): number[] {
   if (!odds || odds.length === 0) return [];
+  // „Každý tím dá gól“ = „oba tímy skórujú“ (API: Both Teams Score), hranica 0,5.
+  if (market === EACH_GOALS_MARKET) return odds.some((o) => BTTS_BET.test(o.bet.trim())) ? [0.5] : [];
   const lines = new Set<number>();
   if (market === "Karty") odds = cardOdds(odds);
   for (const o of odds) {
@@ -459,6 +467,11 @@ export function findOdds(
     // 13. 12. 2026 (Michal): celé hranice „Handicap – rohy …“ ako Tipsport (ázijský, presne = vrátené)
     if (h && pick.market.startsWith("Handicap") && Number.isInteger(h.line)) return findHcpWholeOdds(odds, h.side, h.line, HCP_MARKETS[pick.market]);
     return h ? findHcpOdds(odds, HCP_MARKETS[pick.market], h.side, h.line) : null;
+  }
+
+  if (pick.market === EACH_GOALS_MARKET) {
+    const want = pick.selection === "Over 0.5" ? "yes" : pick.selection === "Under 0.5" ? "no" : null;
+    return want ? best(odds.filter((o) => BTTS_BET.test(o.bet.trim()) && o.value.trim().toLowerCase() === want)) : null;
   }
 
   if (BTTS_MARKETS.includes(pick.market)) {

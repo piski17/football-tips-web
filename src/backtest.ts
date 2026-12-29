@@ -205,6 +205,8 @@ async function predictAsOf(fixture: Fixture, leagueId: number, season: number): 
     isNew ? nm.extra : {
       homeShotsOnGoal: mixStat(homeExt.shotsOnGoal, awayExt.shotsOnGoalAgainst),
       awayShotsOnGoal: mixStat(awayExt.shotsOnGoal, homeExt.shotsOnGoalAgainst),
+      homeTotalShots: mixStat(homeExt.totalShots ?? null, awayExt.totalShotsAgainst),
+      awayTotalShots: mixStat(awayExt.totalShots ?? null, homeExt.totalShotsAgainst),
       homeFouls: mixStat(homeExt.fouls, awayExt.foulsAgainst),
       awayFouls: mixStat(awayExt.fouls, homeExt.foulsAgainst),
       homeOffsides: mixStat(homeExt.offsides, awayExt.offsidesAgainst),
@@ -259,6 +261,7 @@ async function outcomes(fixture: Fixture, pickSets: MarketPick[][]): Promise<Sam
           cards: stats.cardsByTeam ?? null,
           shots: stats.shotsByTeam ?? null,
           fouls: stats.foulsByTeam ?? null,
+          totalShots: stats.totalShots ?? null,
           halftime: result.htHome != null && result.htAway != null ? { home: result.htHome, away: result.htAway } : null,
         }
       );

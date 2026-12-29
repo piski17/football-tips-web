@@ -133,6 +133,8 @@ export interface H2HStats {
   corners: number | null;
   cards: number | null;
   shotsOnGoal: number | null;
+  /** Všetky strely (aj mimo bránky) oboch tímov. */
+  totalShots?: number | null;
   fouls: number | null;
   offsides: number | null;
   homePossession: number | null;
@@ -189,7 +191,7 @@ export interface PredictionResult {
   /** Očakávané držanie lopty domácich v % a smerodajná odchýlka (pre výpočet hranice). */
   possession?: { expectedHome: number; sd: number } | null;
   /** Modely trhov nad/pod pre kalkulačku hranice zo stávkovky. */
-  lineModels?: { market: string; category: string; mean: number; varRatio: number; calibration: number }[];
+  lineModels?: { market: string; category: string; mean: number; varRatio: number; calibration: number; mean2?: number; overByLine?: Record<string, number> }[];
   expectedGoals: {
     home: number;
     away: number;

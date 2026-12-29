@@ -37,7 +37,8 @@ const MAX_OVER_MEDIAN = 1.08;
 const MAX_PER_FIXTURE = 99; // 19. 11. 2026 1:53 (Michal): späť – viac tipov zo zápasu, z každého druhu 1 (najväčšia dôvera)
 /** Tip musia ponúkať aspoň 3 známe zahraničné stávkovky (Bet365, Unibet, Betano…). */
 const MIN_TOP_BOOKS = 2; // 19. 11. 2026 20:22 (Michal): Pinnacle + ďalšie 2 stávkovky stačia (predtým 3)
-const SKIP_MARKETS = ["Strelec gólov", "Ofsajdy", "Vyššie držanie lopty", "Držanie lopty domácich", "Držanie lopty hostí"];
+// 29. 12. 2026 (Michal): nové trhy TipRadaru („každého tímu“, všetky strely) TIPREX netipuje.
+const SKIP_MARKETS = ["Góly každého tímu", "Rohy každého tímu", "Strely v zápase", "Strelec gólov", "Ofsajdy", "Vyššie držanie lopty", "Držanie lopty domácich", "Držanie lopty hostí"];
 
 const UPSTASH_URL = process.env.UPSTASH_REDIS_REST_URL;
 const UPSTASH_TOKEN = process.env.UPSTASH_REDIS_REST_TOKEN;

@@ -841,6 +841,8 @@ const COVERAGE_MARKETS: { key: string; label: string; markets: string[] }[] = [
   { key: "teamCorners", label: "Rohy tímu", markets: ["Rohy domácich", "Rohy hostí"] },
   { key: "cards", label: "Karty", markets: ["Karty", "Karty domácich", "Karty hostí"] },
   { key: "shots", label: "Strely na bránu", markets: ["Strely na bránu", "Strely na bránu domácich", "Strely na bránu hostí"] },
+  { key: "eachGoals", label: "Góly každého tímu", markets: ["Góly každého tímu"] },
+  { key: "totalShots", label: "Strely v zápase", markets: ["Strely v zápase"] },
   { key: "fouls", label: "Fauly", markets: ["Fauly", "Fauly domácich", "Fauly hostí"] },
   { key: "hcp", label: "Handicapy", markets: ["Handicap", "Handicap – rohy", "Handicap – karty", "Handicap – strely na bránu", "Ázijský handicap", "Ázijský handicap – rohy", "Ázijský handicap – karty", "Ázijský handicap – strely na bránu"] },
 ];
@@ -1054,6 +1056,8 @@ async function analyzeFixture(fixture: any, leagueId: any, season: any, record =
   const extraNow = {
     homeShotsOnGoal: mixStat(homeExtStats.shotsOnGoal, awayExtStats.shotsOnGoalAgainst),
     awayShotsOnGoal: mixStat(awayExtStats.shotsOnGoal, homeExtStats.shotsOnGoalAgainst),
+    homeTotalShots: mixStat(homeExtStats.totalShots ?? null, awayExtStats.totalShotsAgainst),
+    awayTotalShots: mixStat(awayExtStats.totalShots ?? null, homeExtStats.totalShotsAgainst),
     homeFouls: mixStat(homeExtStats.fouls, awayExtStats.foulsAgainst),
     awayFouls: mixStat(awayExtStats.fouls, homeExtStats.foulsAgainst),
     homeOffsides: mixStat(homeExtStats.offsides, awayExtStats.offsidesAgainst),
@@ -2489,6 +2493,7 @@ app.get("/api/ig/ticket-stats", async (req, res) => {
         const s = await getFixtureCornersAndCards(t.fixtureId);
         const [label, list, total] = /rohy/i.test(t.market) ? ["Rohy", s.cornersByTeam, s.corners] as const
           : /karty/i.test(t.market) ? ["Karty", s.cardsByTeam, s.cards] as const
+          : t.market === "Strely v zápase" ? ["Strely", s.totalShotsByTeam, s.totalShots] as const
           : /strely/i.test(t.market) ? ["Strely na bránu", s.shotsByTeam, s.shotsOnGoal] as const
           : /fauly/i.test(t.market) ? ["Fauly", s.foulsByTeam, s.fouls] as const : ["", null, null] as const;
         if (!label || /polčas/i.test(t.market)) return;
@@ -2498,7 +2503,7 @@ app.get("/api/ig/ticket-stats", async (req, res) => {
           const side = /domácich/i.test(t.market) ? home : away;
           if (!side) return;
           txt = `${label}: ${side.value}`;
-        } else if (/handicap/i.test(t.market)) {
+        } else if (/handicap|každého tímu/i.test(t.market)) {
           if (!home || !away) return;
           txt = `${label} ${home.value} : ${away.value}`;
         } else {
@@ -4370,6 +4375,9 @@ async function autoSaveDueTips(): Promise<void> {
           // 20. 11. 2026 21:36 (Michal: „fauly a držanie lopty iba moje“): tieto tipy server sám neukladá – len tie,
           // ktoré Michal uloží z okienka s kurzom zo stávkovky (idú do sledovaných).
           if (FOUL_POSS_WATCH && /^(Fauly|Držanie lopty)/.test(entry.market)) { info.skipped.push({ market: entry.market, selection: entry.selection, probability: entry.probability, why: "fauly / držanie lopty ukladá len Michal z okienka" }); continue; }
+          // 29. 12. 2026 (Michal): rohy každého tímu a všetky strely bez kurzu z API server sám neukladá (bol by ich plný zoznam
+          // sledovaných) – v tichom sledovaní „Všetky trhy“ sa vyhodnocujú, tip uloží Michal s kurzom zo stávkovky.
+          if (/^(Rohy každého tímu|Strely v zápase)$/.test(entry.market) && !(typeof entry.odds === "number" && entry.odds > 1)) { info.skipped.push({ market: entry.market, selection: entry.selection, probability: entry.probability, why: "nový trh bez kurzu v API – ukladá len Michal" }); continue; }
           // Trh bez kurzu v API (17. 11. 2026, Michal: „podľa API a modelu, nie podľa kurzu stávkovky“): tip sa uloží
           // s minimálnym kurzom, pri ktorom má hodnotu (ako „Hrajte len pri kurze aspoň X“); štatistiky rátajú s ním.
           const noApiOdds = !(typeof entry.odds === "number" && entry.odds > 1);
@@ -4549,7 +4557,8 @@ async function auditTips() {
           if (/Rohy/.test(t.market)) parts.push(statLine("Rohy", st.cornersByTeam));
           if (/Karty/.test(t.market)) parts.push(statLine("Žlté karty", st.cardsByTeam));
           if (/Fauly/.test(t.market)) parts.push(statLine("Fauly", st.foulsByTeam));
-          if (/Strely/.test(t.market)) parts.push(statLine("Strely na bránu", st.shotsByTeam));
+          if (t.market === "Strely v zápase") parts.push(statLine("Strely", st.totalShotsByTeam));
+          else if (/Strely/.test(t.market)) parts.push(statLine("Strely na bránu", st.shotsByTeam));
         }
         rows.push({
           id: t.id, matchDate: t.matchDate, homeTeam: t.homeTeam, awayTeam: t.awayTeam, market: t.market, selection: t.selection,

@@ -3,6 +3,8 @@ import { getFixtureResult, getFixtureCornersAndCards, getFixtureGoalscorerIds, g
 
 /** Ďalšie údaje pre vyhodnotenie: štatistiky tímov a polčasy (22. 10. 2026 fauly tímu a polčasy). */
 interface ExtraActuals {
+  /** Všetky strely oboch tímov spolu. */
+  totalShots?: number | null;
   cards?: { team: string; value: number }[] | null;
   shots?: { team: string; value: number }[] | null;
   fouls?: { team: string; value: number }[] | null;
@@ -62,6 +64,16 @@ export function evaluateTip(
       return overUnder(homeGoals);
     case "Góly hostí":
       return overUnder(awayGoals);
+    // 29. 12. 2026 (Michal): „každý tím dá / zahrá viac ako X“ – rozhoduje tím, ktorý má menej (obidva musia hranicu prekonať).
+    case "Góly každého tímu":
+      return overUnder(Math.min(homeGoals, awayGoals));
+    case "Rohy každého tímu": {
+      const h = teamCorners("home"), a = teamCorners("away");
+      return overUnder(h == null || a == null ? null : Math.min(h, a));
+    }
+    // Všetky strely oboch tímov spolu (aj mimo bránky a zblokované).
+    case "Strely v zápase":
+      return overUnder(actualTeamStats?.totalShots ?? null);
     case "Rohy domácich":
       return overUnder(teamCorners("home"));
     case "Rohy hostí":
@@ -305,7 +317,7 @@ const VOID_STATUSES = ["CANC", "ABD", "AWD", "WO"];
 /** Odložený / prerušený zápas - ak sa neodohrá do 3 dní, stávka sa vracia. */
 const DELAYED_STATUSES = ["PST", "TBD", "SUSP", "INT"];
 const DELAYED_VOID_AFTER_MS = 3 * 24 * 60 * 60 * 1000;
-export const STATS_MARKETS = ["Rohy", "Rohy domácich", "Rohy hostí", "Karty", "Karty domácich", "Karty hostí", "Strely na bránu domácich", "Strely na bránu hostí", "Strely na bránu", "Fauly", "Ofsajdy", "Vyššie držanie lopty", "Držanie lopty domácich", "Držanie lopty hostí", "Fauly domácich", "Fauly hostí", "Fauly – kto viac", "Ázijský handicap – rohy", "Ázijský handicap – karty", "Ázijský handicap – strely na bránu", "Handicap – rohy", "Handicap – karty", "Handicap – strely na bránu"];
+export const STATS_MARKETS = ["Rohy každého tímu", "Strely v zápase", "Rohy", "Rohy domácich", "Rohy hostí", "Karty", "Karty domácich", "Karty hostí", "Strely na bránu domácich", "Strely na bránu hostí", "Strely na bránu", "Fauly", "Ofsajdy", "Vyššie držanie lopty", "Držanie lopty domácich", "Držanie lopty hostí", "Fauly domácich", "Fauly hostí", "Fauly – kto viac", "Ázijský handicap – rohy", "Ázijský handicap – karty", "Ázijský handicap – strely na bránu", "Handicap – rohy", "Handicap – karty", "Handicap – strely na bránu"];
 /** Karty v polčasoch – vyhodnotia sa z udalostí zápasu (pri predĺžení sa vracajú). */
 const CARD_HALF_MARKETS = ["Karty v 1. polčase", "Karty v 2. polčase"];
 const halftimeOf = (r: { htHome?: number | null; htAway?: number | null }) =>
@@ -367,7 +379,7 @@ export async function settleBet(
     offsides = stats.offsides;
     possession = stats.possession;
     cornersByTeam = stats.cornersByTeam ?? null;
-    teamStats = { ...teamStats, cards: stats.cardsByTeam ?? null, shots: stats.shotsByTeam ?? null, fouls: stats.foulsByTeam ?? null };
+    teamStats = { ...teamStats, cards: stats.cardsByTeam ?? null, shots: stats.shotsByTeam ?? null, fouls: stats.foulsByTeam ?? null, totalShots: stats.totalShots ?? null };
   }
   if (CARD_HALF_MARKETS.includes(bet.market) && !wentToExtraTime) {
     teamStats = { ...teamStats, cardHalves: await getFixtureYellowCardHalves(bet.fixtureId) };
@@ -531,7 +543,7 @@ export async function settleFixtureBets(
       s?.offsides ?? null,
       s?.possession ?? null,
       s?.cornersByTeam ?? null,
-      { cards: s?.cardsByTeam ?? null, shots: s?.shotsByTeam ?? null, fouls: s?.foulsByTeam ?? null, halftime, cardHalves }
+      { cards: s?.cardsByTeam ?? null, shots: s?.shotsByTeam ?? null, fouls: s?.foulsByTeam ?? null, totalShots: s?.totalShots ?? null, halftime, cardHalves }
     );
   });
 }

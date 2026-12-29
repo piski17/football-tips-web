@@ -47,6 +47,8 @@ export interface NewModelInputs {
   extra: {
     homeShotsOnGoal: number | null;
     awayShotsOnGoal: number | null;
+    homeTotalShots: number | null;
+    awayTotalShots: number | null;
     homeFouls: number | null;
     awayFouls: number | null;
     homeOffsides: number | null;
@@ -71,6 +73,7 @@ export function newModelInputs(
   const av = (key: keyof Omit<VenueStats, "games">) => venueAvg(a, key, (awayExt as any)[key]);
   const [homeCorners, awayCorners] = pairRel(hv("corners"), av("cornersAgainst"), av("corners"), hv("cornersAgainst"));
   const [homeShots, awayShots] = pairRel(hv("shotsOnGoal"), av("shotsOnGoalAgainst"), av("shotsOnGoal"), hv("shotsOnGoalAgainst"));
+  const [homeTotal, awayTotal] = pairRel(hv("totalShots"), av("totalShotsAgainst"), av("totalShots"), hv("totalShotsAgainst"));
   const [homeFouls, awayFouls] = pairRel(hv("fouls"), av("foulsAgainst"), av("fouls"), hv("foulsAgainst"));
   const [homeCards, awayCards] = pairRel(hv("cards"), av("cardsAgainst"), av("cards"), hv("cardsAgainst"));
   return {
@@ -79,6 +82,8 @@ export function newModelInputs(
     extra: {
       homeShotsOnGoal: homeShots,
       awayShotsOnGoal: awayShots,
+      homeTotalShots: homeTotal,
+      awayTotalShots: awayTotal,
       homeFouls,
       awayFouls,
       homeOffsides: mixStat(homeExt.offsides, awayExt.offsidesAgainst),

@@ -1438,7 +1438,7 @@ function lineCalcHtml(r) {
   if (!models.length && !poss) return "";
   const h = translateTeamName(r.fixture.homeTeam.name), a = translateTeamName(r.fixture.awayTeam.name);
   const opts = models
-    .map((m) => `<option value="${escapeHtml(m.market)}">${escapeHtml(lineMarketLabel(r, m.market))} (čaká ${fmtNum(m.mean, 1)})</option>`)
+    .map((m) => `<option value="${escapeHtml(m.market)}">${escapeHtml(lineMarketLabel(r, m.market))} (čaká ${fmtNum(m.mean, 1)}${m.mean2 != null ? ` : ${fmtNum(m.mean2, 1)}` : ""})</option>`)
     .join("") + (poss
     ? [["Držanie lopty domácich", h, poss.expectedHome], ["Držanie lopty hostí", a, 100 - poss.expectedHome]]
         .map(([m, name, exp]) => `<option value="${m}">Držanie lopty – ${escapeHtml(name)} (čaká ${exp.toFixed(0)} %)</option>`)
@@ -1521,7 +1521,7 @@ const BOOKLINE_OPTS = { minProb: BOOKLINE_MIN_PROB, minOdds: BOOKLINE_MIN_ODDS, 
 // 22. 11. 2026 15:40 (Michal): okienko aj pri kartách v zápase (nielen tímov).
 // 22. 11. 2026 16:36 (Michal): políčka pri každom klientskom tipe na rohy aj karty (zápas aj tímy).
 // 22. 11. 2026 17:17 (Michal): políčka pri KAŽDOM klientskom tipe nad/pod – góly (zápas, tímy, polčasy), rohy, karty, strely.
-const BOOK_LINE_STD = /^(Góly( domácich| hostí| v [12]\. polčase)|Fauly|(Strely na bránu|Rohy|Karty)( domácich| hostí)?)$/; // 24. 11. 23:20 (Michal): aj góly tímov a v polčasoch; 27. 12. 2026 (Michal): góly v zápase preč // 23. 11. (Michal): aj strely tímov // 22. 11. 19:58: zápas + rohy a karty tímov
+const BOOK_LINE_STD = /^((Góly|Rohy) každého tímu|Strely v zápase|Góly( domácich| hostí| v [12]\. polčase)|Fauly|(Strely na bránu|Rohy|Karty)( domácich| hostí)?)$/; // 24. 11. 23:20 (Michal): aj góly tímov a v polčasoch; 27. 12. 2026 (Michal): góly v zápase preč // 23. 11. (Michal): aj strely tímov // 22. 11. 19:58: zápas + rohy a karty tímov
 const lineThresholds = (market) => ({ minProb: clientMinProb(market), minOdds: clientMinOdds(market) }); // 24. 11. 2026: rovnaký prah pre všetky trhy
 // 22. 11. 2026 17:02 (Michal): políčka aj pri handicapoch (góly, rohy) – hranica z pohľadu domácich + kurz domáci / hostia.
 const HCP_BOOK = /^Handicap( – rohy)?$/; // 29. 12. 2026 (Michal): handicap kariet odstránený zo stávok (od 27. 12. bol medzi tipmi) // 22. 11. 18:45: handicap gólov späť; 23. 11. 19:32 (Michal): handicap kariet a striel zrušený
@@ -1586,7 +1586,9 @@ function bookLineMarkets(r, market) {
   if (market.startsWith("Držanie lopty")) return r.possession ? ["Držanie lopty domácich", "Držanie lopty hostí"] : [market];
   const have = new Set((r.lineModels || []).map((m) => m.market));
   const base = market.replace(/ (domácich|hostí|v [12]\. polčase)$/, "");
-  const list = (/^(Rohy|Karty|Strely na bránu)$/.test(base) ? [base, `${base} domácich`, `${base} hostí`] : [base]).filter((m) => have.has(m)); // 22. 11. 19:58: rohy a karty aj tímy
+  const kind = market === "Strely v zápase" ? "Strely na bránu" : base.replace(/ každého tímu$/, "");
+  const extra = { "Góly": ["Góly každého tímu"], "Rohy": ["Rohy každého tímu"], "Strely na bránu": ["Strely v zápase"] }[kind] || []; // 29. 12. 2026 (Michal): každý tím, všetky strely
+  const list = [...new Set([...(/^(Rohy|Karty|Strely na bránu)$/.test(kind) ? [kind, `${kind} domácich`, `${kind} hostí`] : /^Góly/.test(market) ? [market] : [kind]), ...extra])].filter((m) => have.has(m)); // 22. 11. 19:58: rohy a karty aj tímy
   return list.length ? list : [market];
 }
 function bookLineMarketLabel(r, m) {
@@ -1684,6 +1686,13 @@ function bookLineRows(r, market, line, overOdds, underOdds) {
   const m = (r.lineModels || []).find((x) => x.market === market);
   if (!m) return "Model pre tento trh nemá výpočet.";
   if (!(line > 0) || Math.abs((line % 1) - 0.5) > 1e-9) return "Zadaj hranicu s ,5 – napr. 25,5.";
+  // 29. 12. 2026 (Michal): „každý tím …“ – šancu, že hranicu prekonajú oba tímy, počíta server (overByLine); len strana „viac ako“.
+  if (m.overByLine) {
+    const raw = m.overByLine[String(line)];
+    if (typeof raw !== "number") return "Pre túto hranicu model nemá výpočet.";
+    if (overOdds == null && underOdds != null) return "Pri tejto stávke zadaj kurz do políčka „viac ako“.";
+    return [{ label: `${m.market} viac ako ${lineTxt}`, selection: `Over ${line}`, probability: m.calibration < 1 ? 50 + m.calibration * (raw - 50) : raw, odds: overOdds }];
+  }
   let under = negBinUnder(m.mean, line, m.varRatio) * 100;
   if (m.calibration < 1) under = 50 + m.calibration * (under - 50);
   const name = lineMarketLabel(r, m.market);
@@ -1814,6 +1823,7 @@ function statsPanelHtml(r, home, away) {
   pushTotal("Rohy", mean("Rohy") ?? r.corners?.expected);
   pushTotal("Žlté karty", mean("Karty") ?? r.cards?.expected);
   pushTotal("Strely na bránu", mean("Strely na bránu") ?? r.shotsOnGoal?.expected);
+  pushTotal("Strely spolu", mean("Strely v zápase"));
   pushTotal("Fauly", mean("Fauly") ?? r.fouls?.expected);
   pushTotal("Ofsajdy", r.offsides?.expected);
 
@@ -2099,7 +2109,7 @@ function renderDayTipsView() {
 let dayLateCache = null;
 // Rohy a karty (2. 11. 2026): rovnaké pravidlo ako predictor.ts manual_far_line – šanca pred kalibráciou nad 73 %
 // = príliš vzdialená hranica. Pre staršie automatické záznamy (zapísané pred zmenou) sa odhaduje z kalibrácie trhu.
-const FAR_LINE_K = { "Rohy": 0.72, "Rohy domácich": 0.8, "Rohy hostí": 0.8, "Karty": 0.9, "Karty domácich": 0.9, "Karty hostí": 0.9 };
+const FAR_LINE_K = { "Rohy každého tímu": 0.8, "Strely v zápase": 0.8, "Rohy": 0.72, "Rohy domácich": 0.8, "Rohy hostí": 0.8, "Karty": 0.9, "Karty domácich": 0.9, "Karty hostí": 0.9 };
 function farLineTip(t) {
   const k = FAR_LINE_K[t.market];
   if (!k) return false;
@@ -2346,7 +2356,7 @@ function renderDayTipsViewMain() {
           <div class="m"><span>Dôvera <b>${probTxt(bet.probability)}${NB}%</b></span>${betOddsHtml(bet)}</div>
           ${bet.valueWarning ? `<div class="why warn">⚠️ ${escapeHtml(bet.valueWarning)}</div>` : ""}
           ${bet.strictFail ? `<div class="why warn">⚠️ ${escapeHtml(strictHint(bet))}</div>` : ""}
-          ${needsBookLine(bet) && !dayTipSaved.has(i) && !bet.watchBand ? bookLineHtml(i, bet, r) : ""}
+          ${needsBookLine(bet) && !dayTipSaved.has(i) && (!bet.watchBand || /každého tímu$|^Strely v zápase$/.test(bet.market || "")) ? bookLineHtml(i, bet, r) : ""}
         </div>
         <div class="dtip-odds">
           <div class="odds-books" role="group" aria-label="Kurzy v stávkovkách – platí najvyšší">
@@ -3994,7 +4004,7 @@ function openEditTip(tip) {
 }
 
 // ---- Doplnenie odohraného tipu (tip poslaný klientom, ktorý v TipRadare chýba) ----
-const MANUAL_MARKETS = ["Góly domácich", "Góly hostí", "Rohy", "Rohy domácich", "Rohy hostí", "Karty", "Karty domácich", "Karty hostí", "Strely na bránu", "Strely na bránu domácich", "Strely na bránu hostí", "Fauly", "Góly v 1. polčase", "Góly v 2. polčase", "Karty v 1. polčase", "Karty v 2. polčase", "Vyššie držanie lopty"];
+const MANUAL_MARKETS = ["Góly každého tímu", "Rohy každého tímu", "Strely v zápase", "Góly domácich", "Góly hostí", "Rohy", "Rohy domácich", "Rohy hostí", "Karty", "Karty domácich", "Karty hostí", "Strely na bránu", "Strely na bránu domácich", "Strely na bránu hostí", "Fauly", "Góly v 1. polčase", "Góly v 2. polčase", "Karty v 1. polčase", "Karty v 2. polčase", "Vyššie držanie lopty"];
 let manualLastDate = "";
 
 /** Pravidlá odporúčaného tipu pre ručne doplnený tip – vráti dôvod zamietnutia alebo "". */

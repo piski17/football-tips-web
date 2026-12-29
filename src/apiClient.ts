@@ -295,6 +295,9 @@ export async function getTeamStatistics(
 export interface TeamExtendedStatsAverages {
   corners: number | null;
   shotsOnGoal: number | null;
+  /** 29. 12. 2026 (Michal): všetky strely tímu (aj mimo bránky a zblokované). */
+  totalShots?: number | null;
+  totalShotsAgainst?: number | null;
   fouls: number | null;
   offsides: number | null;
   /** Priemerné držanie lopty tímu v % (0–100). */
@@ -333,6 +336,8 @@ export interface VenueStats {
   cornersAgainst: number | null;
   shotsOnGoal: number | null;
   shotsOnGoalAgainst: number | null;
+  totalShots?: number | null;
+  totalShotsAgainst?: number | null;
   fouls: number | null;
   foulsAgainst: number | null;
   cards: number | null;
@@ -359,7 +364,7 @@ export async function getTeamExtendedStatsAverages(
   lastN: number = 10,
   asOf?: string
 ): Promise<TeamExtendedStatsAverages> {
-  const cacheKey = `extStatsAvg9:${leagueId}:${season}:${teamId}:${lastN}:${asOf ?? ""}`;
+  const cacheKey = `extStatsAvg10:${leagueId}:${season}:${teamId}:${lastN}:${asOf ?? ""}`;
   // Pri spätnom teste načítame viac zápasov a ponecháme len tie spred výkopu.
   const extra = asOf ? 15 : 0;
   const cached = getCached<TeamExtendedStatsAverages>(cacheKey);
@@ -427,6 +432,7 @@ export async function getTeamExtendedStatsAverages(
     const fieldMap: Record<string, string> = {
       corners: "Corner Kicks",
       shotsOnGoal: "Shots on Goal",
+      totalShots: "Total Shots",
       fouls: "Fouls",
       offsides: "Offsides",
       possession: "Ball Possession",
@@ -543,6 +549,7 @@ export async function getTeamExtendedStatsAverages(
         games: list.length,
         corners: avg("corners"), cornersAgainst: avg("cornersAgainst"),
         shotsOnGoal: avg("shotsOnGoal"), shotsOnGoalAgainst: avg("shotsOnGoalAgainst"),
+        totalShots: avg("totalShots"), totalShotsAgainst: avg("totalShotsAgainst"),
         fouls: avg("fouls"), foulsAgainst: avg("foulsAgainst"),
         cards: avg("cards"), cardsAgainst: avg("cardsAgainst"),
       };
@@ -565,6 +572,8 @@ export async function getTeamExtendedStatsAverages(
       possession: average("possession"),
       cornersAgainst: average("cornersAgainst"),
       shotsOnGoalAgainst: average("shotsOnGoalAgainst"),
+      totalShots: average("totalShots"),
+      totalShotsAgainst: average("totalShotsAgainst"),
       foulsAgainst: average("foulsAgainst"),
       offsidesAgainst: average("offsidesAgainst"),
       cards: average("cards"),
@@ -1044,6 +1053,9 @@ export async function getFixtureCornersAndCards(
   corners: number | null;
   cards: number | null;
   shotsOnGoal: number | null;
+  /** Všetky strely oboch tímov spolu (len keď API má údaj pre oba tímy). */
+  totalShots?: number | null;
+  totalShotsByTeam?: { team: string; value: number }[] | null;
   fouls: number | null;
   offsides: number | null;
   /** Držanie lopty v % podľa názvu tímu (tak, ako ho vracia API). */
@@ -1069,6 +1081,7 @@ export async function getFixtureCornersAndCards(
       cardsYellow: "Yellow Cards",
       cardsRed: "Red Cards",
       shotsOnGoal: "Shots on Goal",
+      totalShots: "Total Shots",
       fouls: "Fouls",
       offsides: "Offsides",
     };
@@ -1135,8 +1148,11 @@ export async function getFixtureCornersAndCards(
         });
       }
     }
+    const totalShotsByTeam = byTeam("Total Shots", false);
     return {
       cardsByTeam,
+      totalShotsByTeam,
+      totalShots: totalShotsByTeam ? totalShotsByTeam[0].value + totalShotsByTeam[1].value : null,
       shotsByTeam: byTeam("Shots on Goal", false),
       foulsByTeam: byTeam("Fouls", false),
       corners: found.corners ? totals.corners : null,
@@ -1149,7 +1165,7 @@ export async function getFixtureCornersAndCards(
       cornersByTeam: found.corners && cornersByTeam.length === 2 ? cornersByTeam : null,
     };
   } catch {
-    return { corners: null, cards: null, shotsOnGoal: null, fouls: null, offsides: null, possession: null, cornersByTeam: null, cardsByTeam: null, shotsByTeam: null, foulsByTeam: null };
+    return { corners: null, cards: null, shotsOnGoal: null, fouls: null, offsides: null, possession: null, cornersByTeam: null, cardsByTeam: null, shotsByTeam: null, foulsByTeam: null, totalShots: null, totalShotsByTeam: null };
   }
 }
 
@@ -1421,6 +1437,7 @@ export async function getHeadToHeadStats(
       corners: stats.corners,
       cards: stats.cards,
       shotsOnGoal: stats.shotsOnGoal,
+      totalShots: stats.totalShots ?? null,
       fouls: stats.fouls,
       offsides: stats.offsides,
       homePossession: poss,

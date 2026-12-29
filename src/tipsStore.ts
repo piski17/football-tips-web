@@ -153,6 +153,7 @@ const KNOWN_MARKETS = [
   "Handicap – strely na bránu", "Handicap – rohy", "Handicap – karty", "Handicap",
   "Góly v 1. polčase", "Góly v 2. polčase", "Karty v 1. polčase", "Karty v 2. polčase", "Fauly – kto viac", "Fauly domácich", "Fauly hostí",
   "Strely na bránu domácich", "Strely na bránu hostí", "Strely na bránu", "Držanie lopty domácich", "Držanie lopty hostí",
+  "Góly každého tímu", "Rohy každého tímu", "Strely v zápase",
   "Vyššie držanie lopty", "Góly domácich", "Góly hostí", "Góly", "Rohy domácich", "Rohy hostí", "Rohy",
   "Karty domácich", "Karty hostí", "Karty", "Fauly", "Ofsajdy", "Oba tímy skórujú", "Výsledok zápasu",
   "Dvojšanca", "Strelec gólov",
