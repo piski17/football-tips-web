@@ -212,6 +212,8 @@ const ALL_MARKETS_FROM = "2026-11-22T17:45:00Z"; // 22. 11. 2026 18:45: od teraz
 const ALWAYS_EXCLUDED_STATS_MARKETS = ["Držanie lopty domácich", "Držanie lopty hostí", "Vyššie držanie lopty", "Góly"]; // 27. 12. 2026 Michal: góly v zápase zrušené aj zo štatistík (rovnako server.ts) // 15. 12. 22:05 Michal: držanie lopty zrušené aj zo štatistík // 15. 12. 22:01 Michal: handicap rohov späť aj so starými tipmi (bolo ["Handicap – rohy"])
 // 27. 12. 2026 (Michal): tipy na góly v zápase sa v appke už ani nezobrazujú (Dnes, História, automatické); v databáze ostávajú.
 const isHiddenMarketTip = (t) => t.market === "Góly" && !(t.legs && t.legs.length);
+// 29. 12. 2026 (Michal): handicap kariet sa už neponúka na pridanie (Dnes, automatické); uložené tipy v Histórii a štatistikách ostávajú.
+const isDroppedOffer = (t) => t.market === "Handicap – karty";
 const isExcludedMarketTip = (t) => ALWAYS_EXCLUDED_STATS_MARKETS.includes(t.market) || (EXCLUDED_STATS_MARKETS.includes(t.market) && String(t.matchDate || "") < ALL_MARKETS_FROM) || failsRules1124(t) || failsRules1215(t);
 // 15. 12. 2026 22:07 (Michal): tipy s dôverou pod 70 % alebo hodnotou pod +5 % sa do štatistík nerátajú (aj staré; v databáze ostávajú). Návrat: RETRO_1215 = false (aj server.ts).
 const RETRO_1215 = true;
@@ -1522,7 +1524,7 @@ const BOOKLINE_OPTS = { minProb: BOOKLINE_MIN_PROB, minOdds: BOOKLINE_MIN_ODDS, 
 const BOOK_LINE_STD = /^(Góly( domácich| hostí| v [12]\. polčase)|Fauly|(Strely na bránu|Rohy|Karty)( domácich| hostí)?)$/; // 24. 11. 23:20 (Michal): aj góly tímov a v polčasoch; 27. 12. 2026 (Michal): góly v zápase preč // 23. 11. (Michal): aj strely tímov // 22. 11. 19:58: zápas + rohy a karty tímov
 const lineThresholds = (market) => ({ minProb: clientMinProb(market), minOdds: clientMinOdds(market) }); // 24. 11. 2026: rovnaký prah pre všetky trhy
 // 22. 11. 2026 17:02 (Michal): políčka aj pri handicapoch (góly, rohy) – hranica z pohľadu domácich + kurz domáci / hostia.
-const HCP_BOOK = /^Handicap( – (rohy|karty))?$/; // 27. 12. 2026 (Michal): handicap kariet späť medzi tipy // 22. 11. 18:45: handicap gólov späť; 23. 11. 19:32 (Michal): handicap kariet a striel zrušený
+const HCP_BOOK = /^Handicap( – rohy)?$/; // 29. 12. 2026 (Michal): handicap kariet odstránený zo stávok (od 27. 12. bol medzi tipmi) // 22. 11. 18:45: handicap gólov späť; 23. 11. 19:32 (Michal): handicap kariet a striel zrušený
 const HCP_CAL = { "Handicap": 0.85, "Handicap – rohy": 0.8, "Handicap – karty": 0.9, "Handicap – strely na bránu": 0.95 }; // = MARKET_CALIBRATION hcp_goly / hcp_rohy v predictor.ts
 const fmtHcpSel = (L) => `${L > 0 ? "+" : "−"}${Math.abs(L)}`;
 function hcpPmf(mean, varRatio, max) {
@@ -2260,7 +2262,7 @@ async function renderDayLateTips(box, opts = {}) {
 }
 // 14. 12. 2026 (Michal): v odohraných zápasoch sa neukazujú ani zrušené druhy stávok zo starých záznamov
 // („Fauly – kto viac“ a trhy, ktoré klientom nejdú – rovnaký zoznam ako NOT_RECOMMENDED_MARKETS v predictor.ts).
-const LATE_HIDDEN_MARKETS = ["Držanie lopty domácich", "Držanie lopty hostí", "Vyššie držanie lopty", "Fauly – kto viac", "Výsledok zápasu", "Karty v 1. polčase", "Karty v 2. polčase", "Handicap – strely na bránu", "Góly"];
+const LATE_HIDDEN_MARKETS = ["Držanie lopty domácich", "Držanie lopty hostí", "Vyššie držanie lopty", "Fauly – kto viac", "Výsledok zápasu", "Karty v 1. polčase", "Karty v 2. polčase", "Handicap – karty", "Handicap – strely na bránu", "Góly"];
 function oldHalfHcp(t) {
   if (LATE_HIDDEN_MARKETS.includes(String(t.market || "")) || /kto viac/i.test(String(t.market || ""))) return true;
   // aj štvrťové hranice (1,25, 1,75 …) zo 6. 12. 2026 – v TipRadare len celé a x,5
@@ -3028,7 +3030,7 @@ function drawAutoTips() {
   const el = document.getElementById("autoResult");
   if (!el || !autoData) return;
   const allFixtures = autoData.fixtures || [];
-  const allList = (autoData.entries || []).filter((t) => !isHiddenMarketTip(t) && (!autoStrictOnly || !t.strictFail));
+  const allList = (autoData.entries || []).filter((t) => !isHiddenMarketTip(t) && !isDroppedOffer(t) && (!autoStrictOnly || !t.strictFail));
   const leagueSk = (name) => translateLeagueName(name || "Iná súťaž");
   // Súťaže podľa počtu tipov; vybraná súťaž zúži všetko nižšie (KPI, trhy, dni).
   const leagueCount = new Map();
@@ -5852,7 +5854,7 @@ async function renderDnes() {
     const y = sumUp(yTips), m = sumUp(mTips);
     const sent = todayTips.filter((t) => t.telegramMessages && t.telegramMessages.length).length;
     const autoToday = (auto && auto.entries ? auto.entries : [])
-      .filter((t) => !isHiddenMarketTip(t) && tipDayKey(t.matchDate) === today && new Date(t.matchDate) > now && lateTipForClients(t) && !autoInHistory(t))
+      .filter((t) => !isHiddenMarketTip(t) && !isDroppedOffer(t) && tipDayKey(t.matchDate) === today && new Date(t.matchDate) > now && lateTipForClients(t) && !autoInHistory(t))
       .sort((a, b) => b.probability - a.probability)
       ; // 19. 11. 2026 (Michal): limit 3 tipy denne zrušený – klientom posiela podľa uváženia
     const subsList = Array.isArray(subs) ? subs : [];
