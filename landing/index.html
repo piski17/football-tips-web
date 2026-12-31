@@ -40,7 +40,7 @@
 <style>
 /* ===================== MICHAL · TIPRADAR – OD SÚMRAKU PO SVITANIE (31. 12. 2026) =====================
    Michal 31. 12. 19:53: „prerob to kompletne, celý web, s krajším písmom a fontom“.
-   Stránka je jedna noc: úvod je súmrak s mesiacom ako futbalovou loptou, výsledky sú noc,
+   Stránka je jedna noc: úvod je súmrak s loptou z nočnej oblohy, v ktorej sú tipy ako hviezdy, výsledky sú noc,
    pri kontakte vychádza slnko. Písmo Cormorant (nadpisy) + Instrument Sans (text).
    Vrátiť ihrisko = git revert tohto commitu. */
 html{scroll-behavior:smooth;overflow-x:clip}
@@ -87,12 +87,13 @@ h3{letter-spacing:-.005em;font-weight:600}
 #sky circle{fill:#FFF1E2}
 .shoot{position:absolute;z-index:-1;top:13%;left:72%;width:150px;height:1.5px;background:linear-gradient(90deg,#FFF1E2,transparent);rotate:-24deg;opacity:0;animation:shoot 9s 4s infinite}
 @keyframes shoot{0%{opacity:0;transform:translateX(120px)}2%{opacity:1}9%{opacity:0;transform:translateX(-420px)}100%{opacity:0;transform:translateX(-420px)}}
-.luna{position:relative;width:clamp(210px,23vw,320px);margin:6px auto 0;animation:rise 2.2s cubic-bezier(.2,.8,.2,1) both}
+.luna{position:relative;width:clamp(236px,21.5vw,340px);margin:6px auto 0;animation:rise 2.2s cubic-bezier(.2,.8,.2,1) both}
 @keyframes rise{from{opacity:0;transform:translateY(90px) scale(.86)}}
 .luna::before{content:"";position:absolute;inset:-75%;border-radius:50%;background:radial-gradient(circle,rgba(255,205,150,.42) 24%,rgba(255,180,130,.16) 42%,transparent 68%);animation:glow 7s ease-in-out infinite alternate}
-.luna svg{display:block;position:relative;width:100%;height:auto}
-.luna i{position:absolute;height:17%;background:radial-gradient(closest-side,rgba(66,29,48,.96),rgba(66,29,48,.72) 45%,transparent);animation:cloud 26s ease-in-out infinite alternate}
-.luna i:nth-of-type(1){width:150%;left:-72%;top:69%}.luna i:nth-of-type(2){width:120%;left:46%;top:79%;height:13%;animation-duration:34s;animation-direction:alternate-reverse}.luna i:nth-of-type(3){width:80%;left:62%;top:24%;height:7%;opacity:.8;animation-duration:41s}
+.luna svg{display:block;position:relative;width:100%;height:auto;cursor:pointer;touch-action:manipulation}
+.lunaCap{position:relative;margin:12px auto 0;max-width:min(560px,100%);min-height:3em;font-size:15px;line-height:1.5;color:#D9C6C2;text-align:center;text-wrap:balance}.lunaCap b{color:var(--ink)}
+.luna i{pointer-events:none;position:absolute;height:17%;background:radial-gradient(closest-side,rgba(66,29,48,.96),rgba(66,29,48,.72) 45%,transparent);animation:cloud 26s ease-in-out infinite alternate}
+.luna i:nth-of-type(1){width:150%;left:-96%;top:76%}.luna i:nth-of-type(2){width:120%;left:66%;top:84%;height:13%;animation-duration:34s;animation-direction:alternate-reverse}
 @keyframes cloud{from{transform:translateX(-9%)}to{transform:translateX(16%)}}
 #uvod h1{font-size:clamp(46px,6.3vw,94px);line-height:.94;letter-spacing:-.03em;max-width:11.6em;margin:26px auto 0}
 #uvod .lead{font-size:clamp(17px,1.35vw,19px);max-width:37em;text-wrap:balance;margin:22px auto 0;color:#F3E3D8}
@@ -276,7 +277,7 @@ footer nav{display:flex;flex-wrap:wrap;gap:6px 24px}footer nav a{text-decoration
 }
 @media(max-width:700px){
   .wrap{width:calc(100% - 40px)}.top nav{padding-inline:20px}
-  #uvod{padding:92px 0 250px}#uvod h1{margin-top:26px}.shoot{left:60%}
+  #uvod{padding:92px 0 250px}#uvod h1{margin-top:clamp(0px,calc(26px - 1.8vw),20px)}.shoot{left:60%}
   .nums{grid-template-columns:1fr 1fr;gap:36px 0}.nums>div{padding:0 8px}.nums>div:last-child{grid-column:1/-1;border:0}
   .path{grid-template-columns:1fr;gap:38px}.path>svg{display:none}.path li{padding:0 0 0 44px}.path li .st{left:-4px!important;top:2px!important}.path li:nth-of-type(3) .st{left:-10px!important;top:-4px!important;width:44px;height:44px}
   .path::before{content:"";position:absolute;left:12px;top:30px;bottom:90px;width:1px;background:var(--line2)}
@@ -331,11 +332,13 @@ html[data-page=vysledky] .vys-only{display:inline-flex;margin-left:auto;min-heig
 <section id="uvod">
   <svg id="sky" aria-hidden="true"><circle cx="32.4%" cy="5.3%" r="0.6" opacity="0.23"/><circle cx="53.6%" cy="16.8%" r="0.6" opacity="0.61"/><circle cx="21.5%" cy="2.6%" r="1.3" opacity="0.23"/><circle cx="9.1%" cy="20.4%" r="0.6" opacity="0.63"/><circle cx="63.1%" cy="30.7%" r="0.6" opacity="0.46"/><circle cx="39.7%" cy="60.1%" r="0.6" opacity="0.45"/><circle cx="13.3%" cy="20.0%" r="0.6" opacity="0.46"/><circle cx="56.0%" cy="37.7%" r="0.6" opacity="0.46"/><circle cx="63.9%" cy="17.2%" r="0.6" opacity="0.45"/><circle cx="61.9%" cy="24.9%" r="1.3" opacity="0.55"/><circle cx="46.6%" cy="55.9%" r="1" opacity="0.33"/><circle cx="79.4%" cy="38.9%" r="0.8" opacity="0.24"/><circle cx="30.0%" cy="24.9%" r="1" opacity="0.53"/><circle cx="28.8%" cy="60.4%" r="0.6" opacity="0.43"/><circle cx="16.5%" cy="15.4%" r="1.3" opacity="0.39"/><circle cx="96.2%" cy="2.2%" r="1" opacity="0.35"/><circle cx="35.0%" cy="25.0%" r="1.3" opacity="0.23"/><circle cx="9.4%" cy="11.3%" r="0.6" opacity="0.23"/><circle cx="70.1%" cy="35.2%" r="1.3" opacity="0.33"/><circle cx="38.6%" cy="36.7%" r="0.6" opacity="0.62"/><circle cx="35.5%" cy="32.7%" r="1.3" opacity="0.23"/><circle cx="76.8%" cy="4.3%" r="0.8" opacity="0.38"/><circle cx="91.7%" cy="25.0%" r="0.8" opacity="0.40"/><circle cx="54.9%" cy="52.8%" r="1.3" opacity="0.59"/><circle cx="27.8%" cy="19.8%" r="1" opacity="0.51"/><circle cx="38.0%" cy="9.2%" r="0.6" opacity="0.28"/><circle cx="23.2%" cy="9.3%" r="1.3" opacity="0.57"/><circle cx="18.2%" cy="12.0%" r="0.8" opacity="0.39"/><circle cx="36.9%" cy="29.6%" r="0.8" opacity="0.51"/><circle cx="51.5%" cy="33.1%" r="0.6" opacity="0.41"/><circle cx="87.1%" cy="58.2%" r="1.3" opacity="0.38"/><circle cx="39.4%" cy="24.0%" r="1.3" opacity="0.23"/><circle cx="6.7%" cy="8.1%" r="0.8" opacity="0.25"/><circle cx="60.1%" cy="3.2%" r="0.8" opacity="0.44"/><circle cx="94.9%" cy="32.9%" r="0.6" opacity="0.59"/><circle cx="61.4%" cy="5.2%" r="1" opacity="0.63"/><circle cx="60.2%" cy="23.5%" r="0.6" opacity="0.58"/><circle cx="99.3%" cy="23.0%" r="1.3" opacity="0.34"/><circle cx="14.4%" cy="42.6%" r="1" opacity="0.42"/><circle cx="69.2%" cy="26.3%" r="0.8" opacity="0.63"/><circle cx="52.8%" cy="5.1%" r="0.6" opacity="0.54"/><circle cx="29.8%" cy="34.9%" r="0.6" opacity="0.51"/><circle cx="26.1%" cy="16.8%" r="0.8" opacity="0.36"/><circle cx="22.3%" cy="27.9%" r="1" opacity="0.49"/><circle cx="61.3%" cy="45.5%" r="0.8" opacity="0.56"/><circle cx="81.8%" cy="41.9%" r="0.8" opacity="0.29"/><circle cx="49.3%" cy="41.3%" r="0.6" opacity="0.56"/><circle cx="47.2%" cy="7.3%" r="1" opacity="0.40"/><circle cx="93.7%" cy="61.0%" r="1" opacity="0.24"/><circle cx="10.2%" cy="23.2%" r="1" opacity="0.29"/><circle cx="62.4%" cy="54.1%" r="0.6" opacity="0.42"/><circle cx="65.3%" cy="46.4%" r="0.6" opacity="0.58"/><circle cx="12.0%" cy="18.1%" r="0.8" opacity="0.42"/><circle cx="17.9%" cy="45.6%" r="1" opacity="0.24"/><circle cx="94.6%" cy="40.6%" r="1.3" opacity="0.38"/><circle cx="94.7%" cy="40.8%" r="0.8" opacity="0.65"/><circle cx="2.8%" cy="31.3%" r="1.3" opacity="0.56"/><circle cx="14.6%" cy="48.4%" r="1.3" opacity="0.50"/><circle cx="35.0%" cy="28.4%" r="0.8" opacity="0.21"/><circle cx="79.9%" cy="40.9%" r="0.6" opacity="0.44"/><circle cx="93.4%" cy="20.9%" r="0.8" opacity="0.57"/><circle cx="21.1%" cy="10.3%" r="1" opacity="0.43"/><circle cx="76.4%" cy="14.4%" r="1.3" opacity="0.58"/><circle cx="6.1%" cy="41.9%" r="1.3" opacity="0.50"/><circle cx="81.5%" cy="26.3%" r="0.8" opacity="0.44"/><circle cx="52.4%" cy="0.4%" r="1.3" opacity="0.55"/><circle cx="60.9%" cy="44.6%" r="0.8" opacity="0.28"/><circle cx="47.3%" cy="40.8%" r="0.6" opacity="0.35"/><circle cx="51.8%" cy="28.9%" r="0.6" opacity="0.60"/><circle cx="5.7%" cy="7.2%" r="0.6" opacity="0.55"/><circle cx="50.8%" cy="29.3%" r="0.6" opacity="0.40"/><circle cx="61.3%" cy="25.5%" r="0.8" opacity="0.51"/><circle cx="45.2%" cy="27.4%" r="1.3" opacity="0.43"/><circle cx="24.8%" cy="26.7%" r="1" opacity="0.62"/><circle cx="89.3%" cy="7.8%" r="1.3" opacity="0.26"/><circle cx="12.2%" cy="21.5%" r="0.6" opacity="0.50"/><circle cx="42.8%" cy="8.3%" r="1" opacity="0.55"/><circle cx="89.7%" cy="5.5%" r="1" opacity="0.26"/><circle cx="88.3%" cy="59.4%" r="0.8" opacity="0.54"/><circle cx="9.4%" cy="52.9%" r="0.8" opacity="0.65"/><circle cx="83.2%" cy="5.8%" r="1.3" opacity="0.65"/><circle cx="40.4%" cy="20.2%" r="1" opacity="0.34"/><circle cx="72.2%" cy="0.4%" r="1.3" opacity="0.40"/><circle cx="1.8%" cy="14.8%" r="1" opacity="0.43"/><circle cx="6.4%" cy="60.8%" r="0.8" opacity="0.64"/><circle cx="10.5%" cy="11.1%" r="0.6" opacity="0.61"/><circle cx="18.2%" cy="43.1%" r="1.3" opacity="0.58"/><circle cx="67.6%" cy="57.7%" r="1.3" opacity="0.27"/><circle cx="91.9%" cy="29.9%" r="1" opacity="0.24"/><circle cx="5.8%" cy="38.1%" r="1.3" opacity="0.60"/><circle cx="26.9%" cy="0.3%" r="0.6" opacity="0.56"/><circle cx="8.4%" cy="50.7%" r="0.6" opacity="0.32"/><circle cx="12.2%" cy="0.2%" r="1.3" opacity="0.62"/><circle cx="26.8%" cy="4.3%" r="0.8" opacity="0.62"/><circle cx="96.9%" cy="10.9%" r="0.8" opacity="0.29"/><circle cx="31.2%" cy="13.2%" r="0.8" opacity="0.33"/><circle cx="50.0%" cy="6.6%" r="1" opacity="0.56"/><circle cx="99.4%" cy="0.9%" r="0.6" opacity="0.53"/><circle cx="55.1%" cy="7.1%" r="1.3" opacity="0.31"/><circle cx="44.7%" cy="36.0%" r="1.3" opacity="0.50"/><circle cx="54.6%" cy="53.2%" r="1" opacity="0.51"/><circle cx="98.2%" cy="15.4%" r="0.8" opacity="0.38"/><circle cx="34.8%" cy="1.4%" r="0.8" opacity="0.21"/><circle cx="62.5%" cy="52.5%" r="1.3" opacity="0.27"/><circle cx="8.4%" cy="49.5%" r="1" opacity="0.47"/><circle cx="69.3%" cy="1.1%" r="0.8" opacity="0.27"/><circle cx="44.6%" cy="10.9%" r="1" opacity="0.64"/><circle cx="54.7%" cy="9.9%" r="1" opacity="0.30"/><circle cx="18.3%" cy="15.0%" r="0.6" opacity="0.41"/><circle cx="50.3%" cy="7.7%" r="0.6" opacity="0.24"/></svg><i class="shoot" aria-hidden="true"></i>
   <div class="wrap">
-    <div class="luna" aria-hidden="true"><svg viewBox="-110 -110 220 220">
-      <defs><radialGradient id="lB" cx=".38" cy=".3" r=".78"><stop offset="0" stop-color="#FFF8EC"/><stop offset=".55" stop-color="#FFE0B8"/><stop offset="1" stop-color="#F3A872"/></radialGradient>
-      <radialGradient id="lS" cx=".36" cy=".3" r=".8"><stop offset=".45" stop-color="#5B2638" stop-opacity="0"/><stop offset=".85" stop-color="#5B2638" stop-opacity=".32"/><stop offset="1" stop-color="#2A1628" stop-opacity=".62"/></radialGradient></defs>
-      <circle r="100" fill="url(#lB)"/><path id="lC" fill="#C77B55" fill-opacity=".2"/><path id="lP" fill="#A9573F" fill-opacity=".5"/><path id="lE" fill="none" stroke="#A9573F" stroke-opacity=".55" stroke-width="1.3" stroke-linecap="round"/><circle r="100" fill="url(#lS)"/>
-    </svg><i></i><i></i><i></i></div>
+    <div class="luna"><svg viewBox="-110 -110 220 220" role="img" aria-label="Futbalová lopta z nočnej oblohy, každá hviezda v nej je jeden tip">
+      <defs><radialGradient id="lB" cx=".4" cy=".34" r=".74"><stop offset="0" stop-color="#4A2140"/><stop offset=".55" stop-color="#2A1530"/><stop offset="1" stop-color="#150C1C"/></radialGradient>
+      <radialGradient id="lS"><stop offset=".74" stop-color="#FFC58C" stop-opacity="0"/><stop offset=".93" stop-color="#FFC58C" stop-opacity=".2"/><stop offset="1" stop-color="#FFE3C0" stop-opacity=".62"/></radialGradient></defs>
+      <circle r="100" fill="url(#lB)"/><path id="lP" fill="#F0955F" fill-opacity=".2"/><path id="lE" fill="none" stroke="#FFC58C" stroke-opacity=".5" stroke-width=".9" stroke-linecap="round"/>
+      <path id="lBk" fill="#FFC58C" fill-opacity=".2"/><path id="lW" fill="#FFF1E2"/><path id="lL" fill="#FF7468"/><circle r="100" fill="url(#lS)"/><circle r="100" fill="none" stroke="#FFE3C0" stroke-opacity=".7" stroke-width=".8"/><circle id="lOn" r="6.500" fill="none" stroke="#fff" stroke-width="1.2" visibility="hidden"/>
+    </svg><i></i><i></i></div>
+    <p class="lunaCap" id="lunaCap">&nbsp;</p>
     <h1>Nie som programátor. A predsa som postavil vlastný futbalový model.</h1>
     <p class="lead">Volám sa Michal a TipRadar je môj prvý projekt. Tip si zapíšem, len keď sa podľa čísel naozaj oplatí. Výsledky sú tu verejne, výhry aj prehry.</p>
     <div class="cta"><a class="btn" href="#vysledky">Pozrieť všetky zápasy</a><a class="btn line" href="#pribeh">Môj príbeh</a></div>
@@ -634,29 +637,60 @@ $('#out').addEventListener('click', e => { const d = e.target.closest('[data-d]'
 ['pointerover', 'focusin'].forEach(ev => $('#out').addEventListener(ev, e => pickAt(e.target.closest('.mos button'))));
 new ResizeObserver(() => { if (tips.length && $('#chart').clientWidth !== lastW) drawChart(); }).observe($('#chart'));
 
-/* mesiac ako futbalová lopta: 12 päťuholníkov a švy na guli, pomaly sa otáča (len keď ho vidno) */
+let fillBall;
+/* lopta z nočnej oblohy, každý tip je v nej hviezda (svetlá vyšiel, červená nie): 12 päťuholníkov a švy na guli, pomaly sa otáča (len keď ho vidno) */
 {
   const g = (1 + Math.sqrt(5)) / 2, un = p => { const l = Math.hypot(...p); return p.map(v => v / l); }, mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
   const V = []; [-1, 1].forEach(a => [-g, g].forEach(b => V.push([0, a, b], [a, b, 0], [b, 0, a])));
   const near = (a, b) => Math.abs(Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]) - 2) < .01, cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
-  const arc = (a, b, n) => Array.from({ length: n + 1 }, (_, i) => un(mix(a, b, i / n))), pent = [], seam = [], crat = [];
+  const arc = (a, b, n) => Array.from({ length: n + 1 }, (_, i) => un(mix(a, b, i / n))), pent = [], seam = [];
   const ringAt = c => { const u = un(cross(c, Math.abs(c[1]) < .9 ? [0, 1, 0] : [1, 0, 0])); return [u, cross(c, u)]; };
   V.forEach((v, i) => {
     const c = un(v), [u, w] = ringAt(c), nb = V.filter(o => near(o, v)).map(o => mix(v, o, 1 / 3)).sort((a, b) => Math.atan2(dot(a, w), dot(a, u)) - Math.atan2(dot(b, w), dot(b, u)));
     pent.push(nb.flatMap((p, k) => arc(p, nb[(k + 1) % 5], 4).slice(0, -1)));
     V.forEach((o, k) => { if (k > i && near(o, v)) seam.push(arc(mix(v, o, 1 / 3), mix(v, o, 2 / 3), 5)); });
   });
-  let seed = 5; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
-  for (let i = 0; i < 46; i++) { const z = rnd() * 2 - 1, a = rnd() * 6.283, q = Math.sqrt(1 - z * z), c = [q * Math.cos(a), z, q * Math.sin(a)], [u, w] = ringAt(c), s = .025 + rnd() ** 2 * .11; crat.push(Array.from({ length: 12 }, (_, k) => un(c.map((v, n) => v + s * (u[n] * Math.cos(k * .5236) + w[n] * Math.sin(k * .5236)))))); }
+  /* hviezdy rovnomerne po celej lopte, ťuknutie alebo myš ukáže zápas a loptu na chvíľu zastaví */
+  let seed = 5, stars = [], seen = [], on = -1; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647, cap = $('#lunaCap');
+  const star = (x, y, k) => { const a = k.toFixed(2), b = (k * .22).toFixed(2), c = (k * .78).toFixed(2); return `M${x.toFixed(1)} ${(y - k).toFixed(1)}l${b} ${c} ${c} ${b} -${c} ${b} -${b} ${c} -${b} -${c} -${c} -${b} ${c} -${b}z`; };
+  const cb = Math.cos(.42), sb = Math.sin(.42); let ca = 1, sa = 0;
+  const rot = p => { const x = p[0] * ca + p[2] * sa, z = p[2] * ca - p[0] * sa; return [x, p[1] * cb - z * sb, p[1] * sb + z * cb]; };
   const draw = t => {
-    const a = t * .00011, ca = Math.cos(a), sa = Math.sin(a), cb = Math.cos(.42), sb = Math.sin(.42);
-    const rot = p => { const x = p[0] * ca + p[2] * sa, z = p[2] * ca - p[0] * sa; return [x, p[1] * cb - z * sb, p[1] * sb + z * cb]; }, f = p => (p[0] * 100).toFixed(1) + ' ' + (p[1] * 100).toFixed(1);
+    ca = Math.cos(t * .00011); sa = Math.sin(t * .00011);
+    const f = p => (p[0] * 100).toFixed(1) + ' ' + (p[1] * 100).toFixed(1);
     const area = l => l.map(poly => { const q = poly.map(rot); if (!q.some(p => p[2] > 0)) return ''; return 'M' + q.map(p => { if (p[2] > 0) return f(p); const h = Math.hypot(p[0], p[1]) || 1; return f([p[0] / h, p[1] / h]); }).join('L') + 'Z'; }).join('');
-    $('#lP').setAttribute('d', area(pent)); $('#lC').setAttribute('d', area(crat));
+    $('#lP').setAttribute('d', area(pent));
     $('#lE').setAttribute('d', seam.map(l => { const q = l.map(rot).filter(p => p[2] > 0); return q.length > 1 ? 'M' + q.map(f).join('L') : ''; }).join(''));
   };
-  let vis = false, last = 0; const run = t => { if (!vis) return; if (t - last > 32) { last = t; draw(t); } requestAnimationFrame(run); };
-  draw(0); if (!calm) new IntersectionObserver(e => { const v = e[0].isIntersecting; if (v && !vis) { vis = true; requestAnimationFrame(run); } else vis = v; }).observe($('.luna'));
+  const sky = t => {
+    let w = '', l = '', b = ''; seen = [];
+    stars.forEach((q, i) => {
+      const p = rot(q.p), x = p[0] * 97, y = p[1] * 97, z = p[2];
+      if (z < 0) { b += star(x, y, q.k * .55); return; }
+      const d = star(x, y, q.k * (.55 + .45 * z) * (1 + .22 * Math.sin(t * .0021 + i * 1.7)) * (i === on ? 1.7 : 1));
+      if (q.lost) l += d; else w += d; seen.push([x, y, i]);
+      if (i === on) { const o = $('#lOn'); o.setAttribute('cx', x.toFixed(1)); o.setAttribute('cy', y.toFixed(1)); }
+    });
+    $('#lBk').setAttribute('d', b); $('#lW').setAttribute('d', w); $('#lL').setAttribute('d', l);
+  };
+  let vis = false, last = 0, turn = 0, hold = 0;
+  const frame = t => { draw(turn); sky(t); };
+  const run = t => { if (!vis) return; if (t - last > 32) { if (on < 0) turn += Math.min(t - last, 60); last = t; frame(t); } requestAnimationFrame(run); };
+  const base = () => { on = -1; $('#lOn').setAttribute('visibility', 'hidden'); const won = tips.filter(t => t.status === 'won').length; cap.textContent = tips.length ? `Každá hviezda v lopte je jeden môj tip. ${won} svetlých vyšlo, červené nie.` : ''; if (calm) frame(0); };
+  const show = e => {
+    const b = svg.getBoundingClientRect(), mx = (e.clientX - b.left) / b.width * 220 - 110, my = (e.clientY - b.top) / b.height * 220 - 110;
+    let best = -1, bd = 14; seen.forEach(q => { const d = Math.hypot(q[0] - mx, q[1] - my); if (d < bd) { bd = d; best = q[2]; } });
+    if (best < 0) { base(); return; } if (best === on) return;
+    on = best; const t = tips[on]; $('#lOn').setAttribute('visibility', 'visible'); if (calm) frame(0);
+    cap.innerHTML = `<b>${esc(t.match)}${t.score ? ' ' + esc(t.score) : ''}</b>, ${dayLabel(t.day)}<br>${esc(t.bet)}, ${SN[t.status]}`;
+  };
+  const svg = $('.luna svg');
+  svg.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') show(e); }); svg.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') base(); });
+  svg.addEventListener('pointerup', e => { if (e.pointerType === 'mouse') return; show(e); clearTimeout(hold); hold = setTimeout(base, 6000); });
+  fillBall = () => {
+    const N = tips.length; stars = tips.map((t, i) => { const n = i * 89 % N, y = 1 - (n + .5) / N * 2, q = Math.sqrt(1 - y * y), a = n * 2.39996; return { p: un([q * Math.cos(a) + (rnd() - .5) * .1, y + (rnd() - .5) * .1, q * Math.sin(a) + (rnd() - .5) * .1]), k: t.status === 'won' ? 3.4 + Math.min(2.6, Math.max(0, (t.odds || 1.5) - 1.5) * 5) + rnd() * 1.4 : 4, lost: t.status === 'lost' }; }); base(); frame(0);
+  };
+  frame(0); if (!calm) new IntersectionObserver(e => { const v = e[0].isIntersecting; if (v && !vis) { vis = true; requestAnimationFrame(run); } else vis = v; }).observe($('.luna'));
 }
 
 /* bežiaci pás posledných tipov – výhry aj prehry */
@@ -679,7 +713,7 @@ fetch('/api/public/track-record', { cache: 'no-store' }).then(r => r.ok ? r.json
   /* tento mesiac; kým nemá žiadny vyhodnotený tip, posledný mesiac s tipmi */
   const m = d.month && d.month.totalResolved ? d.month : months[0];
   if (m) { count($('#hsDay'), Number(m.profit) || 0, v => signed(v, 1) + ' j.', 1600); $('#hsDayL').textContent = `zisk v ${MON_IN[Number(m.key.slice(5, 7)) - 1]}, vyšlo ${m.won} z ${m.totalResolved}`; }
-  render(); drawTape();
+  render(); fillBall(); drawTape();
  
   /* graf a pásy sa nakreslia, až keď k nim návštevník príde */
   const once = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { replay(e.target, true); once.unobserve(e.target); } }), { threshold: .3 });
