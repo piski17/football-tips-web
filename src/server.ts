@@ -1830,6 +1830,8 @@ app.get("/api/public/track-record", async (_req, res) => {
               ? t.legs!.map((l) => `${translateTeamName(l.homeTeam)} – ${translateTeamName(l.awayTeam)}`).join(" · ")
               : `${t.market}: ${translateNamesInText(t.selection, t.homeTeam, t.awayTeam)}`,
             odds: typeof t.odds === "number" && t.odds > 1 ? Math.round(t.odds * 100) / 100 : null,
+            // 31. 12. 2026: dôvera aj pri starších tipoch (posledných 50 ju už má v `recent`) – na prepočty hraníc dôvery.
+            probability: typeof t.probability === "number" ? Math.round(t.probability * 10) / 10 : null,
             score: !isTicket && typeof t.actualHomeGoals === "number" && typeof t.actualAwayGoals === "number" ? `${t.actualHomeGoals}:${t.actualAwayGoals}` : null,
             status: t.status,
           };
