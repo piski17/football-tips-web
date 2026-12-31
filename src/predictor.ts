@@ -82,6 +82,15 @@ export function tipType(category: string | null | undefined): string {
   return c.split("_")[0];
 }
 
+/**
+ * 31. 12. 2026 (Michal: „vyradiť góly plus“, 7 z 15 vyšlo, −3,1 j.): plusový handicap gólov (napr. „Coventry +1“)
+ * klientom nejde – len do sledovaných – a do štatistík sa neráta (ani staré tipy; v databáze ostávajú).
+ * Mínusový handicap gólov a handicap rohov ostávajú. Rovnako public/app.js.
+ */
+export function isGoalHcpPlus(market: unknown, selection: unknown): boolean {
+  return String(market ?? "") === "Handicap" && /\+\s?\d+([.,]\d+)?\s*$/.test(String(selection ?? ""));
+}
+
 /** Kategória trhu podľa jeho názvu (rovnaká ako `category` pri tipoch modelu). */
 export function marketCategory(market: string): string | null {
   const m = String(market || "");
@@ -2045,6 +2054,10 @@ export function predictMatch(
         if (b.softConflict && b.strictFail && b.valueWarning) {
           b.valueWarning = b.valueWarning.replace(SOFT_CONFLICT_TO_CLIENTS, "– šedá zóna. Tento tip však pri kurze zo stávkoviek neprejde kontrolou 60 / 40, preto klientom nepôjde, uloží sa len do sledovaných.");
         }
+        if (isGoalHcpPlus(b.market, b.selection)) {
+          b.hcpPlusWatch = true;
+          b.valueWarning = (b.valueWarning ? b.valueWarning + " " : "") + "Plusový handicap gólov – klientom nejde, uloží sa len do sledovaných.";
+        }
         pickPool.push(b);
       }
     }
@@ -2066,6 +2079,8 @@ export function predictMatch(
       const better = typeof bet.minOdds === "number" && ev === curEv ? bet.probability < (cur?.probability ?? 101) : bet.probability > (cur?.probability ?? -1);
       // Tip, ktorý prejde aj pri 60 / 40, má prednosť pred tipom len pre sledované.
       if (cur && !!bet.strictFail !== !!cur.strictFail) { if (cur.strictFail) bestInCategory.set(catKey(bet), bet); continue; }
+      // 31. 12. 2026: plusový handicap gólov (len sledovaný) nesmie vytlačiť mínusový, ktorý ide klientom.
+      if (cur && !!bet.hcpPlusWatch !== !!cur.hcpPlusWatch) { if (cur.hcpPlusWatch) bestInCategory.set(catKey(bet), bet); continue; }
       // 15. 11. 2026: rovnako tip, ktorému neprotirečia vzájomné zápasy, má prednosť.
       if (cur && !!bet.h2hAgainst !== !!cur.h2hAgainst) { if (cur.h2hAgainst) bestInCategory.set(catKey(bet), bet); continue; }
       // 4. 11. 2026 (Michal): z trhu ide hranica s NAJVYŠŠOU DÔVEROU (predtým s najväčšou hodnotou);

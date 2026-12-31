@@ -214,7 +214,10 @@ const ALWAYS_EXCLUDED_STATS_MARKETS = ["Držanie lopty domácich", "Držanie lop
 const isHiddenMarketTip = (t) => t.market === "Góly" && !(t.legs && t.legs.length);
 // 29. 12. 2026 (Michal): handicap kariet sa už neponúka na pridanie (Dnes, automatické); uložené tipy v Histórii a štatistikách ostávajú.
 const isDroppedOffer = (t) => t.market === "Handicap – karty";
-const isExcludedMarketTip = (t) => ALWAYS_EXCLUDED_STATS_MARKETS.includes(t.market) || (EXCLUDED_STATS_MARKETS.includes(t.market) && String(t.matchDate || "") < ALL_MARKETS_FROM) || failsRules1124(t) || failsRules1215(t);
+// 31. 12. 2026 (Michal): plusový handicap gólov (napr. „Coventry +1“) – len do sledovaných a mimo štatistík, aj staré tipy
+// (v databáze ostávajú). Rovnako isGoalHcpPlus v predictor.ts.
+const isGoalHcpPlus = (t) => t.market === "Handicap" && !(t.legs && t.legs.length) && /\+\s?\d+([.,]\d+)?\s*$/.test(String(t.selection || ""));
+const isExcludedMarketTip = (t) => isGoalHcpPlus(t) || ALWAYS_EXCLUDED_STATS_MARKETS.includes(t.market) || (EXCLUDED_STATS_MARKETS.includes(t.market) && String(t.matchDate || "") < ALL_MARKETS_FROM) || failsRules1124(t) || failsRules1215(t);
 // 15. 12. 2026 22:07 (Michal): tipy s dôverou pod 70 % alebo hodnotou pod +5 % sa do štatistík nerátajú (aj staré; v databáze ostávajú). Návrat: RETRO_1215 = false (aj server.ts).
 const RETRO_1215 = true;
 const failsRules1215 = (t) => RETRO_1215 && !(t.legs && t.legs.length) && typeof t.probability === "number" &&
@@ -1227,7 +1230,7 @@ async function addAutoTip(t, typedOdds) {
     odds = parseOddsInput(raw);
     if (odds == null || odds > 20) { showToast("Neplatný kurz – tip sa nepridal."); return false; }
   }
-  if (!(await confirmClientSave([{ ...t, odds: odds ?? t.odds, own: odds != null }]))) return false;
+  if (!isGoalHcpPlus(t) && !(await confirmClientSave([{ ...t, odds: odds ?? t.odds, own: odds != null }]))) return false;
   try {
     const r = await postJson(`/api/auto-tips/${encodeURIComponent(t.id)}/add`, { ...(odds != null ? { odds } : {}), clientConfirmed: true });
     autoSavedKeys.add(t.id);
@@ -1394,6 +1397,7 @@ function buildTip(r, bet, realOdds, extra = {}) {
     ...(bet.softConflict ? { softConflict: true } : {}),
     // 15. 11. 2026 (Michal): vzájomné zápasy protirečia tipu → len do sledovaných.
     ...(bet.h2hAgainst ? { h2hAgainst: bet.h2hAgainst, watchOnly: true } : {}),
+    ...(isGoalHcpPlus(bet) ? { watchOnly: true } : {}),
     ...(typeof bet.strictProbability === "number" ? { strictProbability: bet.strictProbability } : {}),
     ...(bet.watchBand ? { watchBand: true, watchOnly: true } : !strictCheck(bet, realOdds).pass ? (STRICT_CHECK_ON ? { strictFail: true, watchOnly: true } : { strictWouldFail: true }) : {}),
     ...extra,
@@ -1795,6 +1799,7 @@ function renderCalcRows(out, r, market, rows, onSaved, opts = {}) {
         ...(opts.tipExtra || {}),
         ...(x.bookLine ? { bookLine: true } : {}),
       };
+      if (isGoalHcpPlus(tip)) tip.watchOnly = true;
       if (!tip.watchOnly && !(await confirmClientSave([{ ...tip, own: true }]))) return;
       b.disabled = true;
       try {
@@ -2083,6 +2088,7 @@ async function showDayTips() {
 function computeStrongIdx() {
   strongIdx = -1;
   dayTips.items.forEach(({ r, bet }, i) => {
+    if (isGoalHcpPlus(bet)) return;
     if (typeof bet.probability !== "number" || bet.probability < STRONG_TIP_MIN_PROBABILITY) return;
     if (strongIdx < 0) { strongIdx = i; return; }
     const cur = dayTips.items[strongIdx];
@@ -2140,7 +2146,7 @@ function farLineTip(t) {
 }
 function lateTipForClients(t) {
   // 16. 11. 2026: automatický záznam má strictFail aj pri vypnutej 60 / 40 (strictWouldFail) – rozhoduje len pri zapnutej kontrole, ako na serveri.
-  if ((t.strictFail && STRICT_CHECK_ON) || t.h2hAgainst || t.probability < clientMinProb(t.market) || t.probability > 80) return false;
+  if ((t.strictFail && STRICT_CHECK_ON) || t.h2hAgainst || isGoalHcpPlus(t) || t.probability < clientMinProb(t.market) || t.probability > 80) return false;
   if (typeof t.odds !== "number" && farLineTip(t)) return false; // len bez kurzu z API
   if (typeof t.odds !== "number") return true; // trh bez kurzu v API – rozhodne kurz, ktorý zadá Michal
   const value = (t.probability / 100) * t.odds;
@@ -2394,12 +2400,12 @@ function renderDayTipsViewMain() {
   // každá sa dá zbaliť a rozbaliť tlačidlom − / +. Poradie a čísla tipov ostávajú.
   const groups = [
     { key: "klienti", title: "Pre klientov", note: "", idx: [] },
-    { key: "sledovane", title: "Do sledovaných", note: "vzájomné zápasy hovoria proti tipu", idx: [] },
+    { key: "sledovane", title: "Do sledovaných", note: "vzájomné zápasy hovoria proti tipu alebo je to plusový handicap gólov", idx: [] },
     { key: "pasmo65", title: `Pásmo 65 – 69${NB}% – len sledovať`, note: "skúška do kontroly 1. 12.: klientom nejdú, len sa vyhodnotia (História tipov → Pásmo 65 – 67 %)", idx: [] },
   ];
   // 22. 11. 2026 (Michal): fauly („kto viac“) idú len do sledovaných – ukazujú sa v skupine Do sledovaných, nie Pre klientov.
   groups.push({ key: "fauly", title: "Fauly – zadaj hranicu zo stávkovky", note: "odhad = priemer 5 posledných vzájomných zápasov × rozhodca; tip vyberie model podľa tvojej hranice a kurzu", idx: [] });
-  dayTips.items.forEach(({ bet }, i) => groups[bet.foulEst ? 3 : bet.watchBand ? 2 : bet.strictFail || bet.h2hAgainst ? 1 : 0].idx.push(i));
+  dayTips.items.forEach(({ bet }, i) => groups[bet.foulEst ? 3 : bet.watchBand ? 2 : bet.strictFail || bet.h2hAgainst || isGoalHcpPlus(bet) ? 1 : 0].idx.push(i));
   let shown = 0;
   const rows = groups
     .filter((g) => g.idx.length)
@@ -2481,7 +2487,7 @@ function renderDayTipsViewMain() {
       el.className = "odds-st" + (st.odd == null ? "" : (sc && !sc.pass) || (sx && !sx.pass) ? " bad" : st.ok ? " ok" : " bad");
       const hv = st.ok ? highValuePct(dayTips.items[i].bet, st.odd) : null;
       if (hv != null) { el.className = "odds-st bad"; el.textContent = `⚠ Skontroluj kurz – hodnota +${hv}${NB}%`; if (parseOddsInput(dayTipOdds[i]) != null && !matchHasStarted(dayTips.items[i].r.fixture)) n++; return; }
-      el.textContent = st.odd == null ? "" : sc && !sc.pass ? `✗ rozpor ${Math.round(sc.gap)} b. – len sledovať` : sx && !sx.pass ? "✗ neprejde pri 60 / 40 – len sledovať" : sc ? `✓ rozpor ${Math.round(sc.gap)} b. – prejde` : st.ok && (dayTips.items[i].bet.watchBand || dayTips.items[i].bet.h2hAgainst) ? "✓ má hodnotu – len sledovať" : st.ok ? "✓ má hodnotu" : st.odd > 20 ? "✗ preklep?" : `✗ pod ${fmtOdds(st.min)}`;
+      el.textContent = st.odd == null ? "" : sc && !sc.pass ? `✗ rozpor ${Math.round(sc.gap)} b. – len sledovať` : sx && !sx.pass ? "✗ neprejde pri 60 / 40 – len sledovať" : sc ? `✓ rozpor ${Math.round(sc.gap)} b. – prejde` : st.ok && (dayTips.items[i].bet.watchBand || dayTips.items[i].bet.h2hAgainst || isGoalHcpPlus(dayTips.items[i].bet)) ? "✓ má hodnotu – len sledovať" : st.ok ? "✓ má hodnotu" : st.odd > 20 ? "✗ preklep?" : `✗ pod ${fmtOdds(st.min)}`;
       if (st.odd != null && dayTipBest[i]) el.textContent += ` · ${dayTipBest[i]} ${fmtOdds(st.odd)}`;
       else if (st.odd != null && parseOddsInput(dayTipOdds[i]) == null) el.textContent += ` · kurz z API ${fmtOdds(st.odd)}`;
       // 7. 12. 2026 (Michal): „Uložiť všetky“ ráta len tipy s kurzom, ktorý Michal zadal sám (nie kurz z API).
@@ -2616,7 +2622,7 @@ function renderDayTipsViewMain() {
     if (!todo.length) return;
     const high = todo.filter((i) => highValuePct(dayTips.items[i].bet, oddsState(i).odd) != null);
     if (false && high.length && !window.confirm(`Skontroluj kurz – ${plural(high.length, "tip má", "tipy majú", "tipov má")} kurz oveľa vyšší ako u ostatných stávkoviek. Nie je to preklep?\n\nUložiť všetky aj tak?`)) return;
-    const toClients = todo.filter((i) => !dayTips.items[i].bet.watchBand && !dayTips.items[i].bet.h2hAgainst);
+    const toClients = todo.filter((i) => !dayTips.items[i].bet.watchBand && !dayTips.items[i].bet.h2hAgainst && !isGoalHcpPlus(dayTips.items[i].bet));
     if (toClients.length && !(await confirmClientSave(toClients.map((i) => { const { r, bet } = dayTips.items[i]; return { homeTeam: r.fixture.homeTeam.name, awayTeam: r.fixture.awayTeam.name, market: bet.market, selection: bet.selection, odds: oddsState(i).odd, own: true }; })))) return;
     bulk.disabled = true;
     let saved = 0, sent = 0, errs = 0;
@@ -2800,7 +2806,7 @@ function renderTipsCountNote(tips, statTips, removedLeagueCount = 0) {
   const add = (n, one, few, many) => { if (n) parts.push(plural(n, one, few, many)); };
   add(statTips.filter((t) => t.status === "pending").length, "čaká na výsledok", "čakajú na výsledok", "čaká na výsledok");
   add(statTips.filter((t) => t.status === "void").length, "vrátený (0 j.)", "vrátené (0 j.)", "vrátených (0 j.)");
-  add(tips.filter((t) => !t.removedLeague && isExcludedMarketTip(t) && !failsRules1215(t)).length, "na zrušený trh", "na zrušené trhy", "na zrušené trhy");
+  add(tips.filter((t) => !t.removedLeague && isExcludedMarketTip(t) && !failsRules1215(t)).length, "na zrušený trh alebo plusový handicap gólov", "na zrušené trhy alebo plusový handicap gólov", "na zrušené trhy alebo plusový handicap gólov");
   add(tips.filter((t) => !t.removedLeague && failsRules1215(t) && !isExcludedMarketTip({ ...t, probability: undefined })).length, "s dôverou pod 60 %", "s dôverou pod 60 %", "s dôverou pod 60 %");
   el.textContent =
     `V histórii ${plural(tips.length, "tip", "tipy", "tipov")} (bez sledovaných) · na webe v štatistikách ${onWeb} – rátajú sa len vyhodnotené (výhra / prehra).` +
@@ -3570,6 +3576,7 @@ function tipBadges(t) {
   // 23. 11. 2026 (Michal sa pýtal, či tip išiel klientom): sledovaný tip musí byť na prvý pohľad odlíšený.
   if (t.watchOnly && t.h2hAgainst) b += ` <span class="tag warn" title="${escapeHtml("Vzájomné zápasy – " + t.h2hAgainst)}">vzájomné zápasy proti · len sledovaný</span>`;
   else if (t.watchOnly && t.autoWatch) b += ` <span class="tag" title="Server ukladá sám len do sledovaných – klientom ide tip, až keď ho uložíte vy.">len sledovaný · klientom nešiel</span>`;
+  if (isGoalHcpPlus(t)) b += ` <span class="tag" title="31. 12. 2026: plusový handicap gólov klientom nejde a do štatistík sa neráta.">góly plus · neráta sa</span>`;
   if (t.cupFoulsMoved) b += ` <span class="tag" title="9. 12. 2026: fauly z Ligy majstrov a Európskej ligy sa klientom neodporúčajú a do štatistík sa nerátajú.">fauly LM / EL · sledovaný</span>`;
   if (t.oldFoulsMoved) b += ` <span class="tag" title="8. 11. 2026: fauly majú nové hranice podľa zápasu – starý tip na fauly sa do štatistík neráta.">staré fauly · sledovaný</span>`;
   if (t.sameTypeMoved) b += ` <span class="tag" title="Zo zápasu ide klientom najviac 1 tip (od 21. 11. 2026; predtým 1 z typu) – tento je len v sledovaných.">2. tip zo zápasu · sledovaný</span>`;

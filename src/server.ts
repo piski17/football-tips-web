@@ -46,7 +46,7 @@ import {
   getRestInfo,
   getFixtureCornersAndCards,
 } from "./apiClient";
-import { FOULS_ONLY_LEAGUE_IDS, CUP_FOUL_LEAGUE_IDS, isFoulMarketName, predictMatch, predictPlayerGoal, DEFAULT_WEIGHTS, MODEL_VERSION, MarketAdjustments, marketCategory, tipType, h2hAgainstFor, h2hMinFor, H2H_CHECK_MARKETS, passesStrict, STRICT_CHECK_ON, ONE_TIP_PER_MATCH } from "./predictor";
+import { FOULS_ONLY_LEAGUE_IDS, CUP_FOUL_LEAGUE_IDS, isFoulMarketName, predictMatch, predictPlayerGoal, DEFAULT_WEIGHTS, MODEL_VERSION, MarketAdjustments, marketCategory, tipType, isGoalHcpPlus, h2hAgainstFor, h2hMinFor, H2H_CHECK_MARKETS, passesStrict, STRICT_CHECK_ON, ONE_TIP_PER_MATCH } from "./predictor";
 import { newModelInputs } from "./newModel";
 import { computeMarketHealth, marketChangesText, clvOf, CLV_TIE } from "./marketHealth";
 import { LeaguePreset, SavedTip } from "./types";
@@ -109,7 +109,7 @@ const PORT = process.env.PORT ? parseInt(process.env.PORT, 10) : 3000;
 const ALL_MARKETS_FROM = "2026-11-22T17:45:00Z";
 // 15. 12. 2026 (Michal): handicap rohov zrušený a jeho tipy sa nerátajú do štatistík nikdy (aj staré, v databáze ostávajú).
 const ALWAYS_EXCLUDED_STATS_MARKETS: string[] = ["Držanie lopty domácich", "Držanie lopty hostí", "Vyššie držanie lopty", "Góly"]; // 27. 12. 2026 Michal: góly v zápase zrušené aj so starými tipmi (v databáze ostávajú) // 15. 12. 22:05 Michal: držanie lopty zrušené aj so starými tipmi // 15. 12. 22:01 Michal: handicap rohov späť aj so starými tipmi
-const isExcludedMarketTip = (t: { market: string; matchDate?: string }) => ALWAYS_EXCLUDED_STATS_MARKETS.includes(t.market) || (EXCLUDED_STATS_MARKETS.includes(t.market) && String(t.matchDate || "") < ALL_MARKETS_FROM);
+const isExcludedMarketTip = (t: { market: string; matchDate?: string; selection?: string; legs?: unknown[] }) => (!(t.legs && t.legs.length) && isGoalHcpPlus(t.market, t.selection)) || ALWAYS_EXCLUDED_STATS_MARKETS.includes(t.market) || (EXCLUDED_STATS_MARKETS.includes(t.market) && String(t.matchDate || "") < ALL_MARKETS_FROM);
 const EXCLUDED_STATS_MARKETS = ["Dvojšanca", "Presný výsledok", "Čisté konto", "Handicap – strely na bránu", "Ázijský handicap – strely na bránu", "Karty v 1. polčase", "Karty v 2. polčase"];
 
 /**
@@ -1453,6 +1453,12 @@ app.post("/api/tips", async (req, res) => {
     if (!(tip.legs && tip.legs.length) && isFoulMarketName(String(tip.market)) && CUP_FOUL_LEAGUE_IDS.includes(Number(tip.leagueId))) {
       tip.watchOnly = true;
       tip.cupFoulsMoved = true;
+      tip.strongOfDay = undefined;
+      tip.keptForClients = undefined;
+    }
+    // 31. 12. 2026 (Michal): plusový handicap gólov klientom nikdy – vždy len do sledovaných.
+    if (!(tip.legs && tip.legs.length) && isGoalHcpPlus(tip.market, tip.selection)) {
+      tip.watchOnly = true;
       tip.strongOfDay = undefined;
       tip.keptForClients = undefined;
     }
@@ -3899,7 +3905,7 @@ const ADMIN_CLIENT_TIP_ALERTS = true;
 function clientAlertBets(bets: any[]): any[] {
   return bets.filter(
     (b) =>
-      !b.strictFail && !b.watchBand && !b.watchOnly && !b.h2hAgainst &&
+      !b.strictFail && !b.watchBand && !b.watchOnly && !b.h2hAgainst && !isGoalHcpPlus(b.market, b.selection) &&
       typeof b.probability === "number" && b.probability >= clientMinProb(b.market) && b.probability <= MAX_PROBABILITY &&
       (typeof b.odds === "number" && b.odds > 1 ? b.odds >= clientMinOdds(b.market, b.probability) : typeof b.minOdds === "number"),
   );
@@ -4314,7 +4320,10 @@ async function addAutoEntry(
   // 30. 11. 2026 (Michal): tip, ktorý pridá Michal, ostáva klientom (kurz pod 1,50 sa neuloží vôbec).
   const keep = CLIENT_TIP_STAYS && opts.michal === true && !extra.autoWatch && !extra.watchOnly;
   if (keep && odds < MIN_ODDS - 1e-9) return { status: 400, error: `Kurz ${String(odds).replace(".", ",")} je pod ${String(MIN_ODDS).replace(".", ",")} – taký tip klientom neukladám.` };
-  if (keep && reason) {
+  // 31. 12. 2026 (Michal): plusový handicap gólov klientom nikdy, ani keď ho pridá cez „+ Pridať“.
+  const hcpPlus = isGoalHcpPlus(tip.market, tip.selection);
+  if (hcpPlus) reason = "plusový handicap gólov – len sledovaný";
+  if (keep && reason && !hcpPlus) {
     tip.keptForClients = reason; reason = "";
     tip.strictFail = undefined; tip.h2hAgainst = undefined; tip.foulPossWatch = undefined; tip.watchBand = undefined;
   }

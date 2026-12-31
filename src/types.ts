@@ -87,6 +87,8 @@ export interface MarketPick {
   strictWouldFail?: boolean;
   /** Kontrola vzájomných zápasov (15. 11. 2026): vo väčšine z nich by tip neprešiel – len do sledovaných. */
   h2hAgainst?: string;
+  /** 31. 12. 2026: plusový handicap gólov – klientom nejde, len do sledovaných. */
+  hcpPlusWatch?: boolean;
   /** Tip zo skúšobného pásma 65 – 67 % (28. 10. 2026) – len sledovať. */
   watchBand?: boolean;
   /** Dôvod, prečo bol tip vyradený (len pri lowValueBets). */
