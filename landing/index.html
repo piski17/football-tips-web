@@ -389,7 +389,7 @@ html[data-page=vysledky] .vys-only{display:inline-flex;margin-left:auto;min-heig
     <div class="chart"><h3>Vývoj zisku</h3><svg id="chart" role="img" aria-label="Graf zisku tip po tipe"></svg><div class="tip" id="cTip" hidden></div></div>
   </div>
   <div class="split rv">
-    <div><h3>Podľa druhu stávky</h3><p class="hint">Ťuknutím zobrazíte len tieto tipy.</p><div id="bKind"></div></div>
+    <div><h3>Podľa druhu stávky</h3><p class="hint">Vyberte druh a zobrazia sa len jeho tipy.</p><div id="bKind"></div></div>
     <div id="bLgW"><h3>Podľa súťaže</h3><p class="hint">Zoradené podľa počtu tipov.</p><div class="lgs" id="bLg"></div></div>
   </div>
   <div id="zoznam" style="scroll-margin-top:90px">
@@ -554,7 +554,7 @@ const viewList = list => {
     return h + rowHtml(t, !byDay, i);
   }).join('');
 };
-const pickHtml = t => t ? `<b>${esc(t.match)}${t.score ? ' ' + esc(t.score) : ''}</b> · ${dayLabel(t.day)}${t.league ? ' · ' + esc(t.league) : ''}<br>${esc(t.bet)}${t.odds ? ' · kurz ' + fmt(t.odds, 2) : ''} · <span class="${cls(gain(t))}">${SI[t.status]} ${SN[t.status]}${t.odds && t.status !== 'void' ? ', ' + unit(gain(t)) : ''}</span>` : 'Každý štvorček je jeden tip. Ukážte alebo ťuknite naň a uvidíte zápas.';
+const pickHtml = t => t ? `<b>${esc(t.match)}${t.score ? ' ' + esc(t.score) : ''}</b> · ${dayLabel(t.day)}${t.league ? ' · ' + esc(t.league) : ''}<br>${esc(t.bet)}${t.odds ? ' · kurz ' + fmt(t.odds, 2) : ''} · <span class="${cls(gain(t))}">${SI[t.status]} ${SN[t.status]}${t.odds && t.status !== 'void' ? ', ' + unit(gain(t)) : ''}</span>` : 'Vyberte guličku a uvidíte zápas.';
 const viewMos = list => `<div class="mos">${list.map((t, i) => `<button type="button" class="${SC[t.status]}" style="--i:${i}" data-i="${i}" aria-pressed="false" aria-label="${esc(t.match + ', ' + t.bet + ', ' + SN[t.status])}">${SI[t.status]}</button>`).join('')}</div><div class="pick" id="pick" aria-live="polite">${pickHtml()}</div>`;
 const viewCal = list => {
   const ms = [...new Set(list.map(t => t.day.slice(0, 7)))].sort(); if (st.sort !== 'old') ms.reverse();
@@ -567,7 +567,7 @@ const viewCal = list => {
       c += s.n ? `<button type="button" style="--i:${d * 4}" data-d="${dk}" class="${cls(s.profit) === 'r' ? 'l' : cls(s.profit) ? '' : 'z'}" aria-label="${d}. ${m}., vyšlo ${s.won} z ${s.n}, ${unit(s.profit)}">${d}<small>${s.won}/${s.n}</small></button>` : `<span>${d}</span>`;
     }
     return `<div><h4>${cap(mName(k))} ${y}<span class="${cls(ms1.profit)}">${unit(ms1.profit)}</span></h4><div class="cg">${c}</div></div>`;
-  }).join('')}</div><p class="hint" style="margin-top:20px">Zelený deň skončil v zisku, červený v strate. Ťuknutím otvoríte zápasy toho dňa.</p>`;
+  }).join('')}</div><p class="hint" style="margin-top:20px">Zelené dni skončili v zisku, červené v strate. Vyberte deň a uvidíte jeho zápasy.</p>`;
 };
 
 /* graf zisku tip po tipe */
