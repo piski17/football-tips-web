@@ -55,7 +55,7 @@ section[id]{scroll-margin-top:60px}
 body{margin:0;background:var(--n0);color:var(--tx);font:400 17px/1.65 var(--t);overflow-x:clip;-webkit-font-smoothing:antialiased}
 b,strong{font-weight:600}a{color:inherit}p{margin:0}button,select,input,textarea{font:inherit;color:inherit}
 h1,h2,h3{font-family:var(--h);font-weight:500;color:var(--ink);margin:0;letter-spacing:-.02em;font-variant-numeric:lining-nums;text-wrap:balance}
-h2{font-size:clamp(44px,6vw,86px);line-height:.98}
+h2{font-size:clamp(36px,3.9vw,54px);line-height:1.06}
 h3{letter-spacing:-.005em;font-weight:600}
 .wrap{width:min(1200px,100% - 64px);margin-inline:auto;position:relative}
 .sec{padding:clamp(84px,10vw,150px) 0}
@@ -95,28 +95,27 @@ h3{letter-spacing:-.005em;font-weight:600}
 .luna i{pointer-events:none;position:absolute;height:17%;background:radial-gradient(closest-side,rgba(66,29,48,.96),rgba(66,29,48,.72) 45%,transparent);animation:cloud 26s ease-in-out infinite alternate}
 .luna i:nth-of-type(1){width:150%;left:-96%;top:76%}.luna i:nth-of-type(2){width:120%;left:66%;top:84%;height:13%;animation-duration:34s;animation-direction:alternate-reverse}
 @keyframes cloud{from{transform:translateX(-9%)}to{transform:translateX(16%)}}
-#uvod h1{font-size:clamp(46px,6.3vw,94px);line-height:.94;letter-spacing:-.03em;max-width:11.6em;margin:26px auto 0}
+#uvod h1{font-size:clamp(42px,5vw,72px);line-height:1;letter-spacing:-.025em;max-width:12em;margin:26px auto 0}
 #uvod .lead{font-size:clamp(17px,1.35vw,19px);max-width:37em;text-wrap:balance;margin:22px auto 0;color:#F3E3D8}
 .cta{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:30px}
 .scene{position:absolute;left:0;right:0;bottom:-1px;width:100%;height:clamp(230px,27vw,400px);z-index:-1}
 .scene .h1{fill:#8E3B3D}.scene .h2{fill:#4D2033}.scene .h3{fill:#17101B}
 .nums{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;padding-top:clamp(24px,4vw,56px)}
 .nums>div{padding:0 16px}.nums>div+div{border-left:1px solid var(--kline)}
-.nums b{display:block;font:500 clamp(56px,8.4vw,124px)/.9 var(--h);font-variant-numeric:lining-nums;letter-spacing:-.04em;color:var(--ink);white-space:nowrap}
-.nums span{display:block;margin-top:26px;font-size:16px;line-height:1.4;color:var(--mut)}
+.nums b{display:block;font:500 clamp(48px,5.6vw,80px)/.95 var(--h);font-variant-numeric:lining-nums;letter-spacing:-.04em;color:var(--ink);white-space:nowrap}
+.nums span{display:block;margin-top:14px;font-size:16px;line-height:1.4;color:var(--mut)}
 
 /* môj príbeh */
-#pribeh .big{font:500 clamp(31px,3.9vw,58px)/1.12 var(--h);letter-spacing:-.018em;color:var(--ink);max-width:22em;margin-top:clamp(34px,4vw,56px)}
-#pribeh .big span{color:#9A848C;transition:color .6s}#pribeh .big.in span{color:inherit;transition-delay:calc(var(--i)*38ms)}
-#pribeh .txt{max-width:36em;margin:34px 0 0 auto;font-size:18.5px}
-.path{list-style:none;padding:0;margin:clamp(70px,8vw,120px) 0 0;display:grid;grid-template-columns:repeat(3,1fr);gap:0 48px;position:relative}
+#pribeh .story{display:grid;grid-template-columns:1fr 1.25fr;gap:24px clamp(40px,6vw,90px);align-items:start}
+#pribeh .txt{max-width:36em;font-size:18px;line-height:1.7}#pribeh .txt p+p{margin-top:16px}
+.path{list-style:none;padding:0;margin:clamp(48px,5vw,76px) 0 0;display:grid;grid-template-columns:repeat(3,1fr);gap:0 48px;position:relative}
 .path>svg{position:absolute;left:0;top:0;width:100%;height:110px;overflow:visible}
 .path>svg path{fill:none;stroke:var(--gold2);stroke-width:1.2;vector-effect:non-scaling-stroke;stroke-dasharray:1}
 .path li{padding-top:136px;position:relative}
 .path .st{position:absolute;left:-15px;width:34px;height:34px;fill:var(--gold)}
 .path li:nth-of-type(1) .st{top:68px}.path li:nth-of-type(2) .st{top:10px}.path li:nth-of-type(3) .st{top:44px;left:-24px;width:52px;height:52px;fill:var(--ink)}
 .path time{color:var(--gold);font-size:16px}
-.path b{display:block;font:600 32px/1.1 var(--h);letter-spacing:-.01em;color:var(--ink);font-variant-numeric:lining-nums;margin:2px 0 10px}
+.path b{display:block;font:600 27px/1.15 var(--h);letter-spacing:-.01em;color:var(--ink);font-variant-numeric:lining-nums;margin:2px 0 10px}
 .path p{color:var(--mut);max-width:22em}
 
 /* bežiaci pás */
@@ -199,8 +198,8 @@ h3{letter-spacing:-.005em;font-weight:600}
 .filters select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%23FFC58C' stroke-width='1.6'%3E%3Cpath d='M1 1l5 5 5-5'/%3E%3C/svg%3E")}
 .filters option{background:#221726;color:#FFF1E2}
 .board{border-radius:26px;border:1px solid var(--kline)}
-.sumr>b{font:500 clamp(58px,6.4vw,94px)/.95 var(--h);font-variant-numeric:lining-nums;letter-spacing:-.04em}
-.split h3{font-size:36px}.lhead{border-bottom:1px solid var(--line2)}.lhead h3{font-size:clamp(36px,3.6vw,50px);line-height:1.1}
+.sumr>b{font:500 clamp(52px,5vw,72px)/.95 var(--h);font-variant-numeric:lining-nums;letter-spacing:-.04em}
+.split h3{font-size:29px}.lhead{border-bottom:1px solid var(--line2)}.lhead h3{font-size:clamp(29px,2.8vw,38px);line-height:1.1}
 .dh{border-color:var(--line2)}.dh b{font:600 26px/1.2 var(--h);font-variant-numeric:lining-nums}
 .ic.w,.cg button{color:#A9E5BD}.ic.l,.cg button.l{color:#FFB3A8}.cg button.z{color:var(--tx)}
 .cg span{color:#8F7C86}.cg button{border-radius:50%}
@@ -211,22 +210,22 @@ h3{letter-spacing:-.005em;font-weight:600}
 .chart .tip{background:var(--ink);color:#2A1420}
 
 /* model: tri fázy mesiaca */
-.moons{list-style:none;padding:0;margin:clamp(54px,6vw,88px) 0 0;display:grid;grid-template-columns:repeat(3,1fr);gap:48px}
+.moons{list-style:none;padding:0;margin:clamp(40px,4vw,60px) 0 0;display:grid;grid-template-columns:repeat(3,1fr);gap:48px}
 .moons svg{display:block;width:clamp(110px,13vw,170px);height:auto;margin-bottom:30px;overflow:visible}
-.moons b{display:block;font:600 34px/1.08 var(--h);letter-spacing:-.01em;color:var(--ink);margin-bottom:10px}
+.moons b{display:block;font:600 28px/1.15 var(--h);letter-spacing:-.01em;color:var(--ink);margin-bottom:10px}
 .moons p{color:var(--mut);max-width:23em}
 
 /* spolupráca: spln s cenou */
 #spolupraca{overflow-x:clip}
 .coop{isolation:isolate;display:grid;grid-template-columns:1.1fr .9fr;gap:clamp(40px,6vw,100px);align-items:center}
-.coop .intro{margin-top:28px;font-size:18.5px}
+.coop .intro{margin-top:20px;font-size:18px;max-width:34em}
 .coop ul{list-style:none;padding:0;margin:30px 0 0}
 .coop li{padding:16px 0 16px 34px;border-top:1px solid var(--kline);position:relative}
 .coop li svg{position:absolute;left:0;top:21px;width:16px;height:16px;fill:var(--gold)}
-.moon{aspect-ratio:1;width:min(100%,500px);margin:auto;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#2A1420;background:radial-gradient(circle at 13% 50%,rgba(203,120,84,.24) 0 6%,transparent 6.4%),radial-gradient(circle at 78% 64%,rgba(203,120,84,.2) 0 10%,transparent 10.4%),radial-gradient(circle at 66% 16%,rgba(203,120,84,.2) 0 4%,transparent 4.4%),radial-gradient(circle at 30% 80%,rgba(203,120,84,.18) 0 5%,transparent 5.4%),radial-gradient(circle at 36% 30%,#FFF1E2,#FFD9AE 55%,#F7B27C);position:relative}
+.moon{aspect-ratio:1;width:min(100%,430px);margin:auto;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#2A1420;background:radial-gradient(circle at 13% 50%,rgba(203,120,84,.24) 0 6%,transparent 6.4%),radial-gradient(circle at 78% 64%,rgba(203,120,84,.2) 0 10%,transparent 10.4%),radial-gradient(circle at 66% 16%,rgba(203,120,84,.2) 0 4%,transparent 4.4%),radial-gradient(circle at 30% 80%,rgba(203,120,84,.18) 0 5%,transparent 5.4%),radial-gradient(circle at 36% 30%,#FFF1E2,#FFD9AE 55%,#F7B27C);position:relative}
 .moon::before,.sun::before{content:"";position:absolute;inset:-45%;z-index:-1;border-radius:50%;background:radial-gradient(circle,rgba(255,205,145,.5) 36%,rgba(255,205,145,.17) 50%,transparent 70%);pointer-events:none}
-.moon .price{font:500 clamp(104px,12vw,176px)/.8 var(--h);font-variant-numeric:lining-nums;letter-spacing:-.05em;margin:6px 0 16px}
-.moon .per{font:600 32px/1.1 var(--h);font-variant-numeric:lining-nums}
+.moon .price{font:500 clamp(92px,9vw,132px)/.8 var(--h);font-variant-numeric:lining-nums;letter-spacing:-.05em;margin:6px 0 16px}
+.moon .per{font:600 28px/1.1 var(--h);font-variant-numeric:lining-nums}
 .moon small{font-size:16px;margin:4px 0 20px}
 .moon .btn{background:#2A1420;border-color:#2A1420;color:#FFF1E2}.moon .btn:hover{background:#5B2638;border-color:#5B2638}
 .fine{text-align:center;font-size:15px;color:var(--mut);max-width:30em;margin:30px auto 0}
@@ -234,10 +233,10 @@ h3{letter-spacing:-.005em;font-weight:600}
 /* kontakt a svitanie */
 #zapis{position:relative;overflow:hidden;isolation:isolate;padding-bottom:clamp(380px,42vw,620px);background:linear-gradient(180deg,#17101B 0,#241424 46%,#5B2638 66%,#C25C45 82%,#FFC58C 96%)}
 .contact{display:grid;grid-template-columns:1fr 1fr;gap:clamp(40px,6vw,90px);align-items:start}
-.contact h2{margin-bottom:22px}.contact .intro{max-width:30em;font-size:18.5px}.contact .cta{justify-content:flex-start}
+.contact h2{margin-bottom:22px}.contact .intro{max-width:30em;font-size:18px}.contact .cta{justify-content:flex-start}
 .links a{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:20px 0;border-bottom:1px solid var(--line2);text-decoration:none;transition:padding .3s}
 .links a:first-child{padding-top:4px}.links a:hover{padding-left:12px}
-.links b{font:600 30px/1.15 var(--h);letter-spacing:-.01em;color:var(--ink)}.links a:hover b{color:var(--gold)}
+.links b{font:600 18px/1.4 var(--t);color:var(--ink)}.links a:hover b{color:var(--gold)}
 .links span{font-size:15px;color:var(--mut)}
 .formp{margin-top:26px;border-radius:18px;background:var(--k);border:1px solid var(--line2)}
 .formp summary{cursor:pointer;padding:20px 24px;font-weight:600;color:var(--ink);list-style:none;display:flex;justify-content:space-between}
@@ -258,7 +257,7 @@ h3{letter-spacing:-.005em;font-weight:600}
 
 /* päta */
 footer{background:var(--n0);color:var(--mut);padding:30px 0 44px;font-size:15px}
-footer .big{font:500 clamp(40px,6.6vw,98px)/.96 var(--h);letter-spacing:-.03em;color:var(--ink);padding-bottom:44px;border-bottom:1px solid var(--kline)}footer .big .mono{display:none}
+footer .big{font:500 clamp(30px,3.2vw,44px)/1.1 var(--h);letter-spacing:-.03em;color:var(--ink);padding-bottom:30px;border-bottom:1px solid var(--kline)}footer .big .mono{display:none}
 footer .fb{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;padding-top:28px}
 .resp{display:flex;gap:16px;max-width:620px}
 .resp i{font-style:normal;flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;border:1px solid var(--gold);color:var(--gold);font-size:14.5px;font-weight:600}
@@ -267,7 +266,7 @@ footer nav{display:flex;flex-wrap:wrap;gap:6px 24px}footer nav a{text-decoration
 .mail-toast.show{opacity:1;translate:-50% 0}
 
 @media(max-width:1000px){
-  .rhead,.coop,.contact{grid-template-columns:1fr}
+  .rhead,.coop,.contact,#pribeh .story{grid-template-columns:1fr}
   .board{grid-template-columns:1fr}.sumr{border-right:0;border-bottom:1px solid var(--kline)}
   .filters{grid-template-columns:1fr 1fr}.filters .q{grid-column:1/-1}
   .split{grid-template-columns:1fr;gap:44px}.lgs{max-height:none}
@@ -288,8 +287,8 @@ footer nav{display:flex;flex-wrap:wrap;gap:6px 24px}footer nav a{text-decoration
   .dh{gap:8px;align-items:baseline;font-size:14.5px}.dh b{font-size:22px}.dh span{white-space:nowrap}
   .row{grid-template-columns:30px 1fr auto;gap:2px 12px}
   .row .ic{grid-row:1/3}.row .bt{grid-column:2;grid-row:2}.row .pr{display:none}.row .od{grid-column:3;grid-row:2;align-self:start;color:var(--mut);font-size:14px}.row .od small{display:none}.row .od::before{content:"kurz "}.row .u{grid-column:3;grid-row:1;align-self:start}
-  .moons{grid-template-columns:1fr;gap:38px}.moons li{display:grid;grid-template-columns:84px 1fr;gap:0 20px}.moons svg{width:84px;margin:4px 0 0;grid-row:1/3}.moons b{font-size:29px}
-  .fields{grid-template-columns:1fr}.links b{font-size:26px}
+  .moons{grid-template-columns:1fr;gap:38px}.moons li{display:grid;grid-template-columns:84px 1fr;gap:0 20px}.moons svg{width:84px;margin:4px 0 0;grid-row:1/3}.moons b{font-size:26px}
+  .fields{grid-template-columns:1fr}
 }
 /* ---------- animácie ---------- */
 #uvod h1 span{display:inline-block;animation:up 1s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(.2s + var(--i)*70ms)}
@@ -339,9 +338,9 @@ html[data-page=vysledky] .vys-only{display:inline-flex;margin-left:auto;min-heig
       <path id="lBk" fill="#FFC58C" fill-opacity=".2"/><path id="lW" fill="#FFF1E2"/><path id="lL" fill="#FF7468"/><circle r="100" fill="url(#lS)"/><circle r="100" fill="none" stroke="#FFE3C0" stroke-opacity=".7" stroke-width=".8"/><circle id="lOn" r="6.500" fill="none" stroke="#fff" stroke-width="1.2" visibility="hidden"/>
     </svg><i></i><i></i></div>
     <p class="lunaCap" id="lunaCap">&nbsp;</p>
-    <h1>Nie som programátor. A predsa som postavil vlastný futbalový model.</h1>
-    <p class="lead">Volám sa Michal a TipRadar je môj prvý projekt. Tip si zapíšem, len keď sa podľa čísel naozaj oplatí. Výsledky sú tu verejne, výhry aj prehry.</p>
-    <div class="cta"><a class="btn" href="#vysledky">Pozrieť všetky zápasy</a><a class="btn line" href="#pribeh">Môj príbeh</a></div>
+    <h1>Postavil som si vlastný futbalový model</h1>
+    <p class="lead">Volám sa Michal a nie som programátor. TipRadar je môj prvý projekt. Zápasy prepočíta model a výsledky nájdete tu, výhry aj prehry.</p>
+    <div class="cta"><a class="btn" href="#vysledky">Pozrieť výsledky</a><a class="btn line" href="#pribeh">Môj príbeh</a></div>
   </div>
   <svg class="scene" viewBox="0 0 1440 400" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path class="h1" d="M0 220C180 150 330 190 520 170S860 90 1060 140 1330 190 1440 130V400H0Z"/><g transform="translate(200 222) scale(0.9)" fill="#4D2033"><path d="M-2 0V-120H2V0Z"/><path d="M-17-138H17V-116H-17Z"/><path d="M-13-134h6v5h-6zM-3-134h6v5h-6zM7-134h6v5h-6zM-13-125h6v5h-6zM-3-125h6v5h-6zM7-125h6v5h-6z" fill="#FFE3B8"/></g><g transform="translate(390 226) scale(0.9)" fill="#4D2033"><path d="M-2 0V-120H2V0Z"/><path d="M-17-138H17V-116H-17Z"/><path d="M-13-134h6v5h-6zM-3-134h6v5h-6zM7-134h6v5h-6zM-13-125h6v5h-6zM-3-125h6v5h-6zM7-125h6v5h-6z" fill="#FFE3B8"/></g><path class="h2" d="M0 260C220 200 420 230 640 226S1000 190 1180 210 1360 240 1440 220V400H0Z"/><g transform="translate(640 287) scale(0.95)" fill="none" stroke="#17101B"><path d="M0 0V-58H130V0" stroke-width="5"/><path d="M0-58L22-46H152L130-58M152-46V-4M22-46V-4M13 -58L35 -46V-4M26 -58L48 -46V-4M39 -58L61 -46V-4M52 -58L74 -46V-4M65 -58L87 -46V-4M78 -58L100 -46V-4M91 -58L113 -46V-4M104 -58L126 -46V-4M117 -58L139 -46V-4M22 -36H152M22 -26H152M22 -16H152M22 -6H152" stroke-width="1.200"/></g><g transform="translate(1010 247)" fill="#17101B"><circle cx="1" cy="-80" r="8.500"/><path d="M-9-69C-4-73 7-73 11-68L14-38 9-37 7-54 7-34 11 0H4L0-30-6 0H-13L-9-36-8-54-13-38-17-40Z"/><circle cx="25" cy="-7" r="7.500"/></g><path class="h3" d="M0 330C260 296 480 292 720 286S1010 226 1160 258 1350 300 1440 286V400H0Z"/></svg>
 </section>
@@ -352,14 +351,18 @@ html[data-page=vysledky] .vys-only{display:inline-flex;margin-left:auto;min-heig
 </div>
 
 <section class="sec" id="pribeh"><div class="wrap">
-  <h2 class="rv">Futbal milujem. Pocitom už neverím.</h2>
-  <p class="big"><span style="--i:0">Chcel</span> <span style="--i:1">som</span> <span style="--i:2">vedieť,</span> <span style="--i:3">či</span> <span style="--i:4">sa</span> <span style="--i:5">dá</span> <span style="--i:6">futbal</span> <span style="--i:7">tipovať</span> <span style="--i:8">podľa</span> <span style="--i:9">čísel,</span> <span style="--i:10">tak</span> <span style="--i:11">som</span> <span style="--i:12">si</span> <span style="--i:13">model</span> <span style="--i:14">postavil</span> <span style="--i:15">sám.</span> <span style="--i:16">Nie</span> <span style="--i:17">som</span> <span style="--i:18">programátor</span> <span style="--i:19">ani</span> <span style="--i:20">matematik,</span> <span style="--i:21">a</span> <span style="--i:22">predsa</span> <span style="--i:23">som</span> <span style="--i:24">všetko</span> <span style="--i:25">poskladal</span> <span style="--i:26">od</span> <span style="--i:27">nápadu</span> <span style="--i:28">až</span> <span style="--i:29">po</span> <span style="--i:30">túto</span> <span style="--i:31">stránku.</span></p>
-  <p class="txt rv">Tipy dnes slúžia mne a ľuďom okolo mňa. Po zápase sa tip sám vyhodnotí a zapíše sem, aj keď nevyjde. A som na to hrdý.</p>
+  <div class="story rv">
+    <h2>Ako to začalo</h2>
+    <div class="txt">
+      <p>Futbal milujem a zaujímalo ma, či sa dá tipovať podľa čísel namiesto pocitu. Nie som programátor ani matematik, a tak som sa všetko učil za pochodu.</p>
+      <p>Dnes model používam ja aj ľudia okolo mňa. Po zápase sa tip sám vyhodnotí a výsledok sa zapíše sem, aj keď nevyjde.</p>
+    </div>
+  </div>
   <ol class="path">
     <svg viewBox="0 0 300 110" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M1 85L105 27 209 70"/></svg>
-    <li style="--i:0"><svg class="st" viewBox="-10 -10 20 20" aria-hidden="true"><path d="M0-10C1.200-2.400 2.400-1.200 10 0 2.400 1.200 1.200 2.400 0 10-1.200 2.400-2.400 1.200-10 0-2.400-1.200-1.200-2.400 0-10Z"/></svg><time>jeseň 2026</time><b>Nápad a prvé výpočty</b><p>Prvé verzie modelu. Za pochodu som sa učil, čo funguje a čo nie.</p></li>
-    <li style="--i:1"><svg class="st" viewBox="-10 -10 20 20" aria-hidden="true"><path d="M0-10C1.200-2.400 2.400-1.200 10 0 2.400 1.200 1.200 2.400 0 10-1.200 2.400-2.400 1.200-10 0-2.400-1.200-1.200-2.400 0-10Z"/></svg><time>10. 10. 2026</time><b>Prvý verejný tip</b><p>Od toho dňa zverejňujem výsledky, výhry aj prehry.</p></li>
-    <li style="--i:2"><svg class="st" viewBox="-10 -10 20 20" aria-hidden="true"><path d="M0-10C1.200-2.400 2.400-1.200 10 0 2.400 1.200 1.200 2.400 0 10-1.200 2.400-2.400 1.200-10 0-2.400-1.200-1.200-2.400 0-10Z"/></svg><time>dnes</time><b>15 súťaží, jasné pravidlá</b><p>Model ladím podľa toho, čo ukážu výsledky.</p></li>
+    <li style="--i:0"><svg class="st" viewBox="-10 -10 20 20" aria-hidden="true"><path d="M0-10C1.200-2.400 2.400-1.200 10 0 2.400 1.200 1.200 2.400 0 10-1.200 2.400-2.400 1.200-10 0-2.400-1.200-1.200-2.400 0-10Z"/></svg><time>jeseň 2026</time><b>Prvé výpočty</b><p>Skúšal som, čo funguje a čo nie.</p></li>
+    <li style="--i:1"><svg class="st" viewBox="-10 -10 20 20" aria-hidden="true"><path d="M0-10C1.200-2.400 2.400-1.200 10 0 2.400 1.200 1.200 2.400 0 10-1.200 2.400-2.400 1.200-10 0-2.400-1.200-1.200-2.400 0-10Z"/></svg><time>10. 10. 2026</time><b>Prvý verejný tip</b><p>Odvtedy sú výsledky verejné.</p></li>
+    <li style="--i:2"><svg class="st" viewBox="-10 -10 20 20" aria-hidden="true"><path d="M0-10C1.200-2.400 2.400-1.200 10 0 2.400 1.200 1.200 2.400 0 10-1.200 2.400-2.400 1.200-10 0-2.400-1.200-1.200-2.400 0-10Z"/></svg><time>dnes</time><b>15 súťaží</b><p>Model ladím podľa toho, čo ukážu výsledky.</p></li>
   </ol>
 </div></section>
 
@@ -367,8 +370,8 @@ html[data-page=vysledky] .vys-only{display:inline-flex;margin-left:auto;min-heig
 
 <section class="sec" id="vysledky"><div class="wrap">
   <div class="rhead">
-    <h2>Moje výsledky, zápas po zápase</h2>
-    <p class="intro">Vyberte si obdobie, súťaž alebo tím a všetky čísla sa prepočítajú. Jednotka (j.) je vklad na jeden tip.</p>
+    <h2>Výsledky</h2>
+    <p class="intro">Vyberte obdobie, súťaž alebo tím a čísla sa prepočítajú. Jednotka (j.) je vklad na jeden tip.</p>
   </div>
   <div class="chips" id="per" role="group" aria-label="Obdobie"></div>
   <div class="filters">
@@ -383,11 +386,11 @@ html[data-page=vysledky] .vys-only{display:inline-flex;margin-left:auto;min-heig
       <span id="sLab">Zisk za celé obdobie</span><b id="sTot">–</b><span id="sEur"></span>
       <dl><div><dt>Vyšlo</dt><dd id="sWon">–</dd></div><div><dt>Úspešnosť</dt><dd id="sRate">–</dd></div><div><dt>Priemerný kurz</dt><dd id="sOdds">–</dd></div><div><dt>Najdlhšia séria výhier</dt><dd id="sRun">–</dd></div></dl>
     </div>
-    <div class="chart"><h3>Ako zisk rástol, tip po tipe</h3><svg id="chart" role="img" aria-label="Graf zisku tip po tipe"></svg><div class="tip" id="cTip" hidden></div></div>
+    <div class="chart"><h3>Vývoj zisku</h3><svg id="chart" role="img" aria-label="Graf zisku tip po tipe"></svg><div class="tip" id="cTip" hidden></div></div>
   </div>
   <div class="split rv">
-    <div><h3>Podľa druhu stávky</h3><p class="hint">Pás ukazuje, koľko tipov vyšlo. Ťuknutím vyberiete.</p><div id="bKind"></div></div>
-    <div id="bLgW"><h3>Podľa súťaže</h3><p class="hint">Od súťaže s najviac tipmi.</p><div class="lgs" id="bLg"></div></div>
+    <div><h3>Podľa druhu stávky</h3><p class="hint">Ťuknutím zobrazíte len tieto tipy.</p><div id="bKind"></div></div>
+    <div id="bLgW"><h3>Podľa súťaže</h3><p class="hint">Zoradené podľa počtu tipov.</p><div class="lgs" id="bLg"></div></div>
   </div>
   <div id="zoznam" style="scroll-margin-top:90px">
     <div class="lhead"><h3 id="lTitle">Zápasy</h3><button class="clear" id="clear" type="button" hidden>Zrušiť výber</button>
@@ -395,38 +398,38 @@ html[data-page=vysledky] .vys-only{display:inline-flex;margin-left:auto;min-heig
     <div id="out"><div class="empty">Načítavam výsledky…</div></div>
     <button class="btn more" id="more" type="button" hidden></button>
   </div>
-  <p class="note">Zobrazené sú tipy na druhy stávok a súťaže, ktoré dnes tipujem. Tipy na tie, ktoré som medzičasom vyradil, sa do čísel nerátajú. Minulé výsledky nie sú zárukou budúcich.</p>
+  <p class="note">Rátajú sa len druhy stávok a súťaže, ktoré tipujem dnes. Tipy na vyradené sa do čísel nerátajú. Minulé výsledky nie sú zárukou budúcich.</p>
 </div></section>
 
 <section class="sec" id="ako" style="padding-top:0"><div class="wrap">
-  <h2 class="rv">Čísla namiesto pocitu, pravidlá namiesto sympatií</h2>
+  <h2 class="rv">Ako model funguje</h2>
   <ol class="moons">
-    <li class="rv"><svg viewBox="0 0 120 120" aria-hidden="true"><defs><clipPath id="mc1"><circle cx="60" cy="60" r="56"/></clipPath><radialGradient id="mg1" cx=".36" cy=".32" r=".8"><stop offset="0" stop-color="#FFF1E2"/><stop offset="1" stop-color="#F7B27C"/></radialGradient></defs><circle cx="60" cy="60" r="56" fill="url(#mg1)"/><g clip-path="url(#mc1)"><circle class="sh" cx="60" cy="60" r="57" fill="#2C1F30" style="transform:translateX(18px)"/></g><circle cx="60" cy="60" r="56" fill="none" stroke="#574158"/></svg><b>Prepočíta zápasy</b><p>Každý deň prejde zápasy v 15 súťažiach a vypočíta vlastnú šancu na góly, rohy, karty, fauly aj strely.</p></li>
-    <li class="rv" style="--d:.15s"><svg viewBox="0 0 120 120" aria-hidden="true"><defs><clipPath id="mc2"><circle cx="60" cy="60" r="56"/></clipPath><radialGradient id="mg2" cx=".36" cy=".32" r=".8"><stop offset="0" stop-color="#FFF1E2"/><stop offset="1" stop-color="#F7B27C"/></radialGradient></defs><circle cx="60" cy="60" r="56" fill="url(#mg2)"/><g clip-path="url(#mc2)"><circle class="sh" cx="60" cy="60" r="57" fill="#2C1F30" style="transform:translateX(60px)"/></g><circle cx="60" cy="60" r="56" fill="none" stroke="#574158"/></svg><b>Porovná so stávkovkou</b><p>Tip prejde, len keď je šanca dosť vysoká a stávková kancelária platí viac, než by mala. Kurz musí byť aspoň 1,50.</p></li>
-    <li class="rv" style="--d:.3s"><svg viewBox="0 0 120 120" aria-hidden="true"><defs><clipPath id="mc3"><circle cx="60" cy="60" r="56"/></clipPath><radialGradient id="mg3" cx=".36" cy=".32" r=".8"><stop offset="0" stop-color="#FFF1E2"/><stop offset="1" stop-color="#F7B27C"/></radialGradient></defs><circle cx="60" cy="60" r="56" fill="url(#mg3)"/><g clip-path="url(#mc3)"><circle class="sh" cx="60" cy="60" r="57" fill="#2C1F30" style="transform:translateX(122px)"/></g><circle cx="60" cy="60" r="56" fill="none" stroke="#574158"/></svg><b>Výsledok sa zapíše sám</b><p>Po zápase sa tip vyhodnotí a pribudne do výsledkov, či vyšiel, alebo nie.</p></li>
+    <li class="rv"><svg viewBox="0 0 120 120" aria-hidden="true"><defs><clipPath id="mc1"><circle cx="60" cy="60" r="56"/></clipPath><radialGradient id="mg1" cx=".36" cy=".32" r=".8"><stop offset="0" stop-color="#FFF1E2"/><stop offset="1" stop-color="#F7B27C"/></radialGradient></defs><circle cx="60" cy="60" r="56" fill="url(#mg1)"/><g clip-path="url(#mc1)"><circle class="sh" cx="60" cy="60" r="57" fill="#2C1F30" style="transform:translateX(18px)"/></g><circle cx="60" cy="60" r="56" fill="none" stroke="#574158"/></svg><b>Prepočíta zápasy</b><p>Každý deň prejde 15 súťaží a odhadne šance na góly, rohy, karty, fauly aj strely.</p></li>
+    <li class="rv" style="--d:.15s"><svg viewBox="0 0 120 120" aria-hidden="true"><defs><clipPath id="mc2"><circle cx="60" cy="60" r="56"/></clipPath><radialGradient id="mg2" cx=".36" cy=".32" r=".8"><stop offset="0" stop-color="#FFF1E2"/><stop offset="1" stop-color="#F7B27C"/></radialGradient></defs><circle cx="60" cy="60" r="56" fill="url(#mg2)"/><g clip-path="url(#mc2)"><circle class="sh" cx="60" cy="60" r="57" fill="#2C1F30" style="transform:translateX(60px)"/></g><circle cx="60" cy="60" r="56" fill="none" stroke="#574158"/></svg><b>Porovná kurzy</b><p>Tip prejde, len keď má vysokú šancu a výhodný kurz, vždy aspoň 1,50.</p></li>
+    <li class="rv" style="--d:.3s"><svg viewBox="0 0 120 120" aria-hidden="true"><defs><clipPath id="mc3"><circle cx="60" cy="60" r="56"/></clipPath><radialGradient id="mg3" cx=".36" cy=".32" r=".8"><stop offset="0" stop-color="#FFF1E2"/><stop offset="1" stop-color="#F7B27C"/></radialGradient></defs><circle cx="60" cy="60" r="56" fill="url(#mg3)"/><g clip-path="url(#mc3)"><circle class="sh" cx="60" cy="60" r="57" fill="#2C1F30" style="transform:translateX(122px)"/></g><circle cx="60" cy="60" r="56" fill="none" stroke="#574158"/></svg><b>Zapíše výsledok</b><p>Po zápase tip vyhodnotí a pridá ho medzi výsledky.</p></li>
   </ol>
 </div></section>
 
 <section class="sec" id="spolupraca" style="padding-top:0"><div class="wrap coop">
   <div class="rv">
-    <h2>Poďme do toho spolu</h2>
-    <p class="intro">Model som nestaval na predaj. Staval som ho pre seba, lebo ma bavilo hľadať v číslach to, čo stávkovky prehliadnu. Ak vás zaujal tak ako mňa, rád sa o tipy podelím. Nie s davom, ale s pár ľuďmi, s ktorými si môžem normálne napísať.</p>
+    <h2>Spolupráca</h2>
+    <p class="intro">Model som staval pre seba, nie na predaj. Ak vás zaujal, rád sa o tipy podelím s pár ľuďmi, s ktorými si môžem normálne napísať.</p>
     <ul>
-      <li><svg viewBox="-10 -10 20 20" aria-hidden="true"><path d="M0-10C1.200-2.400 2.400-1.200 10 0 2.400 1.200 1.200 2.400 0 10-1.200 2.400-2.400 1.200-10 0-2.400-1.200-1.200-2.400 0-10Z"/></svg>Dostanete 50 tipov, presne tie, ktoré hrám aj ja a ktoré vidíte tu vo výsledkoch.</li>
-      <li><svg viewBox="-10 -10 20 20" aria-hidden="true"><path d="M0-10C1.200-2.400 2.400-1.200 10 0 2.400 1.200 1.200 2.400 0 10-1.200 2.400-2.400 1.200-10 0-2.400-1.200-1.200-2.400 0-10Z"/></svg>Každý tip vám pošlem sám, keď sú známe zostavy, asi hodinu pred výkopom. Napíšem aj kurz, od ktorého sa ho oplatí hrať.</li>
-      <li><svg viewBox="-10 -10 20 20" aria-hidden="true"><path d="M0-10C1.200-2.400 2.400-1.200 10 0 2.400 1.200 1.200 2.400 0 10-1.200 2.400-2.400 1.200-10 0-2.400-1.200-1.200-2.400 0-10Z"/></svg>Keď niečo nebude jasné, napíšete priamo mne. Žiadna podpora, žiadny bot, len ja.</li>
-      <li><svg viewBox="-10 -10 20 20" aria-hidden="true"><path d="M0-10C1.200-2.400 2.400-1.200 10 0 2.400 1.200 1.200 2.400 0 10-1.200 2.400-2.400 1.200-10 0-2.400-1.200-1.200-2.400 0-10Z"/></svg>Platíte raz. Nič sa samo nepredlžuje a pokračovať budete, len ak budete chcieť.</li>
+      <li><svg viewBox="-10 -10 20 20" aria-hidden="true"><path d="M0-10C1.200-2.400 2.400-1.200 10 0 2.400 1.200 1.200 2.400 0 10-1.200 2.400-2.400 1.200-10 0-2.400-1.200-1.200-2.400 0-10Z"/></svg>Dostanete 50 tipov, tie isté, ktoré hrám aj ja.</li>
+      <li><svg viewBox="-10 -10 20 20" aria-hidden="true"><path d="M0-10C1.200-2.400 2.400-1.200 10 0 2.400 1.200 1.200 2.400 0 10-1.200 2.400-2.400 1.200-10 0-2.400-1.200-1.200-2.400 0-10Z"/></svg>Tip pošlem asi hodinu pred výkopom aj s kurzom, od ktorého sa oplatí.</li>
+      <li><svg viewBox="-10 -10 20 20" aria-hidden="true"><path d="M0-10C1.200-2.400 2.400-1.200 10 0 2.400 1.200 1.200 2.400 0 10-1.200 2.400-2.400 1.200-10 0-2.400-1.200-1.200-2.400 0-10Z"/></svg>Keď niečo nebude jasné, napíšete priamo mne.</li>
+      <li><svg viewBox="-10 -10 20 20" aria-hidden="true"><path d="M0-10C1.200-2.400 2.400-1.200 10 0 2.400 1.200 1.200 2.400 0 10-1.200 2.400-2.400 1.200-10 0-2.400-1.200-1.200-2.400 0-10Z"/></svg>Platíte raz a nič sa samo nepredlžuje.</li>
     </ul>
   </div>
   <div class="rv" style="--d:.15s"><div class="moon"><div class="price">75 €</div><div class="per">za 50 tipov</div><small>jednorazovo, 1,50 € za tip</small><a class="btn" href="#zapis" id="coopBtn">Mám záujem</a></div>
-  <p class="fine">Napíšte mi pár slov o sebe a dohodneme sa. Tipy vám budem posielať, kým neminiete všetkých 50.</p></div>
+  <p class="fine">Napíšte mi pár slov o sebe a dohodneme sa.</p></div>
 </div></section>
 
 <section class="sec" id="zapis"><div class="wrap">
   <div class="contact">
     <div>
       <h2>Napíšte mi</h2>
-      <p class="intro">Zaujíma vás model, spolupráca alebo len chcete pokecať o futbale? Odpovedám osobne, väčšinou ešte v ten deň.</p>
+      <p class="intro">O modeli, spolupráci alebo len tak o futbale. Odpovedám osobne, väčšinou ešte v ten deň.</p>
       <div class="cta"><a class="btn" href="https://t.me/im_mishko" target="_blank" rel="noopener">Napísať na Telegram</a></div>
     </div>
     <div>
@@ -455,7 +458,7 @@ html[data-page=vysledky] .vys-only{display:inline-flex;margin-left:auto;min-heig
 </section>
 </main>
 <footer><div class="wrap">
-  <div class="big"><span>Futbal podľa čísel, nie podľa pocitu.</span><span class="mono" aria-hidden="true">MP</span></div>
+  <div class="big"><span>Futbal podľa čísel</span><span class="mono" aria-hidden="true">MP</span></div>
   <div class="fb">
     <div class="resp"><i>18+</i><p>Len pre plnoletých. Hrajte zodpovedne a len za peniaze, ktorých stratu si môžete dovoliť. Pomoc nájdete na <a href="https://www.urhh.sk" target="_blank" rel="noopener">urhh.sk</a>.</p></div>
     <nav aria-label="Päta"><a href="/ochrana-udajov">Ochrana údajov</a><a href="mailto:info@tipradar.eu">info@tipradar.eu</a></nav>
@@ -479,7 +482,7 @@ document.querySelectorAll('.top nav a').forEach(a => a.addEventListener('click',
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 document.documentElement.classList.add('js');
 const seen = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); seen.unobserve(e.target); } }), { rootMargin: '0px 0px -10% 0px' });
-document.querySelectorAll('.rv,.path,#pribeh .big').forEach(el => seen.observe(el));
+document.querySelectorAll('.rv,.path').forEach(el => seen.observe(el));
 { const h = $('#uvod h1'); h.innerHTML = h.textContent.split(' ').map((w, i) => `<span style="--i:${i}">${w}</span>`).join(' ').replace(/\.<\/span> /, '.</span><br>'); }
 /* číslo plynulo dobehne na novú hodnotu (na konci je vždy presná hodnota) */
 const count = (el, to, f, ms = 1100) => {
@@ -676,7 +679,7 @@ let fillBall;
   let vis = false, last = 0, turn = 0, hold = 0;
   const frame = t => { draw(turn); sky(t); };
   const run = t => { if (!vis) return; if (t - last > 32) { if (on < 0) turn += Math.min(t - last, 60); last = t; frame(t); } requestAnimationFrame(run); };
-  const base = () => { on = -1; $('#lOn').setAttribute('visibility', 'hidden'); const won = tips.filter(t => t.status === 'won').length; cap.textContent = tips.length ? `Každá hviezda v lopte je jeden môj tip. ${won} svetlých vyšlo, červené nie.` : ''; if (calm) frame(0); };
+  const base = () => { on = -1; $('#lOn').setAttribute('visibility', 'hidden'); const won = tips.filter(t => t.status === 'won').length; cap.textContent = tips.length ? `Každá hviezda je jeden tip. ${won} svetlých vyšlo, červené nie.` : ''; if (calm) frame(0); };
   const show = e => {
     const b = svg.getBoundingClientRect(), mx = (e.clientX - b.left) / b.width * 220 - 110, my = (e.clientY - b.top) / b.height * 220 - 110;
     let best = -1, bd = 14; seen.forEach(q => { const d = Math.hypot(q[0] - mx, q[1] - my); if (d < bd) { bd = d; best = q[2]; } });
