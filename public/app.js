@@ -413,6 +413,25 @@ function promptModal(label, value = "") {
 }
 
 /**
+ * 31. 12. 2026 (Michal: „nech iba ja môžem pridávať tipy“): každý tip klientom treba potvrdiť v okienku.
+ * Server tip klientom bez potvrdenia (clientConfirmed) neuloží. `items`: { homeTeam, awayTeam, market, selection, odds, own }.
+ */
+function confirmClientSave(items) {
+  const row = (t) => `<li><b>${escapeHtml(translateTeamName(t.homeTeam))} – ${escapeHtml(translateTeamName(t.awayTeam))}</b><br>${escapeHtml(t.market)}: ${escapeHtml(translateNamesInText(String(t.selection), t.homeTeam, t.awayTeam))}<br><span class="${t.own ? "muted" : "loss"} small">kurz ${fmtOdds(t.odds)} ${t.own ? "(zadaný tebou)" : "(z API – vlastný kurz si nezadal)"}</span></li>`;
+  return new Promise((resolve) => {
+    const m = openModal(`
+      <h3 class="modal-title-sm">${items.length === 1 ? "Uložiť tento tip klientom?" : `Uložiť klientom ${plural(items.length, "tip", "tipy", "tipov")}?`}</h3>
+      <ul style="list-style:none;padding:0;margin:12px 0;display:grid;gap:12px;max-height:50vh;overflow:auto">${items.map(row).join("")}</ul>
+      <div class="modal-actions">
+        <button type="button" class="btn ghost" data-cancel>Zrušiť</button>
+        <button type="button" class="btn" data-ok>Áno, uložiť klientom</button>
+      </div>`, { cls: "modal-sm", onClose: (v) => resolve(v === true) });
+    m.el.querySelector("[data-ok]").onclick = () => m.close(true);
+    m.el.querySelector("[data-cancel]").onclick = () => m.close(false);
+  });
+}
+
+/**
  * Pri každom uložení tipu sa appka spýta na kurz stávkovky (Fortuna, Tipsport,
  * Niké – v API nie sú). Predvyplnený je kurz z API, ak je. Vráti kurz,
  * alebo null = tip neukladať (zrušené alebo kurz pod minimom).
@@ -1208,8 +1227,9 @@ async function addAutoTip(t, typedOdds) {
     odds = parseOddsInput(raw);
     if (odds == null || odds > 20) { showToast("Neplatný kurz – tip sa nepridal."); return false; }
   }
+  if (!(await confirmClientSave([{ ...t, odds: odds ?? t.odds, own: odds != null }]))) return false;
   try {
-    const r = await postJson(`/api/auto-tips/${encodeURIComponent(t.id)}/add`, odds != null ? { odds } : {});
+    const r = await postJson(`/api/auto-tips/${encodeURIComponent(t.id)}/add`, { ...(odds != null ? { odds } : {}), clientConfirmed: true });
     autoSavedKeys.add(t.id);
     showToast(r.watchOnly ? `✓ Pridané medzi sledované tipy (${r.reason || "nespĺňa pravidlá"})` : `✓ Pridané do Histórie tipov${r.lateAdd ? " · doplnené po výkope" : ""}`);
     return true;
@@ -1283,9 +1303,10 @@ function wireSaveTipButtons(r, root) {
       if (realOdds == null) return;
       // 5. 11. 2026 (Michal): po výkope sa tip z analýzy pridá ako zabudnutý – len do sledovaných.
       const tip = buildTip(r, bet, realOdds, late ? { lateAdd: true } : {});
+      if (!tip.watchOnly && !(await confirmClientSave([{ ...tip, own: api == null }]))) return;
       btn.disabled = true;
       try {
-        const saved = await postJson("/api/tips", tip);
+        const saved = await postJson("/api/tips", { ...tip, clientConfirmed: true });
         if (saved && saved.sameTypeMoved) { tip.watchOnly = true; tip.sameTypeMoved = true; }
         btn.textContent = "✓ Uložené";
         btn.dataset.saved = "1";
@@ -1774,9 +1795,10 @@ function renderCalcRows(out, r, market, rows, onSaved, opts = {}) {
         ...(opts.tipExtra || {}),
         ...(x.bookLine ? { bookLine: true } : {}),
       };
+      if (!tip.watchOnly && !(await confirmClientSave([{ ...tip, own: true }]))) return;
       b.disabled = true;
       try {
-        const saved = await postJson("/api/tips", tip);
+        const saved = await postJson("/api/tips", { ...tip, clientConfirmed: true });
         if (saved && saved.sameTypeMoved) { tip.watchOnly = true; tip.sameTypeMoved = true; }
         if (saved && saved.watchOnly) tip.watchOnly = true;
         b.textContent = saved && saved.watchOnly ? "✓ Uložené do sledovaných" : "✓ Uložené";
@@ -2253,13 +2275,14 @@ async function renderDayLateTips(box, opts = {}) {
   if (bulk) bulk.onclick = async () => {
     const todo = clientList.filter((t) => !autoInHistory(t) && oddOf(t) != null && oddOf(t) >= minOddsFor(t) - 1e-9);
     if (!todo.length) return;
+    if (!(await confirmClientSave(todo.map((t) => ({ ...t, odds: oddOf(t), own: !!typedOf(t.id) }))))) return;
     bulk.disabled = true;
     let ok = 0, watch = 0, errs = 0;
     for (const t of todo) {
       bulk.textContent = `Pridávam… ${ok + watch + errs + 1} / ${todo.length}`;
       const typed = typedOf(t.id);
       try {
-        const r = await postJson(`/api/auto-tips/${encodeURIComponent(t.id)}/add`, typed ? { odds: typed.odd } : {});
+        const r = await postJson(`/api/auto-tips/${encodeURIComponent(t.id)}/add`, { ...(typed ? { odds: typed.odd } : {}), clientConfirmed: true });
         autoSavedKeys.add(t.id);
         markSaved(t.id);
         if (r.watchOnly) watch++; else ok++;
@@ -2547,14 +2570,16 @@ function renderDayTipsViewMain() {
       });
     });
   });
-  const saveOne = async (idx, realOdds) => {
+  // null = Michal uloženie klientom nepotvrdil. Pri „Uložiť všetky“ (confirmed) je potvrdenie jedno, spoločné.
+  const saveOne = async (idx, realOdds, confirmed = false, own = true) => {
     const { r, bet } = dayTips.items[idx];
     // Kandidát na ⭐ Silný tip dňa si značku nesie do Histórie tipov (server nechá max. 1 za deň).
     const tip = buildTip(r, bet, realOdds, {
       ...(idx === strongIdx ? { strongOfDay: true } : {}),
       ...(dayTipBest[idx] && parseOddsInput(dayTipOdds[idx]) === realOdds ? { bookmaker: dayTipBest[idx] } : {}),
     });
-    const saved = await postJson("/api/tips", tip);
+    if (!confirmed && !tip.watchOnly && !(await confirmClientSave([{ ...tip, own }]))) return null;
+    const saved = await postJson("/api/tips", { ...tip, clientConfirmed: true });
     if (saved && saved.sameTypeMoved) { tip.watchOnly = true; tip.sameTypeMoved = true; }
     dayTipSaved.add(idx);
     return tip;
@@ -2572,7 +2597,8 @@ function renderDayTipsViewMain() {
       if (realOdds == null) return;
       btn.disabled = true;
       try {
-        const tip = await saveOne(idx, realOdds);
+        const tip = await saveOne(idx, realOdds, false, !st.ok || parseOddsInput(dayTipOdds[idx]) != null);
+        if (!tip) { btn.disabled = false; return; }
         btn.textContent = "✓ Uložené";
         dayTipsPaneEl.querySelectorAll(`[data-odds="${idx}"]`).forEach((inp) => { inp.disabled = true; });
         refreshOdds();
@@ -2590,12 +2616,14 @@ function renderDayTipsViewMain() {
     if (!todo.length) return;
     const high = todo.filter((i) => highValuePct(dayTips.items[i].bet, oddsState(i).odd) != null);
     if (false && high.length && !window.confirm(`Skontroluj kurz – ${plural(high.length, "tip má", "tipy majú", "tipov má")} kurz oveľa vyšší ako u ostatných stávkoviek. Nie je to preklep?\n\nUložiť všetky aj tak?`)) return;
+    const toClients = todo.filter((i) => !dayTips.items[i].bet.watchBand && !dayTips.items[i].bet.h2hAgainst);
+    if (toClients.length && !(await confirmClientSave(toClients.map((i) => { const { r, bet } = dayTips.items[i]; return { homeTeam: r.fixture.homeTeam.name, awayTeam: r.fixture.awayTeam.name, market: bet.market, selection: bet.selection, odds: oddsState(i).odd, own: true }; })))) return;
     bulk.disabled = true;
     let saved = 0, sent = 0, errs = 0;
     for (const i of todo) {
       bulk.textContent = `Ukladám… ${saved + errs + 1} / ${todo.length}`;
       try {
-        const tip = await saveOne(i, Math.round(oddsState(i).odd * 100) / 100);
+        const tip = await saveOne(i, Math.round(oddsState(i).odd * 100) / 100, true);
         saved++;
         if (target && !isWatchTip(tip) && !tip.sameTypeMoved) { try { await postJson(`/api/tips/${tip.id}/telegram`, { target }); sent++; } catch { errs++; } }
       } catch { errs++; }
@@ -4101,7 +4129,7 @@ function openManualTip() {
     if (!(probInput > 0 && probInput <= 100)) tip.probabilityEstimated = true;
     q("save").disabled = true;
     try {
-      await postJson("/api/tips", tip);
+      await postJson("/api/tips", { ...tip, clientConfirmed: true }); // ručný formulár – vypĺňa ho Michal sám
       manualLastDate = date;
       msg(`✓ Uložené${tip.watchOnly ? " medzi sledované" : " do štatistík"}: ${home} – ${away}, ${tip.market}: ${selection}. Môžeš pridať ďalší tip.`, true);
       ["home", "away", "selection", "odds", "prob"].forEach((k) => { q(k).value = ""; });

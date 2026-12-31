@@ -1317,11 +1317,19 @@ async function applySameTypeRule(tip: SavedTip): Promise<boolean> {
   return true;
 }
 
+const CLIENT_CONFIRM_MESSAGE = "Tip pre klientov treba potvrdiť – obnov stránku a ulož ho znova.";
 app.post("/api/tips", async (req, res) => {
   try {
     const tip: SavedTip = req.body;
     // 30. 11. 2026: Michal tip ukladá do sledovaných sám (zaškrtnutie / skupina Do sledovaných) – inak ide klientom.
     const askedWatch = tip.watchOnly === true;
+    // 31. 12. 2026 (Michal: „nech iba ja môžem pridávať tipy“): klientom len po potvrdení v okienku appky.
+    const clientConfirmed = (tip as any).clientConfirmed === true;
+    delete (tip as any).clientConfirmed;
+    if (!askedWatch && !clientConfirmed) {
+      res.status(400).json({ error: CLIENT_CONFIRM_MESSAGE });
+      return;
+    }
     // Ručne doplnený odohraný tip (už s výsledkom) smie mať dátum v minulosti.
     const isManualResult = tip.manualEntry === true && ["won", "lost", "void"].includes(tip.status);
     // 5. 11. 2026 (Michal): zabudnutý tip k začatému/odohranému zápasu sa dá pridať aj priamo z analýzy
@@ -4127,6 +4135,10 @@ app.get("/api/auto-tips", async (req, res) => {
  */
 app.post("/api/auto-tips/:id/add", async (req, res) => {
   try {
+    if (req.body?.clientConfirmed !== true) {
+      res.status(400).json({ error: CLIENT_CONFIRM_MESSAGE });
+      return;
+    }
     const entry = (await listAuto()).find((e) => e.id === req.params.id);
     if (!entry) {
       res.status(404).json({ error: "Tip sa v automatických tipoch nenašiel." });
