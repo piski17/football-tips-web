@@ -421,7 +421,7 @@ html[data-page=vysledky] .vys-only{display:inline-flex;margin-left:auto;min-heig
       <li><svg viewBox="-10 -10 20 20" aria-hidden="true"><path d="M0-10C1.200-2.400 2.400-1.200 10 0 2.400 1.200 1.200 2.400 0 10-1.200 2.400-2.400 1.200-10 0-2.400-1.200-1.200-2.400 0-10Z"/></svg>Platíte raz a nič sa samo nepredlžuje.</li>
     </ul>
   </div>
-  <div class="rv" style="--d:.15s"><div class="moon"><div class="price">75 €</div><div class="per">za 50 tipov</div><small>jednorazovo, 1,50 € za tip</small><a class="btn" href="#zapis" id="coopBtn">Mám záujem</a></div>
+  <div class="rv" style="--d:.15s"><div class="moon"><div class="price">100 €</div><div class="per">za 50 tipov</div><small>jednorazovo, 2 € za tip</small><a class="btn" href="#zapis" id="coopBtn">Mám záujem</a></div>
   <p class="fine">Napíšte mi pár slov o sebe a dohodneme sa.</p></div>
 </div></section>
 
@@ -732,8 +732,8 @@ document.querySelectorAll('main section[id]').forEach(s => io.observe(s));
 const form = $('#joinForm');
 /* menu dostane pozadie po posunutí */
 const onSc = () => top.classList.toggle('scrolled', scrollY > 30); addEventListener('scroll', onSc, { passive: true }); onSc();
-/* Spolupráca → otvorí formulár s pripraveným textom (17. 12. 2026: 50 tipov za 75 € jednorazovo) */
-$('#coopBtn').addEventListener('click', () => { $('#formWrap').open = true; form.plan.value = 'spolupraca'; if (!form.note.value) form.note.value = 'Ahoj Michal, zaujal ma tvoj model a mám záujem o spoluprácu – 50 tipov za 75 €.'; setTimeout(() => form.name.focus({ preventScroll: true }), 600); });
+/* Spolupráca → otvorí formulár s pripraveným textom (17. 12. 2026: 50 tipov za 75 €, 31. 12. 2026 za 100 € jednorazovo) */
+$('#coopBtn').addEventListener('click', () => { $('#formWrap').open = true; form.plan.value = 'spolupraca'; if (!form.note.value) form.note.value = 'Ahoj Michal, zaujal ma tvoj model a mám záujem o spoluprácu – 50 tipov za 100 €.'; setTimeout(() => form.name.focus({ preventScroll: true }), 600); });
 try { if (new URLSearchParams(location.search).get('kurz') === '1') { $('#formWrap').open = true; form.plan.value = 'kurz'; form.note.value = 'Mám záujem o kurz stávkovania. Pošlite mi, prosím, platobné údaje.'; } } catch (_) {}
 form.addEventListener('submit', e => {
   e.preventDefault();
