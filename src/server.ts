@@ -1826,7 +1826,7 @@ app.get("/api/public/track-record", async (_req, res) => {
       .map(([day, list]) => {
         const sm = summarize(list);
         // tipy dňa pre okienko pri prechode myšou (len vyhodnotené, nič čakajúce)
-        const dayTips = list.map((t) => {
+        const dayTips = [...list].sort((a, b) => tipKickMs(a) - tipKickMs(b)).map((t) => {
           const isTicket = Array.isArray(t.legs) && t.legs.length > 0;
           return {
             match: isTicket
@@ -1840,6 +1840,9 @@ app.get("/api/public/track-record", async (_req, res) => {
             probability: typeof t.probability === "number" ? Math.round(t.probability * 10) / 10 : null,
             score: !isTicket && typeof t.actualHomeGoals === "number" && typeof t.actualAwayGoals === "number" ? `${t.actualHomeGoals}:${t.actualAwayGoals}` : null,
             status: t.status,
+            // 31. 12. 2026: web zobrazuje všetky zápasy naraz s filtrami – súťaž a čas výkopu pri každom tipe
+            league: isTicket ? null : t.leagueName ?? null,
+            time: tipKickMs(t) ? timeSk(new Date(tipKickMs(t))) : "",
           };
         });
         return { day, won: sm.won, total: sm.totalResolved, profit: sm.profit, tips: dayTips };
