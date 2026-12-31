@@ -218,12 +218,14 @@ h3{letter-spacing:-.005em;font-weight:600}
 .moons p{color:var(--mut);max-width:23em}
 
 /* spolupráca: spln s cenou */
-.coop{display:grid;grid-template-columns:1.1fr .9fr;gap:clamp(40px,6vw,100px);align-items:center}
+#spolupraca{overflow-x:clip}
+.coop{isolation:isolate;display:grid;grid-template-columns:1.1fr .9fr;gap:clamp(40px,6vw,100px);align-items:center}
 .coop .intro{margin-top:28px;font-size:18.5px}
 .coop ul{list-style:none;padding:0;margin:30px 0 0}
 .coop li{padding:16px 0 16px 34px;border-top:1px solid var(--kline);position:relative}
 .coop li svg{position:absolute;left:0;top:21px;width:16px;height:16px;fill:var(--gold)}
-.moon{aspect-ratio:1;width:min(100%,500px);margin:auto;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#2A1420;background:radial-gradient(circle at 13% 50%,rgba(203,120,84,.24) 0 6%,transparent 6.4%),radial-gradient(circle at 78% 64%,rgba(203,120,84,.2) 0 10%,transparent 10.4%),radial-gradient(circle at 66% 16%,rgba(203,120,84,.2) 0 4%,transparent 4.4%),radial-gradient(circle at 30% 80%,rgba(203,120,84,.18) 0 5%,transparent 5.4%),radial-gradient(circle at 36% 30%,#FFF1E2,#FFD9AE 55%,#F7B27C);box-shadow:0 0 110px 10px rgba(255,197,140,.28)}
+.moon{aspect-ratio:1;width:min(100%,500px);margin:auto;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#2A1420;background:radial-gradient(circle at 13% 50%,rgba(203,120,84,.24) 0 6%,transparent 6.4%),radial-gradient(circle at 78% 64%,rgba(203,120,84,.2) 0 10%,transparent 10.4%),radial-gradient(circle at 66% 16%,rgba(203,120,84,.2) 0 4%,transparent 4.4%),radial-gradient(circle at 30% 80%,rgba(203,120,84,.18) 0 5%,transparent 5.4%),radial-gradient(circle at 36% 30%,#FFF1E2,#FFD9AE 55%,#F7B27C);position:relative}
+.moon::before,.sun::before{content:"";position:absolute;inset:-45%;z-index:-1;border-radius:50%;background:radial-gradient(circle,rgba(255,205,145,.5) 36%,rgba(255,205,145,.17) 50%,transparent 70%);pointer-events:none}
 .moon .price{font:500 clamp(104px,12vw,176px)/.8 var(--h);font-variant-numeric:lining-nums;letter-spacing:-.05em;margin:6px 0 16px}
 .moon .per{font:600 32px/1.1 var(--h);font-variant-numeric:lining-nums}
 .moon small{font-size:16px;margin:4px 0 20px}
@@ -253,7 +255,7 @@ h3{letter-spacing:-.005em;font-weight:600}
 .form-msg{color:var(--loss);font-size:14.5px;margin:10px 0 0}
 .form.sent .fields,.form.sent .consent,.form.sent .submit{display:none}
 .form-done b{font:600 26px/1.3 var(--h);color:var(--ink)}.mut{color:var(--mut)}
-.sun{position:absolute;z-index:-2;left:50%;bottom:clamp(20px,5vw,90px);width:clamp(190px,24vw,360px);aspect-ratio:1;border-radius:50%;margin-left:calc(clamp(190px,24vw,360px)/-2);background:radial-gradient(circle at 50% 35%,#FFF6E4,#FFDFA8 60%,#FFCB8A);box-shadow:0 0 130px 40px rgba(255,214,150,.55);transform:translateY(calc((1 - var(--rise,1))*95%))}
+.sun{position:absolute;z-index:-2;left:50%;bottom:clamp(20px,5vw,90px);width:clamp(190px,24vw,360px);aspect-ratio:1;border-radius:50%;margin-left:calc(clamp(190px,24vw,360px)/-2);background:radial-gradient(circle at 50% 35%,#FFF6E4,#FFDFA8 60%,#FFCB8A);transform:translateY(calc((1 - var(--rise,1))*95%))}
 
 /* päta */
 footer{background:var(--n0);color:var(--mut);padding:30px 0 44px;font-size:15px}
@@ -300,7 +302,7 @@ footer nav{display:flex;flex-wrap:wrap;gap:6px 24px}footer nav a{text-decoration
 .js .path .st{transform:scale(0) rotate(-90deg);transition:transform .9s cubic-bezier(.3,1.5,.5,1);transition-delay:calc(var(--i)*.7s)}.js .path.in .st{transform:none}
 .js .path li>:not(.st){opacity:0;transition:opacity .9s;transition-delay:calc(.2s + var(--i)*.6s)}.js .path.in li>:not(.st){opacity:1}
 .js .moons .sh{transition:transform 1.6s .2s cubic-bezier(.4,0,.2,1)}.js .moons li:not(.in) .sh{transform:none!important}
-.moon{animation:glow 6s ease-in-out infinite alternate}@keyframes glow{to{box-shadow:0 0 150px 34px rgba(255,197,140,.4)}}
+.moon::before{opacity:.55;animation:glow 6s ease-in-out infinite alternate}@keyframes glow{to{opacity:.95}}
 #chart.go .ln{stroke-dasharray:1;animation:draw 1.7s cubic-bezier(.4,0,.2,1) both}
 @keyframes draw{from{stroke-dashoffset:1}}
 #chart.go .ar{animation:fade .9s .9s both}#chart.go #cH{animation:fade .3s 1.6s both}
