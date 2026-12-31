@@ -40,7 +40,7 @@
 <style>
 /* ===================== MICHAL · TIPRADAR – IHRISKO (31. 12. 2026 večer) =====================
    Michal 31. 12. 19:33: „prerob stránku úplne v inom štýle, nech ostane osobná značka, skús niečo, čo tu ešte nie je na trhu“.
-   Celá stránka je jedno terakotové ihrisko: v úvode leží Michalov dres (číslo = počet tipov, ktoré vyšli, živé z API),
+   Celá stránka je jedno terakotové ihrisko: v úvode stoja v stredovom kruhu tipy ako hráči a tvoria iniciály MP (živé z API),
    lopta sa pri posúvaní kotúľa po prihrávkach od výkopu až do brány pri kontakte, hore beží minúta zápasu.
    Písmo Archivo (široké aj úzke), farby terakota + tmavomodrá (ako appka) + krémová + žltá karta.
    Vrátiť predošlý vzhľad (znak MP z tipov) = git revert tohto commitu. */
@@ -97,19 +97,19 @@ main>section{position:relative}
 .top.open .menu-btn span{transform:translateY(4px) rotate(45deg)}.top.open .menu-btn span::before{transform:translateY(-8px) rotate(-90deg)}
 .vys-only{display:none}
 
-/* výkop: dres v stredovom kruhu */
+/* výkop: tipy ako hráči v stredovom kruhu */
 #uvod{padding:clamp(120px,11vw,160px) 0 clamp(40px,5vw,70px);overflow:clip}
 .hero{display:grid;grid-template-columns:1fr 1.02fr;gap:clamp(20px,3vw,50px);align-items:center}
 .hero h1{font-size:clamp(35px,4.9vw,70px);line-height:.98}
 .hero .lead{font-size:clamp(17px,1.4vw,20px);line-height:1.5;max-width:31em;margin-top:26px}
 .cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:32px}
 .kit{margin:0;position:relative;perspective:1100px}
-.kit .circ{position:absolute;left:50%;top:44%;width:106%;aspect-ratio:1;translate:-50% -50%;border:3px solid var(--ln);border-radius:50%;z-index:-1}
-.kit svg{display:block;width:min(100%,600px);height:auto;margin:auto;overflow:visible;transform:rotate(calc(4deg + var(--ry,0deg)*.15)) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .5s cubic-bezier(.2,.7,.2,1)}
-.kit text{font-family:Archivo,Arial,sans-serif;fill:var(--cr);text-anchor:middle}
-.kit .nm{font-weight:800;font-stretch:100%;font-size:44px;letter-spacing:5px}
-.kit .no{font-weight:800;font-stretch:72%;font-size:228px;letter-spacing:-4px}
-.kit figcaption{text-align:center;font-size:16px;line-height:1.45;max-width:24em;margin:44px auto 0}
+.kit svg{display:block;width:100%;height:auto;overflow:visible;cursor:pointer;touch-action:manipulation}
+.kit .ring{fill:none;stroke:var(--ln);stroke-width:3;vector-effect:non-scaling-stroke;transform-origin:300px 300px}
+.kit .d{transition:transform 1.1s cubic-bezier(.3,1.25,.4,1);transition-delay:calc(var(--i)*4ms)}
+.kit .d.w{fill:var(--cr)}.kit .d.l{fill:var(--k)}.kit .d.v{fill:none;stroke:var(--cr);stroke-width:2}
+.kit .d.on{fill:var(--yel);stroke:var(--yel);stroke-width:7}
+.kit figcaption{text-align:center;font-size:16px;line-height:1.45;max-width:27em;min-height:2.9em;margin:16px auto 0}
 .nums{display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between;gap:24px;margin-top:clamp(44px,5vw,72px)}
 .nums b{display:block;font:800 clamp(38px,5.6vw,80px)/.95 var(--h);font-stretch:112%;letter-spacing:-.045em;white-space:nowrap}
 .nums span{display:block;margin-top:10px;font-size:16px;line-height:1.35}
@@ -308,9 +308,7 @@ footer nav{display:flex;flex-wrap:wrap;gap:6px 22px}footer nav a{text-decoration
 .hero h1 span{display:inline-block;animation:up .7s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i)*50ms)}
 .hero .lead,.hero .cta{animation:up .7s .55s cubic-bezier(.2,.8,.2,1) both}.hero .cta{animation-delay:.7s}
 @keyframes up{from{opacity:0;transform:translateY(26px)}}
-.kit .fly{animation:drop 1s .15s cubic-bezier(.2,1.1,.3,1) both}
-@keyframes drop{from{opacity:0;transform:translateY(-70px) rotate(-14deg) scale(1.16)}}
-.kit .circ{animation:circ 1s cubic-bezier(.2,.8,.2,1) both}
+.kit .ring{animation:circ 1s cubic-bezier(.2,.8,.2,1) both}
 @keyframes circ{from{scale:.3;opacity:0}}
 .js .rv{opacity:0;transform:translateY(34px);transition:opacity .7s ease,transform .8s cubic-bezier(.2,.8,.2,1);transition-delay:var(--d,0ms)}
 .js .rv.in{opacity:1;transform:none}
@@ -358,30 +356,8 @@ html[data-page=vysledky] .vys-only{display:inline-flex;margin-left:auto;min-heig
     <div class="cta"><a class="btn" href="#vysledky">Pozrieť všetky zápasy</a><a class="btn line" href="#pribeh">Môj príbeh</a></div>
   </div>
   <figure class="kit" id="kit">
-    <div class="circ"></div>
-    <svg viewBox="0 0 520 540" role="img" aria-label="Dres s menom Michal, číslo je počet tipov, ktoré vyšli">
-      <defs>
-        <linearGradient id="kB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22365C"/><stop offset=".55" stop-color="#14213A"/><stop offset="1" stop-color="#0E182B"/></linearGradient>
-        <pattern id="kP" width="26" height="26" patternUnits="userSpaceOnUse"><path d="M0 0H13V26H0Z" fill="#fff" opacity=".035"/></pattern>
-        <clipPath id="kC"><path id="kS" d="M196 34C226 58 294 58 324 34L402 62C424 72 438 92 448 116L510 236 424 280 392 222C392 320 396 420 404 512 312 532 208 532 116 512 124 420 128 320 128 222L96 280 10 236 72 116C82 92 96 72 118 62Z"/></clipPath>
-      </defs>
-      <g class="fly">
-        <use href="#kS" fill="#7A2A14" opacity=".55" transform="translate(16 20)"/>
-        <g clip-path="url(#kC)">
-          <rect width="520" height="540" fill="url(#kB)"/><rect width="520" height="540" fill="url(#kP)"/>
-          <path d="M128 200C128 320 124 420 114 540H92L100 200ZM392 200C392 320 396 420 406 540H428L420 200Z" fill="#2E4877"/>
-          <path d="M0 226L90 272 82 290-8 244ZM520 226L430 272 438 290 528 244Z" fill="#FFC93C"/>
-          <path d="M128 222C134 170 130 120 118 62M392 222C386 170 390 120 402 62" fill="none" stroke="#0B1424" stroke-width="3" opacity=".7"/>
-          <path d="M128 230C150 262 158 300 150 350 142 300 134 270 128 230ZM392 230C370 262 362 300 370 350 378 300 386 270 392 230ZM170 520C176 480 170 440 184 400 190 450 184 490 190 525ZM340 522C346 480 338 450 332 420 326 460 330 490 322 526Z" fill="#000" opacity=".22"/>
-          <path d="M118 62C96 72 82 92 72 116L10 236 26 244 88 124C96 100 106 82 126 72Z" fill="#fff" opacity=".12"/>
-        </g>
-        <path d="M196 34C226 58 294 58 324 34L330 40C298 74 222 74 190 40Z" fill="#FFC93C"/>
-        <text class="nm" x="262" y="142">MICHAL</text>
-        <text class="no" x="260" y="352" id="kitNo">–</text>
-        <text x="260" y="398" font-size="19" font-weight="600">TipRadar</text>
-      </g>
-    </svg>
-    <figcaption>Číslo na drese je počet mojich tipov, ktoré vyšli. Mení sa samo po každom zápase.</figcaption>
+    <svg id="team" viewBox="0 0 600 600" role="img" aria-label="Iniciály MP poskladané z tipov, každá bodka je jeden tip"></svg>
+    <figcaption id="teamCap">&nbsp;</figcaption>
   </figure>
 </div>
 <div class="nums" aria-label="Výsledky v číslach">
@@ -584,9 +560,6 @@ const replay = (el, on) => { el.classList.remove('go'); if (on) { void el.getBou
   };
   addEventListener('scroll', move, { passive: true }); addEventListener('resize', lay);
   new ResizeObserver(lay).observe(pitch); lay();
-  /* dres sa jemne nakláňa za myšou */
-  const k = $('#kit');
-  if (!calm && matchMedia('(hover:hover)').matches) { k.addEventListener('pointermove', e => { const b = k.getBoundingClientRect(); k.style.setProperty('--ry', ((e.clientX - b.left) / b.width - .5) * 24 + 'deg'); k.style.setProperty('--rx', (.5 - (e.clientY - b.top) / b.height) * 16 + 'deg'); }); k.addEventListener('pointerleave', () => { k.style.setProperty('--ry', '0deg'); k.style.setProperty('--rx', '0deg'); }); }
 }
 
 /* ---------- výsledky: všetky vyhodnotené tipy (kalendár z API), filtre a tri pohľady ---------- */
@@ -734,6 +707,37 @@ $('#out').addEventListener('click', e => { const d = e.target.closest('[data-d]'
 ['pointerover', 'focusin'].forEach(ev => $('#out').addEventListener(ev, e => pickAt(e.target.closest('.mos button'))));
 new ResizeObserver(() => { if (tips.length && $('#chart').clientWidth !== lastW) drawChart(); }).observe($('#chart'));
 
+/* stredový kruh: každý tip je hráč, spolu sa postavia do iniciál MP (svetlý vyšiel, tmavý nie) */
+const drawTeam = () => {
+  const svg = $('#team'), capEl = $('#teamCap'), N = tips.length, won = tips.filter(t => t.status === 'won').length;
+  if (!N) return;
+  /* tvar písmen z plátna, v ňom rovnomerná mriežka presne pre N bodiek */
+  const c = document.createElement('canvas'); c.width = c.height = 600; const x = c.getContext('2d', { willReadFrequently: true });
+  x.font = '800 300px Archivo, Arial, sans-serif'; const w = x.measureText('MP').width, sx = 484 / w, sy = 292 / 207;
+  x.setTransform(sx, 0, 0, sy, 300 - 484 / 2, 300 + 292 / 2); x.fillText('MP', 0, 0);
+  const px = x.getImageData(0, 0, 600, 600).data, hit = (a, b) => px[(Math.round(b) * 600 + Math.round(a)) * 4 + 3] > 120;
+  const grid = g => { const o = []; let k = 0; for (let b = 153; b < 449; b += g * .87, k++) for (let a = 56 + (k % 2) * g / 2; a < 546; a += g) if (hit(a, b)) o.push([a, b]); return o; };
+  let g = 60, p = grid(g); while (p.length < N && g > 5) p = grid(g -= .25);
+  p.sort((a, b) => a[0] - b[0]); const pos = tips.map((_, i) => p[Math.floor(i * p.length / N)]);
+  const away = () => { const a = Math.random() * 6.283, q = 40 + Math.sqrt(Math.random()) * 235; return [300 + q * Math.cos(a), 300 + q * Math.sin(a)]; };
+  svg.innerHTML = '<circle class="ring" cx="300" cy="300" r="296"/>' + tips.map((t, i) => { const [a, b] = away(); return `<circle class="d ${SC[t.status]}" r="${(g * .39).toFixed(1)}" style="--i:${i};transform:translate(${a.toFixed(1)}px,${b.toFixed(1)}px)"/>`; }).join('');
+  const dots = [...svg.querySelectorAll('.d')], base = `Každý hráč je jeden môj tip. ${won} svetlých vyšlo, tmavé nie.`;
+  const put = f => dots.forEach((d, i) => { const [a, b] = f(i); d.style.transform = `translate(${a.toFixed(1)}px,${b.toFixed(1)}px)`; });
+  const form = () => put(i => pos[i]); capEl.textContent = base;
+  if (calm) form(); else setTimeout(form, 450);
+  let on = null, back = 0;
+  const off = () => { if (on) on.classList.remove('on'); on = null; capEl.textContent = base; };
+  const show = e => {
+    const b = svg.getBoundingClientRect(), mx = (e.clientX - b.left) / b.width * 600, my = (e.clientY - b.top) / b.height * 600;
+    let best = -1, bd = g * 1.1; pos.forEach((q, i) => { const d = Math.hypot(q[0] - mx, q[1] - my); if (d < bd) { bd = d; best = i; } });
+    off(); if (best < 0) return false;
+    const t = tips[best]; on = dots[best]; on.classList.add('on'); capEl.innerHTML = `<b>${esc(t.match)}${t.score ? ' ' + esc(t.score) : ''}</b>, ${dayLabel(t.day)}<br>${esc(t.bet)}, ${SN[t.status]}`; return true;
+  };
+  svg.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') show(e); }); svg.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') off(); });
+  /* ťuknutie na hráča ukáže zápas, ťuknutie vedľa ich rozbehne a znova postaví */
+  svg.addEventListener('click', e => { if (show(e) || calm) return; put(away); clearTimeout(back); back = setTimeout(form, 1300); });
+};
+
 /* bežiaci pás posledných tipov – výhry aj prehry */
 const drawTape = () => {
   const h = tips.slice(-20).reverse().map(t => `<span><i class="${cls(gain(t))}">${SI[t.status]}</i> <b>${esc(t.match)}</b> ${esc(t.bet)}${t.status !== 'void' && t.odds ? ' <i class="' + cls(gain(t)) + '">' + unit(gain(t)) + '</i>' : ''}</span>`).join('');
@@ -750,11 +754,12 @@ fetch('/api/public/track-record', { cache: 'no-store' }).then(r => r.ok ? r.json
   if (!uniq('league').length) { $('#bLgW').hidden = true; $('#fLg').hidden = true; }
   $('#per').innerHTML = '<button type="button" data-p="">Celé obdobie</button>' + (week.totalResolved ? '<button type="button" data-p="week">Tento týždeň</button>' : '') + months.map(m => `<button type="button" data-p="${esc(m.key)}">${cap(mName(m.key))} ${m.key.slice(0, 4)}</button>`).join('');
   const n = d.totalResolved || 0, pr = Number(d.profit) || 0;
-  if (n) { count($('#kitNo'), d.won, v => String(Math.round(v)), 1800); $('#hsTips').textContent = `vyšlo ${d.won} z ${n} tipov od 10. 10. 2026`; count($('#hsRate'), Math.round(d.won / n * 100), v => Math.round(v) + ' %', 1600); count($('#hsProfit'), pr, v => signed(v, 1) + ' j.', 1600); }
+  if (n) { $('#hsTips').textContent = `vyšlo ${d.won} z ${n} tipov od 10. 10. 2026`; count($('#hsRate'), Math.round(d.won / n * 100), v => Math.round(v) + ' %', 1600); count($('#hsProfit'), pr, v => signed(v, 1) + ' j.', 1600); }
   /* tento mesiac; kým nemá žiadny vyhodnotený tip, posledný mesiac s tipmi */
   const m = d.month && d.month.totalResolved ? d.month : months[0];
   if (m) { count($('#hsDay'), Number(m.profit) || 0, v => signed(v, 1) + ' j.', 1600); $('#hsDayL').textContent = `zisk v ${MON_IN[Number(m.key.slice(5, 7)) - 1]}, vyšlo ${m.won} z ${m.totalResolved}`; }
   render(); drawTape();
+  Promise.race([document.fonts.load('800 300px Archivo', 'MP'), new Promise(ok => setTimeout(ok, 2500))]).catch(() => {}).then(drawTeam);
   /* graf a pásy sa nakreslia, až keď k nim návštevník príde */
   const once = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { replay(e.target, true); once.unobserve(e.target); } }), { threshold: .3 });
   [$('#chart'), $('.split')].forEach(el => once.observe(el));
