@@ -214,7 +214,8 @@ function isTeamBet(bet: string, side: "home" | "away", kind: TeamKind): boolean 
  * kartami, berieme kurzy len z neho; inak všeobecný trh kariet (nie červené ani body).
  */
 function cardOdds(odds: MarketOdds[]): MarketOdds[] {
-  const yellow = odds.filter((o) => /yellow/i.test(o.bet) && !/red|point|1st|2nd|first|second|half|home|away|team|player/i.test(o.bet));
+  // 1. 1. 2027: len trh nad/pod – „Yellow Cards 1x2“, „Yellow Asian Handicap“ a pod. predtým vyradili bežný trh kariet.
+  const yellow = odds.filter((o) => /yellow/i.test(o.bet) && !!parseOverUnder(o.value) && !/asian|handicap|exact|range/i.test(o.bet) && !/red|point|1st|2nd|first|second|half|home|away|team|player/i.test(o.bet));
   if (yellow.length) return yellow;
   return odds.filter((o) => isOverUnderBet(o.bet, "Karty") && !/red|point|booking/i.test(o.bet));
 }

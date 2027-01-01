@@ -1561,7 +1561,12 @@ function hcpPmf(mean, varRatio, max) {
 /** Šanca, že domáci s handicapom L skončia lepšie (rozdiel + L > 0). */
 function hcpHomeProb(r, market, L) {
   let ph, pa;
-  if (market === "Handicap") {
+  // 1. 1. 2027: očakávané hodnoty priamo z modelu (pri rohoch aj so vzájomnými zápasmi), aby tabuľka dala rovnakú šancu ako tip.
+  const hx = (r.hcpModels || []).find((m) => m.market === market);
+  if (hx) {
+    const max = market === "Handicap" ? 12 : 40;
+    ph = hcpPmf(hx.home, hx.varRatio, max); pa = hcpPmf(hx.away, hx.varRatio, max);
+  } else if (market === "Handicap") {
     if (!r.expectedGoals) return null;
     ph = hcpPmf(r.expectedGoals.home, 1, 12); pa = hcpPmf(r.expectedGoals.away, 1, 12);
   } else {
@@ -1574,7 +1579,7 @@ function hcpHomeProb(r, market, L) {
   for (let h = 0; h < ph.length; h++) for (let a = 0; a < pa.length; a++) { if (h - a + L > 0) w += ph[h] * pa[a]; else if (h - a + L === 0) push += ph[h] * pa[a]; }
   // 13. 12. 2026 (Michal, Tipsport −1.0 / +1.0): celá hranica handicapu gólov – presný rozdiel = vrátené, šanca bez vrátených
   if (/^Handicap/.test(market) && Number.isInteger(L) && push < 1) w = w / (1 - push);
-  const k = HCP_CAL[market] ?? 1;
+  const k = (hx ? hx.calibration * (hx.adjust ?? 1) : HCP_CAL[market]) ?? 1;
   return 50 + k * (w * 100 - 50);
 }
 function betHcpHomeLine(bet) {
@@ -1668,7 +1673,7 @@ function passLinesHtml(r, market) {
     if (typeof rows === "string") continue;
     rows.forEach((x) => {
       const th = lineThresholds(market);
-      if (x.probability < th.minProb || x.probability > 80) return;
+      if (x.probability < th.minProb || x.probability > 80 || h2hBlockedFor(r, market, x.selection)) return;
       const p = x.probability / 100;
       const lo = Math.max(clientMinOdds(market, x.probability), clientMinEv(market) / p), hi = MAX_EV / p;
       if (hi < lo) return;
@@ -1716,13 +1721,17 @@ function bookLineRows(r, market, line, overOdds, underOdds) {
     const raw = m.overByLine[String(line)];
     if (typeof raw !== "number") return "Pre túto hranicu model nemá výpočet.";
     if (overOdds == null && underOdds != null) return "Pri tejto stávke zadaj kurz do políčka „viac ako“.";
-    return [{ label: `${m.market} viac ako ${lineTxt}`, selection: `Over ${line}`, probability: m.calibration < 1 ? 50 + m.calibration * (raw - 50) : raw, odds: overOdds }];
+    return [{ label: `${m.market} viac ako ${lineTxt}`, selection: `Over ${line}`, probability: 50 + Math.min(1, m.calibration) * (m.adjust ?? 1) * (raw - 50), odds: overOdds }];
   }
   let under = negBinUnder(m.mean, line, m.varRatio) * 100;
   if (m.calibration < 1) under = 50 + m.calibration * (under - 50);
+  let over = 100 - under;
+  // 1. 1. 2027: rovnako ako model – góly „menej ako“ opatrnejšie a oprava presnosti trhu (ak je zapnutá).
+  if (m.underCalibration && under > 50) under = 50 + m.underCalibration * (under - 50);
+  if (m.adjust) { over = 50 + m.adjust * (over - 50); under = 50 + m.adjust * (under - 50); }
   const name = lineMarketLabel(r, m.market);
   return [
-    { label: `${name} viac ako ${lineTxt}`, selection: `Over ${line}`, probability: 100 - under, odds: overOdds },
+    { label: `${name} viac ako ${lineTxt}`, selection: `Over ${line}`, probability: over, odds: overOdds },
     { label: `${name} menej ako ${lineTxt}`, selection: `Under ${line}`, probability: under, odds: underOdds },
   ];
 }
@@ -1732,10 +1741,13 @@ function bookLineRows(r, market, line, overOdds, underOdds) {
  * MIN_ODDS (od 2. 11. 2026 1,60) a výhodnosť (šanca × kurz) 1,05 – 1,25. Ak vyhovujú obe strany
  * a obe majú kurz, odporučí sa len tá výhodnejšia. rows: [{ label, selection, probability, odds }].
  */
+const h2hBlockedFor = (r, market, selection) => (((r && r.h2hBlocked) || {})[market] || {})[selection];
 function renderCalcRows(out, r, market, rows, onSaved, opts = {}) {
   const minProb = opts.minProb ?? WATCH_BELOW, minOdds = opts.minOdds ?? MIN_ODDS;
   const bandLabel = opts.minProb != null ? String(opts.minProb) : WATCH_BELOW_LABEL;
   rows.forEach((x) => {
+    // 1. 1. 2027 (Michal): vzájomné zápasy platia aj pre hranicu zadanú v tabuľke.
+    x.h2hAgainst = h2hBlockedFor(r, x.market || market, x.selection);
     if (x.odds != null) {
       x.ev = (x.probability / 100) * x.odds;
       x.ok = x.probability >= (x.minProb ?? minProb) && x.probability <= 80 && x.odds >= Math.max(x.minOdds ?? minOdds, clientMinOdds(x.market || market, x.probability)) && x.ev >= clientMinEv(x.market || market) && (x.sameAsTip || x.ev <= MAX_EV); // 24. 11. 23:30 (Michal): rovnaký tip – stačí kurz od 1,50, horná hranica neplatí
@@ -1743,6 +1755,7 @@ function renderCalcRows(out, r, market, rows, onSaved, opts = {}) {
       x.ok = x.probability >= (x.minProb ?? minProb) && x.probability <= 80;
     }
   });
+  rows.forEach((x) => { if (x.h2hAgainst) { x.h2hOnly = x.ok; x.ok = false; } });
   const good = rows.filter((x) => x.ok);
   if (good.length > 1 && good.every((x) => x.ev != null)) {
     const best = opts.bestBy === "prob"
@@ -1751,6 +1764,7 @@ function renderCalcRows(out, r, market, rows, onSaved, opts = {}) {
     rows.forEach((x) => { x.ok = x === best; });
   }
   const whyNot = (x) => {
+    if (x.h2hOnly) return `Vzájomné zápasy sú proti: ${escapeHtml(x.h2hAgainst)}. Klientom neodporúčame.`;
     if (x.probability < (x.minProb ?? minProb) || x.probability > 80) return `Mimo pásma ${x.minProb != null ? x.minProb : bandLabel} – 80${NB}% – neodporúčame.`;
     if (x.odds < Math.max(x.minOdds ?? minOdds, clientMinOdds(x.market || market, x.probability))) return `Kurz pod ${fmtOdds(Math.max(x.minOdds ?? minOdds, clientMinOdds(x.market || market, x.probability)))} – neodporúčame.`;
     if (x.ev < clientMinEv(x.market || market)) return `Kurz je na túto šancu nízky (výhodnosť ${evPct(x.ev)}) – neodporúčame.`;
@@ -1910,8 +1924,8 @@ function h2hPanelHtml(r, f) {
       ${matches.length > 5 ? `<button type="button" class="btn ghost xs" data-h2h-toggle data-more="${matches.length - 5}">+ Zobraziť ďalšie (${matches.length - 5})</button>` : ""}
       <p class="faint small">${
         h.usedInModel
-          ? `Model započítal ${h.usedInModel} ${h.usedInModel >= 5 ? "najnovších zápasov" : "najnovšie zápasy"} za posledných 5 rokov (sivé nie).`
-          : "Menej ako 3 vzájomné zápasy za posledných 5 rokov – do odhadu sa nezapočítali."
+          ? `Model započítal ${h.usedInModel} ${h.usedInModel >= 5 ? "najnovších zápasov" : "najnovšie zápasy"} za posledné 3 roky (sivé nie).`
+          : "Menej ako 3 vzájomné zápasy za posledné 3 roky – do odhadu sa nezapočítali."
       }</p>` : ""}
   </div>`;
 }
@@ -2531,7 +2545,7 @@ function renderDayTipsViewMain() {
     };
     // 21. 11. 2026 (Michal): viac hraníc zo stávkovky naraz (až 4 riadky) – appka vyhodnotí všetky a uložiť
     // sa dá len tip s najväčšou dôverou spomedzi tých, ktoré prešli (z typu ide len 1 tip).
-    const passes = (x) => x.odds != null && x.probability >= (x.minProb ?? BOOKLINE_MIN_PROB) && x.probability <= 80 && x.odds >= Math.max(x.minOdds ?? BOOKLINE_MIN_ODDS, clientMinOdds(x.market, x.probability))
+    const passes = (x) => x.odds != null && !h2hBlockedFor(item.r, x.market, x.selection) && x.probability >= (x.minProb ?? BOOKLINE_MIN_PROB) && x.probability <= 80 && x.odds >= Math.max(x.minOdds ?? BOOKLINE_MIN_ODDS, clientMinOdds(x.market, x.probability))
       && (x.probability / 100) * x.odds >= clientMinEv(x.market) && (x.sameAsTip || (x.probability / 100) * x.odds <= MAX_EV);
     const oddOf = (el) => {
       const v = parseOddsInput(el.value);
@@ -4046,11 +4060,12 @@ const MANUAL_MARKETS = ["Góly každého tímu", "Rohy každého tímu", "Strely
 let manualLastDate = "";
 
 /** Pravidlá odporúčaného tipu pre ručne doplnený tip – vráti dôvod zamietnutia alebo "". */
-function manualTipProblem(p, odds) {
+function manualTipProblem(p, odds, market) {
   if (!(p > 0) || !(odds > 1)) return "";
-  if (p < WATCH_BELOW) return `dôvera ${fmtNum(p, 0)}${NB}% je pod ${WATCH_BELOW_LABEL}${NB}%`;
+  // 1. 1. 2027: hranica podľa druhu stávky (fauly a handicapy od 60 %, ostatné od 72 %) – rovnako ako server.
+  if (p < clientMinProb(market)) return `dôvera ${fmtNum(p, 0)}${NB}% je pod ${clientMinProb(market)}${NB}%`;
   if (p > 80) return `dôvera ${fmtNum(p, 0)}${NB}% je nad 80${NB}%`;
-  const need = minOddsFor({ probability: p });
+  const need = minOddsFor({ probability: p, market });
   if (odds < need) return `pri dôvere ${fmtNum(p, 0)}${NB}% treba kurz aspoň ${fmtOdds(need)}, zadaný je ${fmtOdds(odds)}`;
   if ((p / 100) * odds > MAX_EV) return "podozrivo vysoká hodnota (nad +25 %)";
   return "";
@@ -4086,12 +4101,12 @@ function openManualTip() {
   const checkNow = () => {
     const odds = parseFloat(String(q("odds").value).replace(",", "."));
     const p = parseFloat(String(q("prob").value).replace(",", ".").replace("%", ""));
-    const why = manualTipProblem(p, odds);
+    const why = manualTipProblem(p, odds, q("market").value);
     const box = q("watch");
     if (!(odds > 1) || !(p > 0)) { q("check").textContent = ""; box.disabled = false; return; }
     // Skúšobné pásmo 65 – 69 %: kurz sa kontroluje rovnako, ale tip ide aj tak len medzi sledované.
-    const trial = !why && p < WATCH_BELOW;
-    const need = `pri ${fmtNum(p, 0)}${NB}% treba kurz aspoň ${fmtOdds(minOddsFor({ probability: p }))}`;
+    const trial = false;
+    const need = `pri ${fmtNum(p, 0)}${NB}% treba kurz aspoň ${fmtOdds(minOddsFor({ probability: p, market: q("market").value }))}`;
     q("check").textContent = why
       ? `✗ Model by tip nepustil: ${why}. Uloží sa len medzi sledované.`
       : trial
@@ -4103,6 +4118,7 @@ function openManualTip() {
   };
   q("prob").addEventListener("input", checkNow);
   q("odds").addEventListener("input", checkNow);
+  q("market").addEventListener("change", checkNow);
   const msg = (t, ok) => { q("msg").textContent = t; q("msg").className = `small form-msg ${ok ? "win" : "loss"}`; };
   q("save").onclick = async () => {
     const date = q("date").value;
@@ -4135,7 +4151,7 @@ function openManualTip() {
       status: q("result").value,
     };
     // Dôvera pod 68 % patrí do skúšobného pásma – aj zabudnutý tip ide len medzi sledované.
-    if (q("watch").checked || manualTipProblem(probInput, odds) || probInput < WATCH_BELOW) tip.watchOnly = true;
+    if (q("watch").checked || manualTipProblem(probInput, odds, q("market").value)) tip.watchOnly = true;
     if (!(probInput > 0 && probInput <= 100)) tip.probabilityEstimated = true;
     q("save").disabled = true;
     try {

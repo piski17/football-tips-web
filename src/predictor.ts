@@ -640,6 +640,10 @@ export interface LineModel {
   /** Trhy „každý tím“: očakávanie hostí (mean = domáci) a šanca v % (pred kalibráciou), že OBA tímy hranicu prekonajú. */
   mean2?: number;
   overByLine?: Record<string, number>;
+  /** Góly: dodatočné stlmenie strany „menej ako“ (GOALS_UNDER_CALIBRATION). */
+  underCalibration?: number;
+  /** Oprava presnosti trhu podľa ostrých výsledkov (od 50 tipov). */
+  adjust?: number;
 }
 
 export interface LineupInfo {
@@ -1467,6 +1471,8 @@ export function predictMatch(
   // Model každého trhu nad/pod (priemer a rozptyl) – appka z neho v kalkulačke počíta
   // šancu na hranicu, ktorú Michal zadá zo svojej stávkovky (17. 10. 2026).
   const lineModels: LineModel[] = [];
+  // 1. 1. 2027: to isté pre handicapy – kalkulačka predtým pri rohoch nepoznala vzájomné zápasy a dávala inú šancu ako model.
+  const hcpModels: NonNullable<PredictionResult["hcpModels"]> = [];
   const addOverUnder = (
     market: string,
     category: string,
@@ -1723,6 +1729,7 @@ export function predictMatch(
     // +1,5 = nesmie prehrať o 2 a viac. Bez remízy na handicap; kurzy z ázijského handicapu (pri ,5 je to to isté).
     const goalNote = `Očakávané góly ${fmt1(xg.home)} : ${fmt1(xg.away)}.`;
     // 22. 11. 2026 17:26 (Michal): handicap gólov (na zápas) odstránený – ostáva len handicap rohov. Návrat: odkomentovať.
+    hcpModels.push({ market: "Handicap", category: "hcp_goly", home: xg.home, away: xg.away, varRatio: 1, calibration: 1 });
     addHcp("Handicap", "hcp_goly", (L) => gridSum((d) => d + L > 0), goalNote); // 22. 11. 18:45: späť (všetky trhy naostro)
     // Ázijský handicap gólov ostáva len v tichom sledovaní (goalMarketsTrackOnly) – z neho ho berie aj TIPREX.
     const team = (hMarket: string, aMarket: string) => {
@@ -1767,6 +1774,7 @@ export function predictMatch(
     // 22. 11. 2026 18:09 (Michal): handicap rohov len v najvyšších súťažiach (top 5 líg + Liga majstrov).
     if (tc0 && FOUL_LEAGUE_IDS.includes(Number(fixture.league?.id))) {
       const tc = cornersH2HBlend(tc0);
+      hcpModels.push({ market: "Handicap – rohy", category: "hcp_rohy", home: tc.hm.mean, away: tc.am.mean, varRatio: tc.hm.varRatio, calibration: 1 });
       addHcp("Handicap – rohy", "hcp_rohy", teamJoint(tc.hm, tc.am), `Očakávané rohy ${fmt1(tc.hm.mean)} : ${fmt1(tc.am.mean)}.${tc.txt}`);
     }
     // 27. 12. 2026 (Michal): handicap kariet medzi tipmi (top 5 líg + Liga majstrov), šanca z očakávaných kariet oboch tímov.
@@ -1851,7 +1859,12 @@ export function predictMatch(
       if (k < 1) c.probability = 50 + k * (c.probability - 50);
       if (isGoalsUnder(c)) c.probability = 50 + GOALS_UNDER_CALIBRATION * (c.probability - 50);
     }
-    for (const m of lineModels) m.calibration = Math.min(1, calibrationFactor(m.category, minGamesPlayed, Number(fixture.league?.id)));
+    for (const m of [...lineModels, ...hcpModels]) m.calibration = Math.min(1, calibrationFactor(m.category, minGamesPlayed, Number(fixture.league?.id)));
+    for (const m of lineModels) if (/^goly(_timu|_1p|_2p)?$/.test(m.category)) m.underCalibration = GOALS_UNDER_CALIBRATION;
+    for (const m of [...lineModels, ...hcpModels]) {
+      const k = adjust?.calibration?.[m.category];
+      if (typeof k === "number" && isFinite(k) && k !== 1) m.adjust = k;
+    }
   }
 
   const sortedBets = candidates.sort((a, b) => b.probability - a.probability);
@@ -2012,12 +2025,27 @@ export function predictMatch(
   // vo vzájomných zápasoch 0, 2 a 1 roh): pri rohoch, kartách, strelách a fauloch (zápas aj tím) sa tip porovná
   // s posledným vzájomnými zápasmi (aspoň 5; handicap na rohy od 1. 1. 2027 stačí 1). Ak by vo väčšine z nich neprešiel, ide len do
   // sledovaných (h2hAgainst). Odhad modelu sa nemení. Od 20. 11. 2026 aj držanie lopty.
+  const h2hCtx: H2HCheckContext = { homeTeam: fixture.homeTeam.name, homeTeamId: fixture.homeTeam.id, matches: h2h };
   for (const c of candidates) {
-    const against = h2hAgainstFor(c.market, c.selection, h2hAll, { homeTeam: fixture.homeTeam.name, homeTeamId: fixture.homeTeam.id, matches: h2h });
+    const against = h2hAgainstFor(c.market, c.selection, h2hAll, h2hCtx);
     if (against) {
       c.h2hAgainst = against;
       c.explanation = (c.explanation ? c.explanation + " " : "") + `⚠️ Vzájomné zápasy: ${c.h2hAgainst} – len do sledovaných.`;
     }
+  }
+
+  // 1. 1. 2027: rovnaká kontrola aj pre hranice, ktoré Michal zadá v tabuľke – { trh: { tip: dôvod } }, len tie, čo neprejdú.
+  const h2hBlocked: Record<string, Record<string, string>> = {};
+  const blockIf = (market: string, selection: string) => {
+    const why = h2hAgainstFor(market, selection, h2hAll, h2hCtx);
+    if (why) (h2hBlocked[market] ??= {})[selection] = why;
+  };
+  for (const m of lineModels) {
+    if (!H2H_CHECK_MARKETS.includes(m.market) || !(m.mean > 0)) continue;
+    for (let line = Math.max(0.5, Math.floor(m.mean - 8) + 0.5); line <= m.mean + 8; line++) { blockIf(m.market, `Over ${line}`); blockIf(m.market, `Under ${line}`); }
+  }
+  if (hcpModels.some((m) => m.market === HCP_CORNERS)) {
+    for (let L = -6; L <= 6; L += 0.5) if (L !== 0) for (const t of [fixture.homeTeam.name, fixture.awayTeam.name]) blockIf(HCP_CORNERS, `${t} ${fmtHcp(L)}`);
   }
 
   // Výber tipov podľa pravidiel (hodnota, kurz, rozpor, najviac 1 tip z typu).
@@ -2035,7 +2063,7 @@ export function predictMatch(
         lowValueBets.push(b);
       } else if (isFoulMarket(b.market) && !FOULS_ONLY_LEAGUE_IDS.includes(Number(fixture.league?.id))) {
         // Fauly len v top súťažiach (9. 11. 2026, Michal); 24. 11. 2026 bez Ligy majstrov – pozri FOULS_ONLY_LEAGUE_IDS.
-        b.rejectReason = "fauly odporúčame len v top 5 ligách a Lige majstrov";
+        b.rejectReason = "fauly odporúčame len v top 5 ligách";
         b.rejectCode = "market_excluded";
         lowValueBets.push(b);
       } else if (FOUL_POSS_TRACK_ONLY && (isFoulMarket(b.market) || b.market.startsWith("Držanie lopty")) && !(typeof b.odds === "number" && b.odds > 1)) {
@@ -2175,6 +2203,8 @@ export function predictMatch(
       const ev = rankValue(bet), curEv = cur ? rankValue(cur) : 0;
       // 29. 12. 2026 (Michal): nový trh bez kurzu z API nesmie vytlačiť tip rovnakého typu, ktorý kurz má.
       const newNoOdds = (b: MarketPick) => (b.category === "rohy_kazdy" || b.category === "strely_celkom" || NO_ODDS_LINE_SPAN[b.market] != null) && b.expectedValue == null; // 1. 1. 2027: aj karty a rohy bez kurzu
+      // 1. 1. 2027: tip s kurzom z API, ktorý aj tak ide len do sledovaných (vzájomné zápasy), nesmie vytlačiť čistý tip bez kurzu.
+      if (cur && !!bet.h2hAgainst !== !!cur.h2hAgainst) { if (cur.h2hAgainst) bestInCategory.set(catKey(bet), bet); continue; }
       if (cur && newNoOdds(bet) !== newNoOdds(cur)) { if (newNoOdds(cur)) bestInCategory.set(catKey(bet), bet); continue; }
       // Držanie lopty (bez kurzu): hranica s dôverou najbližšie k spodku pásma má najväčšiu
       // šancu, že kurz v stávkovke dosiahne minimum.
@@ -2183,8 +2213,6 @@ export function predictMatch(
       if (cur && !!bet.strictFail !== !!cur.strictFail) { if (cur.strictFail) bestInCategory.set(catKey(bet), bet); continue; }
       // 31. 12. 2026: plusový handicap gólov (len sledovaný) nesmie vytlačiť mínusový, ktorý ide klientom.
       if (cur && !!bet.hcpPlusWatch !== !!cur.hcpPlusWatch) { if (cur.hcpPlusWatch) bestInCategory.set(catKey(bet), bet); continue; }
-      // 15. 11. 2026: rovnako tip, ktorému neprotirečia vzájomné zápasy, má prednosť.
-      if (cur && !!bet.h2hAgainst !== !!cur.h2hAgainst) { if (cur.h2hAgainst) bestInCategory.set(catKey(bet), bet); continue; }
       // 4. 11. 2026 (Michal): z trhu ide hranica s NAJVYŠŠOU DÔVEROU (predtým s najväčšou hodnotou);
       // držanie lopty (bez kurzu) ostáva podľa pravidla vyššie.
       // 8. 11. 2026: rovnako fauly (kurz len ručne) – hranica najbližšie k spodku pásma má najlepší kurz.
@@ -2299,6 +2327,8 @@ export function predictMatch(
     referee: referee ?? null,
     possession: possessionInfo,
     lineModels,
+    hcpModels,
+    h2hBlocked,
     lineupConfirmed: {
       home: Boolean(homeLineupIds && homeLineupIds.length > 0),
       away: Boolean(awayLineupIds && awayLineupIds.length > 0),

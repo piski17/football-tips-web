@@ -199,7 +199,11 @@ export interface PredictionResult {
   /** Očakávané držanie lopty domácich v % a smerodajná odchýlka (pre výpočet hranice). */
   possession?: { expectedHome: number; sd: number } | null;
   /** Modely trhov nad/pod pre kalkulačku hranice zo stávkovky. */
-  lineModels?: { market: string; category: string; mean: number; varRatio: number; calibration: number; mean2?: number; overByLine?: Record<string, number> }[];
+  lineModels?: { market: string; category: string; mean: number; varRatio: number; calibration: number; mean2?: number; overByLine?: Record<string, number>; underCalibration?: number; adjust?: number }[];
+  /** Handicapy: očakávané hodnoty tímov po započítaní vzájomných zápasov (pre tabuľku hraníc a kurzov v appke). */
+  hcpModels?: { market: string; category: string; home: number; away: number; varRatio: number; calibration: number; adjust?: number }[];
+  /** Hranice, ktoré neprejdú kontrolou vzájomných zápasov: { trh: { tip: dôvod } }. */
+  h2hBlocked?: Record<string, Record<string, string>>;
   expectedGoals: {
     home: number;
     away: number;

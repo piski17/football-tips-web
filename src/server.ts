@@ -1453,7 +1453,8 @@ app.post("/api/tips", async (req, res) => {
       tip.keptForClients = undefined;
     }
     // 31. 12. 2026 (Michal): plusový handicap gólov klientom nikdy – vždy len do sledovaných.
-    if (!(tip.legs && tip.legs.length) && isGoalHcpPlus(tip.market, tip.selection)) {
+    // 1. 1. 2027 (Michal, Leeds – Everton): handicap na rohy proti vzájomným zápasom tiež nikdy.
+    if (!(tip.legs && tip.legs.length) && (isGoalHcpPlus(tip.market, tip.selection) || (tip.market === "Handicap – rohy" && tip.h2hAgainst))) {
       tip.watchOnly = true;
       tip.strongOfDay = undefined;
       tip.keptForClients = undefined;
@@ -4322,7 +4323,9 @@ async function addAutoEntry(
   // 31. 12. 2026 (Michal): plusový handicap gólov klientom nikdy, ani keď ho pridá cez „+ Pridať“.
   const hcpPlus = isGoalHcpPlus(tip.market, tip.selection);
   if (hcpPlus) reason = "plusový handicap gólov – len sledovaný";
-  if (keep && reason && !hcpPlus) {
+  // 1. 1. 2027 (Michal, Leeds – Everton): handicap na rohy proti vzájomným zápasom klientom tiež nikdy.
+  const hcpCornersAgainst = tip.market === "Handicap – rohy" && !!tip.h2hAgainst;
+  if (keep && reason && !hcpPlus && !hcpCornersAgainst) {
     tip.keptForClients = reason; reason = "";
     tip.strictFail = undefined; tip.h2hAgainst = undefined; tip.foulPossWatch = undefined; tip.watchBand = undefined;
   }
