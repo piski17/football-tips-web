@@ -116,6 +116,8 @@ export function clientMinOdds(market: unknown, probability?: number): number {
   return base;
 }
 export const MAX_PROBABILITY = 80;
+/** 1. 1. 2027 (Michal): karty a rohy bez kurzu z API idú klientom pri dôvere 72 – 76 % (aj public/app.js). */
+export const NO_ODDS_MAX_PROBABILITY = 76;
 /**
  * Od tejto dôvery je odporúčaný tip označený „★ Silný tip“. V troch spätných
  * testoch vyšli tipy 70 – 80 % o ~3 body častejšie ako celé pásmo 68 – 80 %.

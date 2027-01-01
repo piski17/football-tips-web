@@ -17,6 +17,7 @@ import {
   MIN_GAMES_TO_RECOMMEND,
   MIN_PROBABILITY,
   MAX_PROBABILITY,
+  NO_ODDS_MAX_PROBABILITY,
   WATCH_BAND_MIN_PROBABILITY,
   MIN_BOOKMAKERS,
   MIN_BOOKMAKERS_FEW_GAMES,
@@ -317,8 +318,10 @@ const FOUL_MARKETS = ["Fauly", "Fauly domácich", "Fauly hostí"];
 const FOUL_LINE_SPAN = 1.5; // 13. 12. 2026 (Michal, karta): ±1,5 od priemeru vzájomných (predtým 3)
 /** 7. 12. 2026 (Michal): fauly zo vzájomných zápasov stačia aj 3 (najviac 5 najnovších za 3 roky), inak fauly tímov v tejto lige. */
 const FOULS_H2H_MIN = 3;
-/** 14. 12. 2026 (Michal): fauly v zápase LEN z priemeru aspoň 5 posledných vzájomných zápasov × rozhodca (bez ligy, bez zmiešania). */
-const FOULS_MATCH_H2H_MIN = 5;
+/** 14. 12. 2026 (Michal): fauly v zápase LEN z priemeru posledných vzájomných zápasov × rozhodca (bez ligy, bez zmiešania). */
+const FOULS_MATCH_H2H_MIN = 3; // 1. 1. 2027 (Michal): znova stačia 3 vzájomné zápasy (14. 12. – 1. 1. bolo 5). Návrat: 5.
+/** Držanie lopty ostáva z aspoň 5 vzájomných zápasov (1. 1. 2027 oddelené od faulov). */
+const POSS_H2H_MIN = 5;
 /** 14. 12. 2026 (Michal): model sám hranice faulov (±1,5 od odhadu) nevymýšľa – hranicu a kurzy zadáva Michal zo stávkovky. Návrat: true. */
 const FOUL_AUTO_LINES = true; // 18. 12. 2026 (Michal): ako predtým – tip na fauly, ktorý prejde, ide Pre klientov s okienkom na hranicu a kurzy
 /** 14. 12. 2026 (Michal): ani pri držaní lopty model hranice nevymýšľa. Návrat: true (a odhad cez blendH2H). */
@@ -331,6 +334,12 @@ const CARDS_MIX_DIFF = 1.5;
 const TOTAL_SHOTS_LINE_SPAN = 5;
 /** Hranice „každý tím zahrá viac ako X rohov“. */
 const EACH_CORNERS_LINES = [1.5, 2.5, 3.5, 4.5, 5.5];
+/**
+ * 1. 1. 2027 (Michal: „pridaj karty a rohy“): keď stávkovky v API na karty / rohy kurz nemajú, model skúsi
+ * hranice x,5 najviac toľkoto od odhadu a kurz (aspoň 1,50) zadá Michal zo stávkovky.
+ * Predtým také tipy nemohli prejsť nikdy (73 % pred kalibráciou = najviac 70,7 % po nej, prah je 72 %).
+ */
+const NO_ODDS_LINE_SPAN: Record<string, number> = { "Karty": 2, "Karty domácich": 1.5, "Karty hostí": 1.5, "Rohy": 3, "Rohy domácich": 2, "Rohy hostí": 2 };
 const DEFAULT_LINES: Record<string, number[]> = {
   "Góly": [1.5, 2.5, 3.5],
   "Góly domácich": [0.5, 1.5, 2.5],
@@ -1255,7 +1264,7 @@ export function predictMatch(
   // ---- Fauly (ak sú dáta k dispozícii) ----
   // 24. 11. 2026 (Michal): fauly sa počítajú z posledných 5 vzájomných zápasov (aspoň 3). Ak ich nie je dosť,
   // z posledných 5 zápasov oboch tímov v TEJTO súťaži; ak ani tie nie sú, fauly sa neponúkajú.
-  // 14. 12. 2026 (Michal): odhad = priemer aspoň 5 posledných vzájomných zápasov × rozhodca. Bez 5 vzájomných sa fauly neponúkajú.
+  // 14. 12. 2026 (Michal): odhad = priemer posledných vzájomných zápasov × rozhodca. Bez FOULS_MATCH_H2H_MIN vzájomných (od 1. 1. 2027 3) sa fauly neponúkajú.
   const foulsH2H = h2hPlain("fouls", FOULS_MATCH_H2H_MIN);
   const foulsFromH2H = !!foulsH2H && foulsH2H.n >= FOULS_MATCH_H2H_MIN;
   const foulsLeagueOk = false && (extraStatsAvg?.foulsLeagueGames === undefined || (extraStatsAvg?.foulsLeagueGames ?? 0) >= STAT_GAMES_FOR_FOULS);
@@ -1379,7 +1388,14 @@ export function predictMatch(
       for (let line = Math.max(0.5, Math.floor(mean - TOTAL_SHOTS_LINE_SPAN) + 0.5); line <= mean + TOTAL_SHOTS_LINE_SPAN; line++) out.push(line);
       return out;
     }
-    if (hasOdds) return offeredLines(marketOdds, market);
+    if (hasOdds) {
+      const offered = offeredLines(marketOdds, market);
+      const span = NO_ODDS_LINE_SPAN[market];
+      if (offered.length || !span || mean == null || !(mean > 0)) return offered;
+      const out: number[] = [];
+      for (let line = Math.max(0.5, Math.floor(mean - span) + 0.5); line <= mean + span; line++) if (Math.abs(line - mean) <= span) out.push(line);
+      return out;
+    }
     return DEFAULT_LINES[market] ?? [];
   };
   // Model každého trhu nad/pod (priemer a rozptyl) – appka z neho v kalkulačke počíta
@@ -1711,7 +1727,7 @@ export function predictMatch(
   // 14. 12. 2026 (Michal: „držanie lopty nastav ako fauly“): odhad = obyčajný priemer aspoň 5 posledných vzájomných
   // zápasov (držanie domácich), bez priemerov z ligy; bez 5 vzájomných sa držanie lopty neponúka.
   // Model hranice nevymýšľa – hranicu a kurzy zadáva Michal zo stávkovky (POSS_AUTO_LINES = false).
-  const possH2H = h2hPlain("homePossession", FOULS_MATCH_H2H_MIN);
+  const possH2H = h2hPlain("homePossession", POSS_H2H_MIN);
   if (possH2H) {
     const expectedHome = possH2H.avg;
     h2hNotes.drzanie_lopty = `Vo vzájomných zápasoch (${possH2H.n}) mali domáci loptu v priemere ${possH2H.avg.toFixed(0)} %.`;
@@ -1899,7 +1915,10 @@ export function predictMatch(
   // Nad 73 % je férový kurz pod ~1,37 a stávkovky (s maržou) dávajú okolo 1,15 – 1,30, takže kurz aspoň 1,50
   // sa takmer nikdy nedá dostať. Príklad: Las Palmas priemer 4,8 rohu, „Under 6,5“ – po kalibrácii 72 %, pred ňou ~78 %.
   const MANUAL_FAR_LINE_CATEGORIES = ["rohy", "rohy_timu", "karty", "karty_timu", "rohy_kazdy", "strely_celkom"];
-  const MANUAL_MAX_PROBABILITY = 73;
+  const MANUAL_MAX_PROBABILITY = 73; // od 1. 1. 2027 už len rohy každého tímu a všetky strely
+  // 1. 1. 2027 (Michal): karty a rohy bez kurzu z API idú klientom pri výslednej dôvere 72 – 76 % (NO_ODDS_MAX_PROBABILITY);
+  // nad ňou by stávkovka kurz 1,50 takmer určite nedala. Pod 72 % sa bez kurzu neukladajú ani do sledovaných.
+  const isNoOddsCardsCorners = (b: MarketPick) => b.expectedValue == null && NO_ODDS_LINE_SPAN[b.market] != null;
   const MAX_RECOMMEND_LINE: Record<string, number> = {}; // 24. 11. 2026 (Michal): hranice rohov v zápase zrušené (predtým max 12,5 / tím 6,5)
   const lineTooHigh = (b: MarketPick): boolean => {
     const x = ouParts(b.selection), max = MAX_RECOMMEND_LINE[b.market];
@@ -1971,7 +1990,11 @@ export function predictMatch(
         b.rejectReason = `trh je dočasne vypnutý (${adjust.disabled[b.category]})`;
         b.rejectCode = "market_disabled";
         lowValueBets.push(b);
-      } else if (ev == null && MANUAL_FAR_LINE_CATEGORIES.includes(b.category) && (b.rawProbability ?? b.probability) > MANUAL_MAX_PROBABILITY) {
+      } else if (isNoOddsCardsCorners(b) && (watchBand || b.probability > NO_ODDS_MAX_PROBABILITY)) {
+        b.rejectReason = watchBand ? "bez kurzu zo stávkoviek len od 72 %" : "príliš vzdialená hranica – kurz 1,50 sa nedá reálne dostať";
+        b.rejectCode = "manual_far_line";
+        lowValueBets.push(b);
+      } else if (!isNoOddsCardsCorners(b) && ev == null && MANUAL_FAR_LINE_CATEGORIES.includes(b.category) && (b.rawProbability ?? b.probability) > MANUAL_MAX_PROBABILITY) {
         // 2. 11. 2026 15:10 skúšobne aj pri kurze z API – 15:25 VRÁTENÉ: z Michalových tipov by také pravidlo vyradilo
         // 24 tipov na rohy/karty s reálnym kurzom 1,50+, z ktorých vyšlo 21 (+9,0 j.). Keď stávkovka dá 1,50+,
         // tip je hrateľný a model mal pravdu. Platí len pre tipy BEZ kurzu z API.
@@ -2072,7 +2095,7 @@ export function predictMatch(
       const cur = bestInCategory.get(catKey(bet));
       const ev = rankValue(bet), curEv = cur ? rankValue(cur) : 0;
       // 29. 12. 2026 (Michal): nový trh bez kurzu z API nesmie vytlačiť tip rovnakého typu, ktorý kurz má.
-      const newNoOdds = (b: MarketPick) => (b.category === "rohy_kazdy" || b.category === "strely_celkom") && b.expectedValue == null;
+      const newNoOdds = (b: MarketPick) => (b.category === "rohy_kazdy" || b.category === "strely_celkom" || NO_ODDS_LINE_SPAN[b.market] != null) && b.expectedValue == null; // 1. 1. 2027: aj karty a rohy bez kurzu
       if (cur && newNoOdds(bet) !== newNoOdds(cur)) { if (newNoOdds(cur)) bestInCategory.set(catKey(bet), bet); continue; }
       // Držanie lopty (bez kurzu): hranica s dôverou najbližšie k spodku pásma má najväčšiu
       // šancu, že kurz v stávkovke dosiahne minimum.

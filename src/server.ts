@@ -1,4 +1,4 @@
-import { plausibleLine, offeredLines, offeredHcpLines, MIN_BOOKMAKERS, MIN_ODDS, MAX_PROBABILITY, MIN_PROBABILITY, MIN_EXPECTED_VALUE, SUSPICIOUS_EXPECTED_VALUE, findOdds, marketProbabilityDetail, STRONG_TIP_MIN_PROBABILITY, WATCH_BELOW_PROBABILITY, WATCH_BAND_MIN_PROBABILITY, BAND_65_TRIAL, clientMinProb, clientMinOdds, clientMinEv } from "./oddsMatcher";
+import { plausibleLine, offeredLines, offeredHcpLines, MIN_BOOKMAKERS, MIN_ODDS, MAX_PROBABILITY, NO_ODDS_MAX_PROBABILITY, MIN_PROBABILITY, MIN_EXPECTED_VALUE, SUSPICIOUS_EXPECTED_VALUE, findOdds, marketProbabilityDetail, STRONG_TIP_MIN_PROBABILITY, WATCH_BELOW_PROBABILITY, WATCH_BAND_MIN_PROBABILITY, BAND_65_TRIAL, clientMinProb, clientMinOdds, clientMinEv } from "./oddsMatcher";
 import { teamNamesBrowserScript } from "./teamNamesSk";
 import { listLeads, deleteLead, recordLead } from "./leadsStore";
 import { getMeta, setMeta } from "./metaStore";
@@ -145,14 +145,10 @@ function statsTips(tips: SavedTip[]): SavedTip[] {
  * na web ani do súhrnov. V Histórii tipov ostávajú so značkou „vyradená súťaž“ – nič sa nemaže,
  * stačí vrátiť ligu do LEAGUE_PRESETS a tipy sa znova rátajú. Tikety (legs) sa nevyraďujú.
  */
-/**
- * Rohy a karty (2. 11. 2026): ako predictor.ts manual_far_line – šanca pred kalibráciou nad 73 % = príliš vzdialená
- * hranica, klientom nejde. Pri automatických záznamoch sa šanca pred kalibráciou odhaduje z kalibrácie trhu.
- */
-const FAR_LINE_K: Record<string, number> = { "Rohy": 0.72, "Rohy domácich": 0.8, "Rohy hostí": 0.8, "Karty": 0.9, "Karty domácich": 0.9, "Karty hostí": 0.9 };
+/** Rohy a karty bez kurzu z API (1. 1. 2027, Michal): klientom len do dôvery NO_ODDS_MAX_PROBABILITY, ako predictor.ts. */
+const NO_ODDS_MARKET_RE = /^(Rohy|Karty)( domácich| hostí)?$/;
 function isFarLineTip(market: string, probability: number): boolean {
-  const k = FAR_LINE_K[market];
-  return !!k && 50 + (probability - 50) / k > 73;
+  return NO_ODDS_MARKET_RE.test(market) && probability > NO_ODDS_MAX_PROBABILITY;
 }
 
 // 2. 11. 2026 15:15 (Michal): všetky súťaže vrátené a staré tipy sa majú rátať ako predtým → vypnuté.

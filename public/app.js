@@ -2135,10 +2135,13 @@ function renderDayTipsView() {
  * „+ Pridať“ ich uloží s dôverou a kurzom spred výkopu; server rozhodne podľa rovnakých pravidiel.
  */
 let dayLateCache = null;
-// Rohy a karty (2. 11. 2026): rovnaké pravidlo ako predictor.ts manual_far_line – šanca pred kalibráciou nad 73 %
+// Rohy a karty bez kurzu z API (1. 1. 2027, Michal): klientom pri dôvere 72 – 76 %, ako predictor.ts NO_ODDS_MAX_PROBABILITY.
+const NO_ODDS_MAX = 76;
+// Ostatné trhy bez kurzu (2. 11. 2026): rovnaké pravidlo ako predictor.ts manual_far_line – šanca pred kalibráciou nad 73 %
 // = príliš vzdialená hranica. Pre staršie automatické záznamy (zapísané pred zmenou) sa odhaduje z kalibrácie trhu.
-const FAR_LINE_K = { "Rohy každého tímu": 0.8, "Strely v zápase": 0.8, "Rohy": 0.72, "Rohy domácich": 0.8, "Rohy hostí": 0.8, "Karty": 0.9, "Karty domácich": 0.9, "Karty hostí": 0.9 };
+const FAR_LINE_K = { "Rohy každého tímu": 0.8, "Strely v zápase": 0.8 };
 function farLineTip(t) {
+  if (/^(Rohy|Karty)( domácich| hostí)?$/.test(t.market)) return t.probability > NO_ODDS_MAX;
   const k = FAR_LINE_K[t.market];
   if (!k) return false;
   const raw = typeof t.rawProbability === "number" ? t.rawProbability : 50 + (t.probability - 50) / k;
