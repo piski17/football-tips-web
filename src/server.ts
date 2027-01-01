@@ -46,7 +46,7 @@ import {
   getRestInfo,
   getFixtureCornersAndCards,
 } from "./apiClient";
-import { FOULS_ONLY_LEAGUE_IDS, CUP_FOUL_LEAGUE_IDS, isFoulMarketName, predictMatch, predictPlayerGoal, DEFAULT_WEIGHTS, MODEL_VERSION, MarketAdjustments, marketCategory, tipType, isGoalHcpPlus, h2hAgainstFor, H2H_CHECK_MARKETS, passesStrict, STRICT_CHECK_ON, ONE_TIP_PER_MATCH } from "./predictor";
+import { FOULS_ONLY_LEAGUE_IDS, CUP_FOUL_LEAGUE_IDS, isFoulMarketName, predictMatch, predictPlayerGoal, DEFAULT_WEIGHTS, MODEL_VERSION, MarketAdjustments, marketCategory, tipType, isGoalHcpPlus, h2hAgainstFor, h2hCheckCounts, H2H_CHECK_MARKETS, passesStrict, STRICT_CHECK_ON, ONE_TIP_PER_MATCH } from "./predictor";
 import { newModelInputs } from "./newModel";
 import { computeMarketHealth, marketChangesText, clvOf, CLV_TIE } from "./marketHealth";
 import { LeaguePreset, SavedTip } from "./types";
@@ -303,6 +303,7 @@ function basicAuth(req: Request, res: Response, next: NextFunction): void {
     req.path === "/health" ||
     req.path === "/api/public/track-record" ||
     req.path === "/api/public/vip-seats" ||
+    req.path === "/api/public/h2h-retro" ||
     req.path === "/api/public/waitlist" ||
     req.path === "/api/public/hit" ||
     req.path.startsWith("/api/public/slip/") ||
@@ -1277,6 +1278,39 @@ async function fixtureHasTip(tip: SavedTip): Promise<boolean> {
   // 22. 11. 2026: rátajú sa len tipy pre klientov – sledovaný tip zo zápasu (napr. pásmo 65 – 72 %) uloženie klientskeho nezablokuje.
   return (await listTips()).some((t) => t.id !== tip.id && !t.watchOnly && !(t.legs && t.legs.length) && t.fixtureId === tip.fixtureId);
 }
+// 1. 1. 2027 (Michal: „skontroluj všetky tipy zo štatistík, aké by boli čísla“): jednorazový prepočet, nič v tipoch nemení.
+const H2H_RETRO_KEY = "h2hRetro0101a";
+let h2hRetro: { done: boolean; total: number; checked: number; rows: any[]; error?: string } = { done: false, total: 0, checked: 0, rows: [] };
+async function runH2hRetro(): Promise<void> {
+  const saved = await getMeta(H2H_RETRO_KEY).catch(() => null);
+  if (saved) { try { h2hRetro = JSON.parse(String(saved)); return; } catch { /* prepočíta sa znova */ } }
+  const list = statsTips(await listTips()).filter((t) => t.status === "won" || t.status === "lost" || t.status === "void");
+  h2hRetro = { done: false, total: list.length, checked: 0, rows: [] };
+  const queue = [...list];
+  const worker = async () => { for (let t = queue.shift(); t; t = queue.shift()) {
+    const row: any = { day: tipDayKey(t), match: `${t.homeTeam} – ${t.awayTeam}`, market: t.market, selection: t.selection, odds: t.odds ?? null, status: t.status, probability: t.probability, n: null };
+    try {
+      if (Number(t.fixtureId) > 0 && !(t.legs && t.legs.length)) {
+        const fixture = await getFixtureById(Number(t.fixtureId));
+        if (fixture) {
+          const kick = new Date(t.matchDate).getTime();
+          const h2h = (await getHeadToHead(fixture.homeTeam.id, fixture.awayTeam.id, 10))
+            .filter((m) => m.fixtureId !== Number(t.fixtureId) && !(new Date(m.date).getTime() >= kick));
+          const stats = await getHeadToHeadStats(h2h, fixture.homeTeam.name, fixture.homeTeam.id);
+          row.n = h2hCheckCounts(String(t.market), String(t.selection), stats, { homeTeam: t.homeTeam, homeTeamId: fixture.homeTeam.id, matches: h2h });
+          row.against = h2hAgainstFor(String(t.market), String(t.selection), stats, { homeTeam: t.homeTeam, homeTeamId: fixture.homeTeam.id, matches: h2h }) ?? null;
+        }
+      }
+    } catch (err) { row.err = String((err as Error)?.message ?? err).slice(0, 80); }
+    h2hRetro.rows.push(row);
+    h2hRetro.checked++;
+  } };
+  await Promise.all([worker(), worker()]); // dva naraz – limit API je 450 požiadaviek za minútu
+  h2hRetro.done = true;
+  await setMeta(H2H_RETRO_KEY, JSON.stringify(h2hRetro));
+}
+app.get("/api/public/h2h-retro", (_req, res) => { res.json(h2hRetro); });
+
 /** Kontrola vzájomných zápasov priamo na serveri (23. 11. 2026). Pri chybe API sa tip nezablokuje. */
 async function serverH2hAgainst(tip: SavedTip): Promise<string | undefined> {
   if (!(Number(tip.fixtureId) > 0) || !H2H_CHECK_MARKETS.includes(String(tip.market))) return undefined;
@@ -5068,6 +5102,7 @@ async function h2hBookLineFixOnce(): Promise<number> {
 app.listen(PORT, () => {
   console.log(`TipRadar beží na porte ${PORT}`);
   void refreshTelegramWebhookSecret(telegramWebhookSecret());
+  setTimeout(() => { runH2hRetro().catch((err) => { h2hRetro.error = String(err?.message ?? err); }); }, 20000);
   // 2. 11. 2026 20:50: pásmo 70 – 80 %, kurz od 1,50 – raz vráti tipy odložené pri 1,60 a tipy pod 70 % presunie do sledovaných.
   // (Presun pod 1,60 – moveTipsBelowOddsOnce – sa už nevolá.)
   void restoreBelow160AndBand70Once(MIN_PROBABILITY)

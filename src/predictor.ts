@@ -1000,6 +1000,10 @@ export function h2hAgainstFor(market: string, selection: string, h2hStats: H2HSt
   }
   return reasons.length ? reasons.join("; ") : undefined;
 }
+/** Koľko vzájomných zápasov sa dalo overiť a v koľkých by tip prehral: [všetky, prehral, rovnaké ihrisko, prehral]. */
+export function h2hCheckCounts(market: string, selection: string, h2hStats: H2HStats[] | undefined | null, ctx?: H2HCheckContext): number[] {
+  return [false, true].flatMap((v) => { const r = h2hGroup(market, selection, h2hStats, ctx, v); return [r?.lost.length ?? 0, r?.lost.filter(Boolean).length ?? 0]; });
+}
 /** Jedna skupina vzájomných zápasov: pri každom, či by tip prehral (presne na hranici = neprehral). null = trh sa nedá overiť. */
 function h2hGroup(market: string, selection: string, h2hStats: H2HStats[] | undefined | null, ctx: H2HCheckContext | undefined, venue: boolean): { lost: boolean[]; shown: string[] } | null {
   const goals = () => [...(ctx?.matches ?? [])]
