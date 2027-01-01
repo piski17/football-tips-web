@@ -952,23 +952,49 @@ const H2H_CHECK: Record<string, (x: H2HStats) => number | null | undefined> = {
     "Držanie lopty hostí": (x) => (typeof x.homePossession === "number" ? 100 - x.homePossession : null),
   };
 
+// 1. 1. 2027 (Michal, Leeds – Everton +2,5): kontrola aj pre handicap rohov, stačia 3 vzájomné zápasy. Pozerá sa zvlášť
+// na posledných 5 vzájomných zápasov a zvlášť na posledných 5 na rovnakom ihrisku; stačí, že tip nesedí v jednej skupine.
+const HCP_CORNERS = "Handicap – rohy";
+const HCP_H2H_MIN = 3;
+type CornerPair = { h: number; a: number };
+function cornerPairs(list: H2HStats[] | undefined | null, venue: boolean): CornerPair[] {
+  return (list ?? [])
+    .filter((x) => (venue ? x.sameVenue : !x.venueOnly) && typeof x.homeCorners === "number" && typeof x.awayCorners === "number")
+    .slice(0, 5)
+    .map((x) => ({ h: x.homeCorners as number, a: x.awayCorners as number }));
+}
+function hcpCornersAgainst(selection: string, list: H2HStats[] | undefined | null, homeTeam?: string): string | undefined {
+  const m = /^(.*) ([+−-])(\d+(?:[.,]\d+)?)$/.exec(selection);
+  if (!m || !homeTeam) return undefined;
+  const isHome = m[1] === homeTeam, line = (m[2] === "+" ? 1 : -1) * Number(m[3].replace(",", "."));
+  const reasons: string[] = [];
+  for (const venue of [false, true]) {
+    const v = cornerPairs(list, venue);
+    if (v.length < HCP_H2H_MIN) continue;
+    const lost = v.filter((x) => (isHome ? x.h - x.a : x.a - x.h) + line < 0).length;
+    if (lost * 2 > v.length) reasons.push(`${venue ? "na rovnakom ihrisku" : "vo vzájomných zápasoch"} by tip neprešiel ${lost}× z ${v.length} (rohy ${v.map((x) => `${x.h}:${x.a}`).join(", ")})`);
+  }
+  return reasons.length ? reasons.join("; ") : undefined;
+}
+
 /**
  * Kontrola vzájomných zápasov pre jeden tip (zdieľaná modelom aj serverom pri ukladaní – 23. 11. 2026, Michal:
  * tip Bröndby – Midtjylland uložený z tabuľky hraníc obišiel kontrolu). Vráti text dôvodu, ak by tip vo väčšine
  * vzájomných zápasov neprešiel; inak undefined.
  */
-export function h2hAgainstFor(market: string, selection: string, h2hStats: H2HStats[] | undefined | null, minN: number = H2H_MIN): string | undefined {
+export function h2hAgainstFor(market: string, selection: string, h2hStats: H2HStats[] | undefined | null, minN: number = H2H_MIN, homeTeam?: string): string | undefined {
+  if (market === HCP_CORNERS) return hcpCornersAgainst(selection, h2hStats, homeTeam);
   const get = H2H_CHECK[market];
   const m = /^(Over|Under)\s+([\d.]+)/.exec(selection);
   if (!get || !m) return undefined;
   const line = Number(m[2]);
-  const vals = (h2hStats ?? []).map(get).filter((v): v is number => typeof v === "number" && isFinite(v));
+  const vals = (h2hStats ?? []).filter((x) => !x.venueOnly).map(get).filter((v): v is number => typeof v === "number" && isFinite(v));
   // Málo vzájomných zápasov so štatistikou → rozhoduje model (19. 11. 2026, Michal).
   if (vals.length < minN) return undefined;
   const lost = vals.filter((v) => (m[1] === "Over" ? v < line : v > line)).length;
   return lost * 2 > vals.length ? `vo vzájomných zápasoch by tip neprešiel ${lost}× z ${vals.length} (${vals.join(", ")})` : undefined;
 }
-export const H2H_CHECK_MARKETS = Object.keys(H2H_CHECK);
+export const H2H_CHECK_MARKETS = [...Object.keys(H2H_CHECK), HCP_CORNERS];
 function h2hWeight(n: number): number {
   return n >= 5 ? 0.25 : n === 4 ? 0.2 : n === 3 ? 0.15 : 0;
 }
@@ -1144,6 +1170,9 @@ export function predictMatch(
     xg.away = clamp(xg.away * awayX * tiredAway * (1 + (1 - tiredHome) / 2), 0.15, 5);
   }
   // Vzájomné zápasy spresnia očakávané góly (výsledok, góly, oba tímy skórujú…).
+  // Zápasy pridané len kvôli rovnakému ihrisku (venueOnly) berie iba handicap rohov, ostatné trhy ostávajú bez zmeny.
+  const h2hAll = h2hStats;
+  h2hStats = h2hStats?.filter((x) => !x.venueOnly);
   const h2hMin = h2hMinFor(fixture.league?.id);
   const h2hG = h2hGoals(h2h, fixture.homeTeam.id, h2hMin);
   if (h2hG && h2hG.weight > 0) {
@@ -1684,11 +1713,24 @@ export function predictMatch(
     };
     const h2hTxt = (b: { n: number; h: number; a: number; w?: number }, what: string) =>
       b.n ? ` Vo vzájomných zápasoch (${b.n}) ${what} ${fmt1(b.h)} : ${fmt1(b.a)} – ${b.w && b.w > 0.5 ? `váha ${Math.round(b.w * 100)} % vzájomné, zvyšok posledných 5 zápasov` : "započítané napoly s posledných 5 zápasmi"}.` : " Vzájomných zápasov so štatistikou je menej ako 3 – len posledných 5 zápasov.";
+    // 1. 1. 2027 (Michal): vzájomná polovica odhadu = napoly posledných 5 vzájomných a napoly posledných 5 na rovnakom
+    // ihrisku (ak sú aspoň 3 so štatistikou rohov; inak len všetky vzájomné).
+    const avgPair = (v: CornerPair[]): CornerPair => ({ h: v.reduce((s2, x) => s2 + x.h, 0) / v.length, a: v.reduce((s2, x) => s2 + x.a, 0) / v.length });
+    const cornersH2HBlend = (t: { hm: LineModel; am: LineModel }) => {
+      const all = cornerPairs(h2hAll, false), ven = cornerPairs(h2hAll, true);
+      if (all.length < HCP_H2H_MIN) return { ...t, txt: " Vzájomných zápasov so štatistikou je menej ako 3 – len posledných 5 zápasov." };
+      const A = avgPair(all), V = ven.length >= HCP_H2H_MIN ? avgPair(ven) : null;
+      const h = V ? (A.h + V.h) / 2 : A.h, a = V ? (A.a + V.a) / 2 : A.a;
+      return {
+        hm: { ...t.hm, mean: (t.hm.mean + h) / 2 }, am: { ...t.am, mean: (t.am.mean + a) / 2 },
+        txt: ` Vo vzájomných zápasoch (${all.length}) rohy v priemere ${fmt1(A.h)} : ${fmt1(A.a)}${V ? `, na rovnakom ihrisku (${ven.length}) ${fmt1(V.h)} : ${fmt1(V.a)}` : ""} – započítané napoly s posledných 5 zápasmi.`,
+      };
+    };
     const tc0 = team("Rohy domácich", "Rohy hostí");
     // 22. 11. 2026 18:09 (Michal): handicap rohov len v najvyšších súťažiach (top 5 líg + Liga majstrov).
     if (tc0 && FOUL_LEAGUE_IDS.includes(Number(fixture.league?.id))) {
-      const tc = h2hBlendTeam(tc0, "homeCorners", "awayCorners");
-      addHcp("Handicap – rohy", "hcp_rohy", teamJoint(tc.hm, tc.am), `Očakávané rohy ${fmt1(tc.hm.mean)} : ${fmt1(tc.am.mean)}.${h2hTxt(tc, "rohy v priemere")}`);
+      const tc = cornersH2HBlend(tc0);
+      addHcp("Handicap – rohy", "hcp_rohy", teamJoint(tc.hm, tc.am), `Očakávané rohy ${fmt1(tc.hm.mean)} : ${fmt1(tc.am.mean)}.${tc.txt}`);
     }
     // 27. 12. 2026 (Michal): handicap kariet medzi tipmi (top 5 líg + Liga majstrov), šanca z očakávaných kariet oboch tímov.
     // 29. 12. 2026 (Michal): ODSTRÁNENÝ zo stávok. Návrat: HCP_CARDS = true, trh von z NOT_RECOMMENDED_MARKETS a app.js (HCP_BOOK, LATE_HIDDEN_MARKETS).
@@ -1934,7 +1976,7 @@ export function predictMatch(
   // s posledným vzájomnými zápasmi (aspoň 3 so štatistikou). Ak by vo väčšine z nich neprešiel, ide len do
   // sledovaných (h2hAgainst). Odhad modelu sa nemení. Od 20. 11. 2026 aj držanie lopty.
   for (const c of candidates) {
-    const against = h2hAgainstFor(c.market, c.selection, h2hStats, h2hMin);
+    const against = h2hAgainstFor(c.market, c.selection, h2hAll, h2hMin, fixture.homeTeam.name);
     if (against) {
       c.h2hAgainst = against;
       c.explanation = (c.explanation ? c.explanation + " " : "") + `⚠️ Vzájomné zápasy: ${c.h2hAgainst} – len do sledovaných.`;

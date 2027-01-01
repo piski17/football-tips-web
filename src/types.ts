@@ -123,6 +123,10 @@ export interface OverUnderMarket {
 export interface H2HStats {
   /** Zápas starší ako 5 rokov – do odhadu modelu sa nezapočíta, len do kontroly vzájomných zápasov. */
   old?: boolean;
+  /** 1. 1. 2027 (Michal): vzájomný zápas hraný na rovnakom ihrisku (dnešný domáci bol domáci aj vtedy). */
+  sameVenue?: boolean;
+  /** Starší zápas mimo 5 najnovších, pridaný len kvôli rovnakému ihrisku – berie ho iba handicap rohov. */
+  venueOnly?: boolean;
   /** Štatistiky jednotlivých tímov (15. 11. 2026) – vzhľadom na domácich/hostí AKTUÁLNEHO zápasu. */
   homeCorners?: number | null;
   awayCorners?: number | null;

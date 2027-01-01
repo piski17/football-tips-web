@@ -172,7 +172,7 @@ async function predictAsOf(fixture: Fixture, leagueId: number, season: number): 
     if (cup.homeOk) homePriors = null;
     if (cup.awayOk) awayPriors = null;
   }
-  const h2hStats = await getHeadToHeadStats(h2h, fixture.homeTeam.name).catch(() => []);
+  const h2hStats = await getHeadToHeadStats(h2h, fixture.homeTeam.name, fixture.homeTeam.id).catch(() => []);
   // Chýbajúci hráči (zranenia, tresty) – len pre nový model. Štatistiky hráčov sú
   // za celú sezónu (API ich k dátumu nevie), na odhad dôležitosti hráča to stačí.
   const [homePlayers, awayPlayers, missing] = await Promise.all([

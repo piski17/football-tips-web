@@ -1031,7 +1031,7 @@ async function analyzeFixture(fixture: any, leagueId: any, season: any, record =
   const referee = await getRefereeProfile(Number(leagueId), Number(season), refereeName).catch(() => null);
 
   // Štatistiky posledných vzájomných zápasov (rohy, karty…) – pri chybe sa jednoducho nepoužijú.
-  const h2hStats = await getHeadToHeadStats(h2h, fixture.homeTeam.name).catch(() => []);
+  const h2hStats = await getHeadToHeadStats(h2h, fixture.homeTeam.name, fixture.homeTeam.id).catch(() => []);
   // Liga majstrov: pravidlo „aspoň 3 zápasy v sezóne" podľa všetkých súťaží tímu.
   let seasonGamesAny: number | null = null;
   if (CUP_LEAGUE_IDS.includes(Number(leagueId))) {
@@ -1287,8 +1287,8 @@ async function serverH2hAgainst(tip: SavedTip): Promise<string | undefined> {
     const kick = new Date(tip.matchDate).getTime();
     const h2h = (await getHeadToHead(fixture.homeTeam.id, fixture.awayTeam.id, 10))
       .filter((m) => m.fixtureId !== Number(tip.fixtureId) && !(new Date(m.date).getTime() >= kick));
-    const stats = await getHeadToHeadStats(h2h, fixture.homeTeam.name);
-    return h2hAgainstFor(String(tip.market), String(tip.selection), stats, h2hMinFor(tip.leagueId));
+    const stats = await getHeadToHeadStats(h2h, fixture.homeTeam.name, fixture.homeTeam.id);
+    return h2hAgainstFor(String(tip.market), String(tip.selection), stats, h2hMinFor(tip.leagueId), tip.homeTeam);
   } catch (err) {
     console.error("Kontrola vzájomných zápasov pri ukladaní zlyhala:", err);
     return undefined;

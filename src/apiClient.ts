@@ -1397,18 +1397,21 @@ export async function getFixtureOdds(fixtureId: number, fresh = false): Promise<
  */
 export async function getHeadToHeadStats(
   h2h: HeadToHeadMatch[],
-  currentHomeTeamName: string
+  currentHomeTeamName: string,
+  currentHomeTeamId?: number
 ): Promise<H2HStats[]> {
   // 18. 11. 2026 (Michal): do odhadu len vzájomné zápasy za posledné 3 roky (predtým 5).
   const since = Date.now() - 3 * 365 * 24 * 60 * 60 * 1000;
-  const recent = h2h
+  const played = h2h
     // 15. 11. 2026: berú sa 5 najnovšie aj staršie ako 5 rokov (značka old) – model ich do odhadu
     // nezapočíta, použije ich len kontrola vzájomných zápasov (h2hAgainst).
     .filter((m) => m.homeGoals !== null && m.awayGoals !== null)
-    .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
-    .slice(0, 5);
+    .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+  const recent = played.slice(0, 5);
+  // 1. 1. 2027 (Michal): pri handicape rohov aj posledných 5 vzájomných zápasov na rovnakom ihrisku.
+  const venue = currentHomeTeamId ? played.filter((m) => m.homeTeamId === currentHomeTeamId).slice(0, 5) : [];
   const out: H2HStats[] = [];
-  for (const m of recent) {
+  for (const m of [...recent, ...venue.filter((x) => !recent.includes(x))]) {
     const cacheKey = `h2hStats:${m.fixtureId}`;
     let stats = getCached<Awaited<ReturnType<typeof getFixtureCornersAndCards>>>(cacheKey);
     if (stats === undefined) {
@@ -1426,6 +1429,8 @@ export async function getHeadToHeadStats(
     };
     out.push({
       ...(new Date(m.date).getTime() < since ? { old: true } : {}),
+      ...(venue.includes(m) ? { sameVenue: true } : {}),
+      ...(recent.includes(m) ? {} : { venueOnly: true }),
       homeCorners: side(stats.cornersByTeam, true),
       awayCorners: side(stats.cornersByTeam, false),
       homeCards: side(stats.cardsByTeam, true),
