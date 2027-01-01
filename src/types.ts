@@ -369,6 +369,8 @@ export interface SavedTip {
   strictFail?: boolean;
   /** Kontrola vzájomných zápasov (15. 11. 2026) – dôvod, prečo tip išiel len do sledovaných. */
   h2hAgainst?: string;
+  /** 1. 1. 2027: starý handicap na rohy presunutý do sledovaných spätne (vzájomné zápasy proti). */
+  h2hRetro0101?: boolean;
   strictWouldFail?: boolean;
   /** Tip zo skúšobného pásma 65 – 67 % (28. 10. 2026) – len sledovať, vlastná skupina v Histórii tipov. */
   watchBand?: boolean;

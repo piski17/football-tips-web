@@ -5065,6 +5065,26 @@ async function h2hBookLineFixOnce(): Promise<number> {
   return moved;
 }
 
+/**
+ * 1. 1. 2027 22:44 (Michal: „uprav všetky handicapy na rohy podľa tohto nového“): raz prejde všetky klientske tipy na
+ * handicap rohov prísnou kontrolou vzájomných zápasov; proti = do sledovaných (mimo štatistík, v databáze ostávajú).
+ * Návrat: tipom so značkou h2hRetro0101 zrušiť watchOnly a h2hAgainst.
+ */
+async function h2hCornersHcpOnce(): Promise<number> {
+  const KEY = "h2hCornersHcp0101";
+  if (await getMeta(KEY)) return 0;
+  const moved: string[] = [];
+  for (const t of await listTips()) {
+    if (t.watchOnly || (t.legs && t.legs.length) || t.market !== "Handicap – rohy") continue;
+    const against = await serverH2hAgainst(t);
+    if (!against) continue;
+    await updateTip(t.id, { watchOnly: true, h2hAgainst: against, h2hRetro0101: true, strongOfDay: undefined });
+    moved.push(t.id);
+  }
+  await setMeta(KEY, JSON.stringify({ at: new Date().toISOString(), moved }));
+  return moved.length;
+}
+
 app.listen(PORT, () => {
   console.log(`TipRadar beží na porte ${PORT}`);
   void refreshTelegramWebhookSecret(telegramWebhookSecret());
@@ -5107,6 +5127,8 @@ app.listen(PORT, () => {
     // 23. 11. 2026 (Michal): znova pre zápasy od 20. 11. – zo zápasu a druhu ostane klientom tip s najväčšou dôverou.
     .then(() => moveSameTypeOnce((market) => { const c = marketCategory(market); return c ? tipType(c) : null; }, SAME_TYPE_KEY_1123, "2026-11-20"))
     .then((n) => { if (n) console.log(`1 tip z druhu (od 20. 11.): presunuté do sledovaných ${n}`); })
+    .then(() => h2hCornersHcpOnce())
+    .then((n) => { if (n) console.log(`Handicap na rohy, vzájomné zápasy: presunuté do sledovaných ${n}`); })
     .then(() => h2hBookLineFixOnce())
     .then((n) => { if (n) console.log(`Vzájomné zápasy (tipy z tabuľky od 20. 11.): presunuté do sledovaných ${n}`); })
     .catch((err) => console.error("Presun tipov rovnakého druhu (od 20. 11.) zlyhal:", err))
