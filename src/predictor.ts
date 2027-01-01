@@ -956,7 +956,12 @@ const H2H_CHECK: Record<string, (x: H2HStats) => number | null | undefined> = {
 // Pozerá sa na posledných 5 vzájomných zápasov a zvlášť na posledných 5 na rovnakom ihrisku; stačí, že tip nesedí v jednej skupine.
 const HCP_CORNERS = "Handicap – rohy";
 const HCP_H2H_MIN = 3; // len pre odhad (priemer vzájomných zápasov); kontrola platí od H2H_CHECK_MIN
-/** 1. 1. 2027 22:24 (Michal): kontrola vzájomných zápasov zasiahne už od prvého zápasu, pri všetkých druhoch stávok (predtým 5). Odhad modelu sa nemení. */
+/**
+ * 1. 1. 2027 22:43 (Michal, po prepočte štatistík): prísna kontrola – už od 1. vzájomného zápasu a zvlášť aj na rovnakom
+ * ihrisku – platí LEN pri handicape na rohy. Ostatné stávky ako predtým: od 5 vzájomných, bez ihriska, góly a handicap
+ * gólov bez kontroly. Návrat ku všetkým: STRICT_H2H_ALL = true.
+ */
+const STRICT_H2H_ALL = false;
 const H2H_CHECK_MIN = 1;
 type CornerPair = { h: number; a: number };
 function cornerPairs(list: H2HStats[] | undefined | null, venue: boolean): CornerPair[] {
@@ -988,13 +993,15 @@ export interface H2HCheckContext {
  * vzájomných zápasov neprešiel; inak undefined.
  */
 export function h2hAgainstFor(market: string, selection: string, h2hStats: H2HStats[] | undefined | null, ctx?: H2HCheckContext): string | undefined {
+  const strict = STRICT_H2H_ALL || market === HCP_CORNERS;
+  if (!strict && !H2H_CHECK[market]) return undefined;
   const reasons: string[] = [];
-  // 1. 1. 2027 22:25 (Michal: „hlavne vzájomné zápasy hrané doma a vonku“): pri každom druhu stávky dve skupiny –
+  // 1. 1. 2027 22:25 (Michal: „hlavne vzájomné zápasy hrané doma a vonku“): pri prísnej kontrole dve skupiny –
   // posledných 5 vzájomných a posledných 5 na rovnakom ihrisku. Stačí, že tip vo väčšine nesedí v jednej z nich.
-  for (const venue of [false, true]) {
+  for (const venue of strict ? [false, true] : [false]) {
     const r = h2hGroup(market, selection, h2hStats, ctx, venue);
     // Žiadny vzájomný zápas so štatistikou → rozhoduje model (19. 11. 2026, Michal).
-    if (!r || r.lost.length < H2H_CHECK_MIN) continue;
+    if (!r || r.lost.length < (strict ? H2H_CHECK_MIN : H2H_MIN)) continue;
     const lost = r.lost.filter(Boolean).length;
     if (lost * 2 > r.lost.length) reasons.push(`${venue ? "na rovnakom ihrisku" : "vo vzájomných zápasoch"} by tip neprešiel ${lost}× z ${r.lost.length} (${r.shown.join(", ")})`);
   }
@@ -1024,7 +1031,7 @@ function h2hGroup(market: string, selection: string, h2hStats: H2HStats[] | unde
     .filter((v): v is number => typeof v === "number" && isFinite(v));
   return { lost: vals.map((v) => (m[1] === "Over" ? v < line : v > line)), shown: vals.map(String) };
 }
-export const H2H_CHECK_MARKETS = [...Object.keys(H2H_CHECK), ...Object.keys(H2H_GOAL_CHECK), HCP_GOALS, HCP_CORNERS];
+export const H2H_CHECK_MARKETS = [...Object.keys(H2H_CHECK), ...(STRICT_H2H_ALL ? [...Object.keys(H2H_GOAL_CHECK), HCP_GOALS] : []), HCP_CORNERS];
 function h2hWeight(n: number): number {
   return n >= 5 ? 0.25 : n === 4 ? 0.2 : n === 3 ? 0.15 : 0;
 }
@@ -2003,7 +2010,7 @@ export function predictMatch(
   };
   // Kontrola vzájomných zápasov (15. 11. 2026, Michal – po tipe „Rohy hostí nad 1,5“ pri San Maríne, ktoré malo
   // vo vzájomných zápasoch 0, 2 a 1 roh): pri rohoch, kartách, strelách a fauloch (zápas aj tím) sa tip porovná
-  // s posledným vzájomnými zápasmi (od 1. 1. 2027 stačí 1, aj góly a handicapy). Ak by vo väčšine z nich neprešiel, ide len do
+  // s posledným vzájomnými zápasmi (aspoň 5; handicap na rohy od 1. 1. 2027 stačí 1). Ak by vo väčšine z nich neprešiel, ide len do
   // sledovaných (h2hAgainst). Odhad modelu sa nemení. Od 20. 11. 2026 aj držanie lopty.
   for (const c of candidates) {
     const against = h2hAgainstFor(c.market, c.selection, h2hAll, { homeTeam: fixture.homeTeam.name, homeTeamId: fixture.homeTeam.id, matches: h2h });
