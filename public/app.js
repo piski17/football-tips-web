@@ -1629,7 +1629,7 @@ function bookLineMarketLabel(r, m) {
 function bookLineHtml(i, bet, r) {
   const poss = (bet.market || "").startsWith("Držanie lopty");
   const hcp = HCP_BOOK.test(bet.market || "");
-  const pass = r ? passLinesHtml(r, bet.market) : "";
+  const pass = r ? passLinesHtml(r, bet.market, bet) : "";
   // 19. 12. 2026 (Michal): fauly len v zápase (fauly domácich / hostí z ponuky preč).
   // 21. 11. 2026 (Michal): v každom riadku sa dá vybrať trh – fauly v zápase / domácich / hostí, držanie domácich / hostí.
   const mkts = r ? bookLineMarkets(r, bet.market) : [bet.market];
@@ -1653,7 +1653,7 @@ function bookLineHtml(i, bet, r) {
  * 20. 11. 2026 (Michal: „tá hranica, ktorú dáš ty, nepustí“): zoznam hraníc, pri ktorých by tip prešiel,
  * a rozpätie kurzu (od minima po hornú hranicu hodnoty +25 %). Michal hneď vidí, či ju stávkovka má.
  */
-function passLinesHtml(r, market) {
+function passLinesHtml(r, market, bet) {
   if (HCP_BOOK.test(market)) return "";
   const poss = market.startsWith("Držanie lopty");
   let center;
@@ -1673,6 +1673,8 @@ function passLinesHtml(r, market) {
     if (typeof rows === "string") continue;
     rows.forEach((x) => {
       const th = lineThresholds(market);
+      // 1. 1. 2027: hranica samotného tipu platí s jeho dôverou (ako pri výpočte) – predtým tu chýbala a svietilo „Pri žiadnej hranici by tip neprešiel“.
+      if (bet && bet.selection === x.selection && typeof bet.probability === "number") x.probability = bet.probability;
       if (x.probability < th.minProb || x.probability > 80 || h2hBlockedFor(r, market, x.selection)) return;
       const p = x.probability / 100;
       const lo = Math.max(clientMinOdds(market, x.probability), clientMinEv(market) / p), hi = MAX_EV / p;
