@@ -952,10 +952,12 @@ const H2H_CHECK: Record<string, (x: H2HStats) => number | null | undefined> = {
     "Držanie lopty hostí": (x) => (typeof x.homePossession === "number" ? 100 - x.homePossession : null),
   };
 
-// 1. 1. 2027 (Michal, Leeds – Everton +2,5): kontrola aj pre handicap rohov, stačia 3 vzájomné zápasy. Pozerá sa zvlášť
-// na posledných 5 vzájomných zápasov a zvlášť na posledných 5 na rovnakom ihrisku; stačí, že tip nesedí v jednej skupine.
+// 1. 1. 2027 (Michal, Leeds – Everton +2,5): kontrola aj pre handicap rohov, góly a handicap gólov.
+// Pozerá sa na posledných 5 vzájomných zápasov a zvlášť na posledných 5 na rovnakom ihrisku; stačí, že tip nesedí v jednej skupine.
 const HCP_CORNERS = "Handicap – rohy";
-const HCP_H2H_MIN = 3;
+const HCP_H2H_MIN = 3; // len pre odhad (priemer vzájomných zápasov); kontrola platí od H2H_CHECK_MIN
+/** 1. 1. 2027 22:24 (Michal): kontrola vzájomných zápasov zasiahne už od prvého zápasu, pri všetkých druhoch stávok (predtým 5). Odhad modelu sa nemení. */
+const H2H_CHECK_MIN = 1;
 type CornerPair = { h: number; a: number };
 function cornerPairs(list: H2HStats[] | undefined | null, venue: boolean): CornerPair[] {
   return (list ?? [])
@@ -963,18 +965,21 @@ function cornerPairs(list: H2HStats[] | undefined | null, venue: boolean): Corne
     .slice(0, 5)
     .map((x) => ({ h: x.homeCorners as number, a: x.awayCorners as number }));
 }
-function hcpCornersAgainst(selection: string, list: H2HStats[] | undefined | null, homeTeam?: string): string | undefined {
-  const m = /^(.*) ([+−-])(\d+(?:[.,]\d+)?)$/.exec(selection);
-  if (!m || !homeTeam) return undefined;
-  const isHome = m[1] === homeTeam, line = (m[2] === "+" ? 1 : -1) * Number(m[3].replace(",", "."));
-  const reasons: string[] = [];
-  for (const venue of [false, true]) {
-    const v = cornerPairs(list, venue);
-    if (v.length < HCP_H2H_MIN) continue;
-    const lost = v.filter((x) => (isHome ? x.h - x.a : x.a - x.h) + line < 0).length;
-    if (lost * 2 > v.length) reasons.push(`${venue ? "na rovnakom ihrisku" : "vo vzájomných zápasoch"} by tip neprešiel ${lost}× z ${v.length} (rohy ${v.map((x) => `${x.h}:${x.a}`).join(", ")})`);
-  }
-  return reasons.length ? reasons.join("; ") : undefined;
+/** Góly vo vzájomných zápasoch (1. 1. 2027, Michal: kontrola pre všetky stávky) – z pohľadu dnešného domáceho tímu. */
+const H2H_GOAL_CHECK: Record<string, (g: { h: number; a: number; first: number | null }) => number | null> = {
+  "Góly": (g) => g.h + g.a,
+  "Góly domácich": (g) => g.h,
+  "Góly hostí": (g) => g.a,
+  "Góly každého tímu": (g) => Math.min(g.h, g.a),
+  "Góly v 1. polčase": (g) => g.first,
+  "Góly v 2. polčase": (g) => (g.first == null ? null : g.h + g.a - g.first),
+};
+const HCP_GOALS = "Handicap";
+export interface H2HCheckContext {
+  homeTeam?: string;
+  homeTeamId?: number;
+  /** Vzájomné zápasy (góly) – len odohrané pred týmto zápasom. */
+  matches?: HeadToHeadMatch[];
 }
 
 /**
@@ -982,19 +987,44 @@ function hcpCornersAgainst(selection: string, list: H2HStats[] | undefined | nul
  * tip Bröndby – Midtjylland uložený z tabuľky hraníc obišiel kontrolu). Vráti text dôvodu, ak by tip vo väčšine
  * vzájomných zápasov neprešiel; inak undefined.
  */
-export function h2hAgainstFor(market: string, selection: string, h2hStats: H2HStats[] | undefined | null, minN: number = H2H_MIN, homeTeam?: string): string | undefined {
-  if (market === HCP_CORNERS) return hcpCornersAgainst(selection, h2hStats, homeTeam);
-  const get = H2H_CHECK[market];
-  const m = /^(Over|Under)\s+([\d.]+)/.exec(selection);
-  if (!get || !m) return undefined;
-  const line = Number(m[2]);
-  const vals = (h2hStats ?? []).filter((x) => !x.venueOnly).map(get).filter((v): v is number => typeof v === "number" && isFinite(v));
-  // Málo vzájomných zápasov so štatistikou → rozhoduje model (19. 11. 2026, Michal).
-  if (vals.length < minN) return undefined;
-  const lost = vals.filter((v) => (m[1] === "Over" ? v < line : v > line)).length;
-  return lost * 2 > vals.length ? `vo vzájomných zápasoch by tip neprešiel ${lost}× z ${vals.length} (${vals.join(", ")})` : undefined;
+export function h2hAgainstFor(market: string, selection: string, h2hStats: H2HStats[] | undefined | null, ctx?: H2HCheckContext): string | undefined {
+  const reasons: string[] = [];
+  // 1. 1. 2027 22:25 (Michal: „hlavne vzájomné zápasy hrané doma a vonku“): pri každom druhu stávky dve skupiny –
+  // posledných 5 vzájomných a posledných 5 na rovnakom ihrisku. Stačí, že tip vo väčšine nesedí v jednej z nich.
+  for (const venue of [false, true]) {
+    const r = h2hGroup(market, selection, h2hStats, ctx, venue);
+    // Žiadny vzájomný zápas so štatistikou → rozhoduje model (19. 11. 2026, Michal).
+    if (!r || r.lost.length < H2H_CHECK_MIN) continue;
+    const lost = r.lost.filter(Boolean).length;
+    if (lost * 2 > r.lost.length) reasons.push(`${venue ? "na rovnakom ihrisku" : "vo vzájomných zápasoch"} by tip neprešiel ${lost}× z ${r.lost.length} (${r.shown.join(", ")})`);
+  }
+  return reasons.length ? reasons.join("; ") : undefined;
 }
-export const H2H_CHECK_MARKETS = [...Object.keys(H2H_CHECK), HCP_CORNERS];
+/** Jedna skupina vzájomných zápasov: pri každom, či by tip prehral (presne na hranici = neprehral). null = trh sa nedá overiť. */
+function h2hGroup(market: string, selection: string, h2hStats: H2HStats[] | undefined | null, ctx: H2HCheckContext | undefined, venue: boolean): { lost: boolean[]; shown: string[] } | null {
+  const goals = () => [...(ctx?.matches ?? [])]
+    .filter((m) => m.homeGoals !== null && m.awayGoals !== null && (!venue || m.homeTeamId === ctx?.homeTeamId))
+    .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
+    .slice(0, 5)
+    .map((m) => {
+      const same = m.homeTeamId === ctx?.homeTeamId;
+      return { h: (same ? m.homeGoals : m.awayGoals) as number, a: (same ? m.awayGoals : m.homeGoals) as number, first: m.firstHalfGoals ?? null };
+    });
+  if (market === HCP_CORNERS || market === HCP_GOALS) {
+    const m = /^(.*) ([+−-])(\d+(?:[.,]\d+)?)$/.exec(selection);
+    if (!m || !ctx?.homeTeam) return null;
+    const isHome = m[1] === ctx.homeTeam, hcp = (m[2] === "+" ? 1 : -1) * Number(m[3].replace(",", "."));
+    const rows: CornerPair[] = market === HCP_GOALS ? goals() : cornerPairs(h2hStats, venue);
+    return { lost: rows.map((x) => (isHome ? x.h - x.a : x.a - x.h) + hcp < 0), shown: rows.map((x, i) => `${i ? "" : market === HCP_GOALS ? "góly " : "rohy "}${x.h}:${x.a}`) };
+  }
+  const m = /^(Over|Under)\s+([\d.]+)/.exec(selection), get = H2H_CHECK[market], getGoals = H2H_GOAL_CHECK[market];
+  if (!m || (!get && !getGoals)) return null;
+  const line = Number(m[2]);
+  const vals = (getGoals ? goals().map(getGoals) : (h2hStats ?? []).filter((x) => (venue ? x.sameVenue : !x.venueOnly)).map(get))
+    .filter((v): v is number => typeof v === "number" && isFinite(v));
+  return { lost: vals.map((v) => (m[1] === "Over" ? v < line : v > line)), shown: vals.map(String) };
+}
+export const H2H_CHECK_MARKETS = [...Object.keys(H2H_CHECK), ...Object.keys(H2H_GOAL_CHECK), HCP_GOALS, HCP_CORNERS];
 function h2hWeight(n: number): number {
   return n >= 5 ? 0.25 : n === 4 ? 0.2 : n === 3 ? 0.15 : 0;
 }
@@ -1170,7 +1200,7 @@ export function predictMatch(
     xg.away = clamp(xg.away * awayX * tiredAway * (1 + (1 - tiredHome) / 2), 0.15, 5);
   }
   // Vzájomné zápasy spresnia očakávané góly (výsledok, góly, oba tímy skórujú…).
-  // Zápasy pridané len kvôli rovnakému ihrisku (venueOnly) berie iba handicap rohov, ostatné trhy ostávajú bez zmeny.
+  // Zápasy pridané len kvôli rovnakému ihrisku (venueOnly) berie len kontrola a handicap rohov, odhady ostatných trhov ostávajú bez zmeny.
   const h2hAll = h2hStats;
   h2hStats = h2hStats?.filter((x) => !x.venueOnly);
   const h2hMin = h2hMinFor(fixture.league?.id);
@@ -1973,10 +2003,10 @@ export function predictMatch(
   };
   // Kontrola vzájomných zápasov (15. 11. 2026, Michal – po tipe „Rohy hostí nad 1,5“ pri San Maríne, ktoré malo
   // vo vzájomných zápasoch 0, 2 a 1 roh): pri rohoch, kartách, strelách a fauloch (zápas aj tím) sa tip porovná
-  // s posledným vzájomnými zápasmi (aspoň 3 so štatistikou). Ak by vo väčšine z nich neprešiel, ide len do
+  // s posledným vzájomnými zápasmi (od 1. 1. 2027 stačí 1, aj góly a handicapy). Ak by vo väčšine z nich neprešiel, ide len do
   // sledovaných (h2hAgainst). Odhad modelu sa nemení. Od 20. 11. 2026 aj držanie lopty.
   for (const c of candidates) {
-    const against = h2hAgainstFor(c.market, c.selection, h2hAll, h2hMin, fixture.homeTeam.name);
+    const against = h2hAgainstFor(c.market, c.selection, h2hAll, { homeTeam: fixture.homeTeam.name, homeTeamId: fixture.homeTeam.id, matches: h2h });
     if (against) {
       c.h2hAgainst = against;
       c.explanation = (c.explanation ? c.explanation + " " : "") + `⚠️ Vzájomné zápasy: ${c.h2hAgainst} – len do sledovaných.`;

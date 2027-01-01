@@ -125,7 +125,7 @@ export interface H2HStats {
   old?: boolean;
   /** 1. 1. 2027 (Michal): vzájomný zápas hraný na rovnakom ihrisku (dnešný domáci bol domáci aj vtedy). */
   sameVenue?: boolean;
-  /** Starší zápas mimo 5 najnovších, pridaný len kvôli rovnakému ihrisku – berie ho iba handicap rohov. */
+  /** Starší zápas mimo 5 najnovších, pridaný len kvôli rovnakému ihrisku – berie ho kontrola vzájomných zápasov a odhad handicapu rohov, ostatné odhady nie. */
   venueOnly?: boolean;
   /** Štatistiky jednotlivých tímov (15. 11. 2026) – vzhľadom na domácich/hostí AKTUÁLNEHO zápasu. */
   homeCorners?: number | null;
@@ -153,6 +153,8 @@ export interface HeadToHeadMatch {
   awayTeamId: number;
   homeGoals: number | null;
   awayGoals: number | null;
+  /** Góly oboch tímov spolu v 1. polčase (1. 1. 2027, kontrola vzájomných zápasov pri góloch v polčasoch). */
+  firstHalfGoals?: number | null;
 }
 
 /** Skutočný ligový priemer gólov doma/vonku, dopočítaný z celej tabuľky danej sezóny. */

@@ -46,7 +46,7 @@ import {
   getRestInfo,
   getFixtureCornersAndCards,
 } from "./apiClient";
-import { FOULS_ONLY_LEAGUE_IDS, CUP_FOUL_LEAGUE_IDS, isFoulMarketName, predictMatch, predictPlayerGoal, DEFAULT_WEIGHTS, MODEL_VERSION, MarketAdjustments, marketCategory, tipType, isGoalHcpPlus, h2hAgainstFor, h2hMinFor, H2H_CHECK_MARKETS, passesStrict, STRICT_CHECK_ON, ONE_TIP_PER_MATCH } from "./predictor";
+import { FOULS_ONLY_LEAGUE_IDS, CUP_FOUL_LEAGUE_IDS, isFoulMarketName, predictMatch, predictPlayerGoal, DEFAULT_WEIGHTS, MODEL_VERSION, MarketAdjustments, marketCategory, tipType, isGoalHcpPlus, h2hAgainstFor, H2H_CHECK_MARKETS, passesStrict, STRICT_CHECK_ON, ONE_TIP_PER_MATCH } from "./predictor";
 import { newModelInputs } from "./newModel";
 import { computeMarketHealth, marketChangesText, clvOf, CLV_TIE } from "./marketHealth";
 import { LeaguePreset, SavedTip } from "./types";
@@ -1288,7 +1288,7 @@ async function serverH2hAgainst(tip: SavedTip): Promise<string | undefined> {
     const h2h = (await getHeadToHead(fixture.homeTeam.id, fixture.awayTeam.id, 10))
       .filter((m) => m.fixtureId !== Number(tip.fixtureId) && !(new Date(m.date).getTime() >= kick));
     const stats = await getHeadToHeadStats(h2h, fixture.homeTeam.name, fixture.homeTeam.id);
-    return h2hAgainstFor(String(tip.market), String(tip.selection), stats, h2hMinFor(tip.leagueId), tip.homeTeam);
+    return h2hAgainstFor(String(tip.market), String(tip.selection), stats, { homeTeam: tip.homeTeam, homeTeamId: fixture.homeTeam.id, matches: h2h });
   } catch (err) {
     console.error("Kontrola vzájomných zápasov pri ukladaní zlyhala:", err);
     return undefined;

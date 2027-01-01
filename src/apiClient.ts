@@ -616,6 +616,7 @@ export async function getHeadToHead(
     awayTeamId: item.teams.away.id,
     homeGoals: item.goals.home,
     awayGoals: item.goals.away,
+    firstHalfGoals: typeof item.score?.halftime?.home === "number" && typeof item.score?.halftime?.away === "number" ? item.score.halftime.home + item.score.halftime.away : null,
   }));
 }
 
@@ -1408,7 +1409,7 @@ export async function getHeadToHeadStats(
     .filter((m) => m.homeGoals !== null && m.awayGoals !== null)
     .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
   const recent = played.slice(0, 5);
-  // 1. 1. 2027 (Michal): pri handicape rohov aj posledných 5 vzájomných zápasov na rovnakom ihrisku.
+  // 1. 1. 2027 (Michal): pre kontrolu vzájomných zápasov aj posledných 5 vzájomných zápasov na rovnakom ihrisku.
   const venue = currentHomeTeamId ? played.filter((m) => m.homeTeamId === currentHomeTeamId).slice(0, 5) : [];
   const out: H2HStats[] = [];
   for (const m of [...recent, ...venue.filter((x) => !recent.includes(x))]) {
