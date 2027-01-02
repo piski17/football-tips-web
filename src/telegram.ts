@@ -24,9 +24,8 @@ function plural(n: number, one: string, few: string, many: string): string {
 }
 
 const TELEGRAM_BOT_TOKEN = process.env.TELEGRAM_BOT_TOKEN;
-// 6. 12. 2026 (Michal): TipRadar už nie je pre klientov – všetky kanály (zadarmo, Členovia / VIP Klub, Chat členov)
-// zrušené. Ostáva JEDEN kanál, kam server sám posiela výsledky Michalových tipov a ranné vyhodnotenie dňa.
-// Render: TELEGRAM_CHAT_ID_VYSLEDKY (ID kanála, napr. -100…). Bez nej server do žiadneho kanála nič neposiela.
+// 6. 12. 2026 (Michal): TipRadar už nie je pre klientov – staré kanály (zadarmo, Členovia / VIP Klub, Chat členov) zrušené.
+// Kanály s výsledkami od 2. 1. 2027 sú v resultsChannels.ts; toto ID slúži len na rozoznanie starých správ.
 const RESULTS_CHAT_ID = (process.env.TELEGRAM_CHAT_ID_VYSLEDKY || "").trim();
 
 /**
@@ -187,7 +186,7 @@ async function sendToChat(chatId: string, text: string): Promise<number | null> 
  * odoslaných správ (kanál + ID správy) na prípadné neskoršie zmazanie.
  */
 function resolveChatIds(_target: TelegramTarget): string[] {
-  return []; // 6. 12. 2026: tipy ani oznámenia sa do kanálov neposielajú – len výsledky cez sendFreeResult
+  return []; // 6. 12. 2026: tipy ani oznámenia sa do kanálov neposielajú – len výsledky (resultsChannels.ts)
 }
 
 export async function sendTipToTelegram(
@@ -249,89 +248,11 @@ export async function sendTipResultToTelegram(
   return sent;
 }
 
-/** Je nastavený kanál výsledkov? */
-export function freeChannelConfigured(): boolean {
-  return Boolean(TELEGRAM_BOT_TOKEN && RESULTS_CHAT_ID);
-}
-
-/** Bilancia v bezplatnom kanáli od začiatku zverejňovania (1 tip = vklad 1 jednotka). */
-export interface FreeBalance {
-  won: number;
-  lost: number;
-  units: number;
-  from: string; // YYYY-MM-DD
-}
-
-function dayShort(day: string): string {
-  const [, m, d] = day.split("-").map((n) => parseInt(n, 10));
-  return `${d}. ${m}.`;
-}
-
 /** Zisk tipu v jednotkách pri vklade 1 j. (výhra = kurz − 1, prehra = −1, vrátený = 0). */
 export function tipUnits(tip: SavedTip): number {
   if (tip.status === "won") return typeof tip.odds === "number" && tip.odds > 1 ? tip.odds - 1 : 0;
   if (tip.status === "lost") return -1;
   return 0;
-}
-
-/** Štatistika vo FREE kanáli (16. 11. 2026, Michal: „od 1. 11. ako naše výherné a prehrané“). */
-export function freeBalanceLine(b: FreeBalance): string {
-  return `📊 Naše tipy od ${dayShort(b.from)}: <b>✅ ${plural(b.won, "výherný", "výherné", "výherných")} · ❌ ${plural(b.lost, "prehraný", "prehrané", "prehraných")}</b>`;
-}
-
-/**
- * Výsledok tipu do bezplatného kanála (1. 11. 2026, Michal: „budú tam všetky výsledky od dnes“).
- * Po zápase – výhra aj prehra, s kurzom, skóre a priebežnou bilanciou v jednotkách.
- */
-export async function sendFreeResult(tip: SavedTip, balance: FreeBalance): Promise<{ chatId: string; messageId: number }[]> {
-  if (!freeChannelConfigured()) return [];
-  const units = tipUnits(tip);
-  const head =
-    tip.status === "won"
-      ? `✅ <b>VÝHRA</b> · ${signed(units, 2)} j.`
-      : tip.status === "lost"
-        ? `❌ <b>PREHRA</b> · −1 j.`
-        : `↩️ <b>VRÁTENÉ</b> · 0 j.`;
-  const oddsTxt = typeof tip.odds === "number" && tip.odds > 1 ? `💰 Kurz <b>${fmtNum(tip.odds, 2)}</b> · dôvera modelu ${tip.probability.toFixed(0)} %` : `📈 Dôvera modelu ${tip.probability.toFixed(0)} %`;
-  let body: string;
-  if (tip.legs && tip.legs.length > 0) {
-    const icon = (s: string) => (s === "won" ? "✅" : s === "lost" ? "❌" : "➖");
-    body =
-      `🎫 Tiket (${plural(tip.legs.length, "zápas", "zápasy", "zápasov")})\n` +
-      tip.legs
-        .map(
-          (l) =>
-            `${icon(l.status)} ${escapeHtml(translateTeamName(l.homeTeam))} – ${escapeHtml(translateTeamName(l.awayTeam))}` +
-            (typeof l.actualHomeGoals === "number" && typeof l.actualAwayGoals === "number" ? ` · ${l.actualHomeGoals}:${l.actualAwayGoals}` : "") +
-            `\n    ${escapeHtml(l.market)}: ${escapeHtml(translateNamesInText(l.selection, l.homeTeam, l.awayTeam))}`
-        )
-        .join("\n");
-  } else {
-    const score =
-      typeof tip.actualHomeGoals === "number" && typeof tip.actualAwayGoals === "number" ? ` · <b>${tip.actualHomeGoals}:${tip.actualAwayGoals}</b>` : "";
-    body =
-      `⚽ ${escapeHtml(translateTeamName(tip.homeTeam))} – ${escapeHtml(translateTeamName(tip.awayTeam))}${score}\n` +
-      (tip.leagueName ? `🏆 ${escapeHtml(tip.leagueName)}\n` : "") +
-      `📊 ${escapeHtml(tip.market)}: <b>${escapeHtml(translateNamesInText(tip.selection, tip.homeTeam, tip.awayTeam))}</b>`;
-  }
-  const text = `${head}\n\n${body}\n${oddsTxt}\n\n${freeBalanceLine(balance)}`;
-  const messageId = await sendToChat(RESULTS_CHAT_ID, text);
-  return messageId ? [{ chatId: RESULTS_CHAT_ID, messageId }] : [];
-}
-
-/** Vyhodnotenie celého dňa do bezplatného kanála – keď sú všetky tipy dňa dohrané. */
-export async function sendFreeDaySummary(tips: SavedTip[], day: string, balance: FreeBalance): Promise<boolean> {
-  if (!freeChannelConfigured()) return false;
-  return (await sendToChat(RESULTS_CHAT_ID, buildFreeDaySummaryText(tips, day, balance))) !== null;
-}
-
-export function buildFreeDaySummaryText(tips: SavedTip[], day: string, balance: FreeBalance): string {
-  return buildDailyResultsText(tips, day)
-    .replace(/ \(\d+ %\)\n/, "\n") // bez percent – na webe aj tu len počty a jednotky
-    .replace(
-    /\n<i>Poctivá história – vrátane prehratých tipov\.<\/i>$/,
-    `${freeBalanceLine(balance)}\n\n<i>Poctivá história – vrátane prehratých tipov.</i>`
-  );
 }
 
 export async function sendCustomMessage(

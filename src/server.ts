@@ -15,7 +15,8 @@ import { saveSlip, deleteSlip, listSlipIds, getSlipImage, MAX_SLIP_CHARS } from 
 import { recordMarketPredictions, settleMarketPredictions, marketSummary } from "./marketTracker";
 import { snapshotOpeningOdds } from "./oddsMove";
 import { settleV2, updateV2Closing, v2Summary } from "./tiprionV2";
-import { tiprexTestAlert, tiprionAlert, sendTiprexPick, sendTiprexFree, sendTiprexFreeAlbum, tiprionTelegramStatus, tiprionTelegramConnect, recordTiprexPicks, updateTiprexClosing, settleTiprex, resettleTiprexCardsOnce, fixBahiaCoritibaOnce, tiprexSummary, tiprexBankPicks, tiprexPublicStats, addTiprexWaitlist, tiprexWaitlistCount } from "./tiprex";
+import { registerChannel, syncResultsChannels, syncChannel, connectChannel, setChannelOn, channelView, isChannelKey } from "./resultsChannels";
+import { tiprexTestAlert, tiprionAlert, sendTiprexPick, sendTiprexFree, sendTiprexFreeAlbum, tiprionTelegramStatus, tiprionTelegramConnect, recordTiprexPicks, updateTiprexClosing, settleTiprex, resettleTiprexCardsOnce, fixBahiaCoritibaOnce, tiprexSummary, tiprexBankPicks, marketEn, selectionEn, tiprexPublicStats, addTiprexWaitlist, tiprexWaitlistCount } from "./tiprex";
 import { scanSurebets, computeSurebets, fixtureResult, topBooksPresent, TOP_BOOKS, surebetStatus, surebetLog, getMyBooks, setMyBooks, startSurebetScanner, setOnScan } from "./surebets";
 import { recordAutoFixture, listAuto, listAutoFixtures, autoFixtureDone, updateAuto, pruneAuto, AutoEntry } from "./autoStore";
 import "dotenv/config";
@@ -63,7 +64,7 @@ import {
   setTelegramWebhook,
   notifyAdminExpiringSubscribers,
   sendCustomMessage,
-  sendTipResultToTelegram, notifyAdmin, buildDailyResultsText, translateTeamName, translateNamesInText, refreshTelegramWebhookSecret, redeemPayment, sendSalesOpenToWaitlist, confirmBankPaymentAndInvite, sendMemberMessage, isMemberChannel, memberChannelConfigured, sendPackageLowReminder, freeChannelConfigured, sendFreeResult, sendFreeDaySummary, buildFreeDaySummaryText, freeBalanceLine, deleteTelegramMessages as deleteTgMessages, tipUnits, minOddsFor, FreeBalance, normalizeTelegramUrl, setAskRadarHandler, AskRadarAnswer } from "./telegram";
+  sendTipResultToTelegram, notifyAdmin, buildDailyResultsText, translateTeamName, translateNamesInText, refreshTelegramWebhookSecret, redeemPayment, sendSalesOpenToWaitlist, confirmBankPaymentAndInvite, sendMemberMessage, isMemberChannel, memberChannelConfigured, sendPackageLowReminder, deleteTelegramMessages as deleteTgMessages, tipUnits, minOddsFor, normalizeTelegramUrl, setAskRadarHandler, AskRadarAnswer } from "./telegram";
 import { paymentsEnabled, bankEnabled, isTerm, planKeyTerm, sellableTerm, SellableTerm, SELLABLE_TERMS, PAY_TERMS, BANK, bankNote, createBankPayment, getPayment, listPayments, cancelPayment, deletePayment, Payment, termLabel, tierName, addActiveMonths, SUMMER_PAUSE } from "./payments";
 import { payBySquareString } from "./payBySquare";
 import QRCode from "qrcode";
@@ -1517,7 +1518,7 @@ function parseTarget(v: unknown): TelegramTarget {
 }
 
 // ---- Telegram (6. 12. 2026, Michal): TipRadar nie je pre klientov – kanály na tipy zrušené ----
-// Ostáva jeden kanál, kam server sám posiela len výsledky (postFreeResults). Ručné posielanie tipov a oznámení je vypnuté.
+// Do kanálov ide sám len výsledok po zápase (resultsChannels.ts). Ručné posielanie tipov a oznámení je vypnuté.
 const TIPS_TO_CHANNELS_OFF = true;
 const CHANNELS_OFF_ERROR = "Tipy sa do Telegramu už neposielajú – Telegram kanál je len na výsledky a tie posiela server sám.";
 
@@ -2573,6 +2574,27 @@ app.get(["/app", "/app/"], (req, res, next) => {
   res.set("Cache-Control", "no-cache");
   res.sendFile(path.join(__dirname, "..", "public", "tiprex.html"));
 });
+// ---- Kanály s výsledkami (/kanaly) – 2. 1. 2027: pripojenie, náhľad a spustenie kanálov TipRadar a TIPRION ----
+app.get(["/kanaly", "/kanaly/"], (_req, res) => {
+  res.set("Cache-Control", "no-cache");
+  res.sendFile(path.join(__dirname, "..", "public", "kanaly.html"));
+});
+app.get("/api/results-channels", async (_req, res) => {
+  try { res.json({ channels: [await channelView("tipradar"), await channelView("tiprion")] }); }
+  catch (err: any) { res.status(500).json({ error: errText(err) }); }
+});
+app.post("/api/results-channels/:key/:action", async (req, res) => {
+  const { key, action } = req.params;
+  if (!isChannelKey(key) || !["connect", "start", "stop"].includes(action)) { res.status(404).json({ error: "Neznámy kanál." }); return; }
+  try {
+    if (action === "connect") await connectChannel(key, String(req.body?.chat ?? ""));
+    else {
+      await setChannelOn(key, action === "start");
+      if (action === "start") void syncChannel(key).catch((err) => console.error("Kanál výsledkov:", err)); // stránka sleduje priebeh sama
+    }
+    res.json({ ok: true });
+  } catch (err: any) { res.status(400).json({ error: err?.message || "Nepodarilo sa." }); }
+});
 app.post("/api/tiprex/send", express.json(), async (req, res) => { // 6. 12. 2026: tlačidlo „Poslať do Telegramu“ v app.tiprion.com
   try { const img = typeof req.body?.image === "string" ? req.body.image : undefined; const p = await sendTiprexPick(String(req.body?.id ?? ""), img, Number(req.body?.tipNo) || undefined, req.body?.asTip === true); res.json({ ok: true, sentAt: p.sentAt, resultSentAt: p.resultSentAt, tipNo: p.tipNo }); }
   catch (err: any) { res.status(400).json({ error: err?.message || "Nepodarilo sa poslať." }); }
@@ -3605,8 +3627,8 @@ async function checkPendingResults(): Promise<void> {
     });
   }
   await pendingCheck;
-  // Výsledky do Telegram kanála výsledkov – hneď po vyhodnotení.
-  await postFreeResults().catch((err) => console.error("Výsledky do Telegram kanála zlyhali:", err));
+  // Výsledky do Telegram kanálov TipRadar a TIPRION – hneď po vyhodnotení.
+  await syncResultsChannels();
   // Tichá evidencia, sledovanie miešania a tikety dňa bežia až potom, na pozadí.
   if (!backgroundCheck) {
     backgroundCheck = settleBackgroundRecords()
@@ -3617,69 +3639,31 @@ async function checkPendingResults(): Promise<void> {
   }
 }
 
-/**
- * Kanál výsledkov (6. 12. 2026, Michal: „jeden Telegram, kde budú iba moje výsledky“).
- * Každý vyhodnotený tip (rovnaké tipy ako História tipov / tipradar.eu/vysledky – bez sledovaných a duplicít)
- * server sám pošle do kanála TELEGRAM_CHAT_ID_VYSLEDKY: výhra / prehra, skóre, kurz a bilancia od 1. 11.
- * Ráno o 9:00 príde vyhodnotenie včerajška (všetky tipy dňa). Posiela sa len to, čo sa dohrá po prvom spustení
- * kanála – staré výsledky sa dodatočne neposielajú (rátajú sa len do bilancie).
- */
-const FREE_RESULTS_FROM = "2026-11-01";
-const RESULTS_CHANNEL_START_META = "resultsChannelStartAt";
-const FREE_RESULTS_MAX_PER_RUN = 10; // pri väčšom počte pošle zvyšok o 15 minút (limit Telegramu)
-let freeResultsRunning = false;
-
-async function postFreeResults(): Promise<void> {
-  if (!freeChannelConfigured() || freeResultsRunning) return;
-  freeResultsRunning = true;
-  try {
-    // Začiatok kanála: zapíše sa pri prvom behu s nastaveným kanálom.
-    let startAt = Date.parse((await getMeta(RESULTS_CHANNEL_START_META).catch(() => null)) ?? "");
-    if (!startAt) {
-      const nowIso = new Date().toISOString();
-      await setMeta(RESULTS_CHANNEL_START_META, nowIso);
-      startAt = Date.parse(nowIso);
-    }
-    const allFrom = statsTips(await listTips())
-      .filter((t) => (tipDayKey(t) ?? "") >= FREE_RESULTS_FROM)
-      .sort((a, b) => new Date(a.matchDate).getTime() - new Date(b.matchDate).getTime());
-    const done = (t: SavedTip) => t.status === "won" || t.status === "lost" || t.status === "void";
-    const old = (t: SavedTip) => new Date(t.matchDate).getTime() < startAt;
-    const balance = (list: SavedTip[]): FreeBalance => ({
-      won: list.filter((t) => t.status === "won").length,
-      lost: list.filter((t) => t.status === "lost").length,
-      units: list.reduce((sum, t) => sum + tipUnits(t), 0),
-      from: FREE_RESULTS_FROM,
-    });
-    // Samostatná správa pri každom tipe (okrem tipov doplnených až po výkope – tie len vo vyhodnotení dňa).
-    let sentNow = 0;
-    for (const tip of allFrom.filter((t) => done(t) && !t.lateAdd && !t.freeResultSent && !old(t))) {
-      if (sentNow >= FREE_RESULTS_MAX_PER_RUN) break;
-      const sent = await sendFreeResult(tip, balance(allFrom.filter((t) => done(t) && new Date(t.matchDate).getTime() <= new Date(tip.matchDate).getTime())));
-      if (sent.length === 0) break; // Telegram neodpovedá – skúsi sa pri ďalšej kontrole
-      await updateTip(tip.id, { freeResultSent: true, freeResultMessages: [...(tip.freeResultMessages ?? []), ...sent] });
-      tip.freeResultSent = true;
-      sentNow++;
-      await new Promise((r) => setTimeout(r, 3000));
-    }
-    // Vyhodnotenie dňa: ráno o 9:00 (slovenský čas) za včerajšok a staršie dni od spustenia kanála.
-    const today = dayKeySk(new Date());
-    const hourSk = Number(new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Bratislava", hour: "2-digit", hour12: false }).format(new Date()));
-    if (hourSk < 9) return;
-    const startDay = dayKeySk(new Date(startAt));
-    const days = [...new Set(allFrom.map((t) => tipDayKey(t)!).filter(Boolean))].filter((d) => d < today && d >= startDay);
-    for (const day of days) {
-      const dayTips = allFrom.filter((t) => tipDayKey(t) === day);
-      if (!dayTips.every((t) => done(t) && (t.freeResultSent || old(t) || t.lateAdd))) continue;
-      const key = `resultsDaySummary:${day}`;
-      if (await getMeta(key)) continue;
-      const upTo = allFrom.filter((t) => (tipDayKey(t) ?? "") <= day && done(t));
-      if (await sendFreeDaySummary(dayTips, day, balance(upTo))) await setMeta(key, new Date().toISOString());
-    }
-  } finally {
-    freeResultsRunning = false;
-  }
-}
+/** Kanály s výsledkami (2. 1. 2027, Michal) – posielanie je v resultsChannels.ts, tu len tipy, ktoré sa rátajú na webe. */
+registerChannel("tipradar", {
+  token: () => process.env.TELEGRAM_BOT_TOKEN,
+  items: async () => statsTips(await listTips()).filter((t) => tipDayKey(t)).map((t) => {
+    const ticket = !!t.legs?.length;
+    const names = (x: { homeTeam: string; awayTeam: string }) => `${translateTeamName(x.homeTeam)} – ${translateTeamName(x.awayTeam)}`;
+    return {
+      day: tipDayKey(t)!, kick: tipKickMs(t), status: t.status, lateAdd: t.lateAdd,
+      match: ticket ? "Tiket" : names(t),
+      bet: ticket
+        ? t.legs!.map((l) => `${names(l)}: ${translateNamesInText(l.selection, l.homeTeam, l.awayTeam)}`).join("; ")
+        : `${t.market}: ${translateNamesInText(t.selection, t.homeTeam, t.awayTeam)}`,
+      odds: typeof t.odds === "number" && t.odds > 1 ? t.odds : null,
+      score: !ticket && typeof t.actualHomeGoals === "number" && typeof t.actualAwayGoals === "number" ? `${t.actualHomeGoals}:${t.actualAwayGoals}` : null,
+    };
+  }),
+});
+registerChannel("tiprion", {
+  token: () => process.env.TIPRION_TELEGRAM_BOT_TOKEN,
+  items: async () => (await tiprexBankPicks()).map((p) => ({
+    day: dayKeySk(new Date(p.matchDate)), kick: new Date(p.matchDate).getTime(), status: p.status,
+    match: `${p.homeTeam} – ${p.awayTeam}`, bet: `${marketEn(p.market)}: ${selectionEn(p.selection, p.homeTeam, p.awayTeam)}`,
+    odds: p.odds, score: null,
+  })),
+});
 
 /** Skutočné tipy a tikety (to, čo vidia členovia a štatistiky). */
 async function settlePendingTips(): Promise<void> {
