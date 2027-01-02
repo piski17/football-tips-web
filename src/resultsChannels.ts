@@ -30,7 +30,12 @@ interface ChannelState {
   days: Record<string, SentDay>;
   error: string | null;
 }
-export interface ChannelSource { token: () => string | undefined; items: () => Promise<ResultItem[]> }
+export interface ChannelSource {
+  token: () => string | undefined;
+  items: () => Promise<ResultItem[]>;
+  /** ID kanála, do ktorého Michal naposledy pridal bota – súkromný kanál nemá adresu. */
+  detect: () => Promise<string | null>;
+}
 
 export const DAILY_FROM = "2027-01-01";
 const MAX_LEN = 3800; // Telegram dovolí 4096 znakov
@@ -132,10 +137,12 @@ async function tg(token: string | undefined, method: string, params: Record<stri
 }
 const message = (chatId: string, text: string) => ({ chat_id: chatId, text, parse_mode: "HTML", link_preview_options: { is_disabled: true } });
 
-/** „https://t.me/nazov“, „@nazov“, „nazov“ alebo číselné ID súkromného kanála (-100…). */
+/** „https://t.me/nazov“, „@nazov“, „nazov“, ID súkromného kanála (-100…) alebo odkaz na správu v ňom (t.me/c/123/4). */
 export function parseChat(raw: string): string | null {
   const v = raw.trim();
   if (/^-100\d{5,}$/.test(v)) return v;
+  const priv = /^(?:https?:\/\/)?t\.me\/c\/(\d{5,})(?:\/\d+)*\/?$/i.exec(v);
+  if (priv) return "-100" + priv[1];
   const m = /^(?:https?:\/\/)?(?:t\.me|telegram\.me)\/(?:s\/)?([A-Za-z]\w{3,})\/?$/i.exec(v) || /^@?([A-Za-z]\w{3,})$/.exec(v);
   return m ? "@" + m[1] : null;
 }
@@ -160,10 +167,12 @@ async function exclusive<T>(key: ChannelKey, fn: () => Promise<T>): Promise<T> {
 }
 
 export async function connectChannel(key: ChannelKey, raw: string): Promise<void> {
-  const chat = parseChat(raw);
-  if (!chat) throw new Error("Vlož adresu verejného kanála, napr. t.me/nazov. Pozývací odkaz so znakom + nefunguje.");
   const token = source(key).token();
   const me = await tg(token, "getMe");
+  const chat = raw.trim() ? parseChat(raw) : await source(key).detect();
+  if (!chat) throw new Error(raw.trim()
+    ? "Pozývací odkaz nefunguje. Nechaj políčko prázdne, alebo vlož odkaz na ľubovoľnú správu z kanála (v Telegrame: Kopírovať odkaz)."
+    : `Kanál som nenašiel. Odober bota @${me.username} z kanála, pridaj ho znova ako správcu a klikni ešte raz. Alebo vlož odkaz na ľubovoľnú správu z kanála.`);
   const help = `Pridaj bota @${me.username} do kanála ako správcu s právom uverejňovať správy a skús znova.`;
   let info: any, member: any;
   try {

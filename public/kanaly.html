@@ -63,9 +63,9 @@ function panel(c) {
     <p class="state ${c.on && !c.error ? "ok" : ""}">${c.chat ? `<b>${c.chat.url ? `<a href="${esc(c.chat.url)}" target="_blank" rel="noopener">${esc(c.chat.title)}</a>` : esc(c.chat.title)}</b><br>` : ""}${state}</p>
     ${c.bot ? "" : `<p class="err">Bot neodpovedá. V Renderi skontroluj ${c.key === "tiprion" ? "TIPRION_TELEGRAM_BOT_TOKEN" : "TELEGRAM_BOT_TOKEN"}.</p>`}
     ${c.error ? `<p class="err">Posielanie sa zastavilo: ${esc(c.error)}. Server to skúsi znova do 15 minút.</p>` : ""}
-    ${c.chat ? "" : `<ol><li>V Telegrame vytvor nový verejný kanál.</li><li>Pridaj doň bota <b>@${esc(c.bot || "…")}</b> ako správcu s právom uverejňovať správy.</li><li>Sem vlož adresu kanála.</li></ol>`}
-    <div ${c.on ? "hidden" : ""}><label for="chat-${c.key}">${c.chat ? "Zmeniť kanál" : "Adresa kanála"}</label>
-    <div class="row"><input id="chat-${c.key}" placeholder="t.me/nazov" autocomplete="off" autocapitalize="off"><button class="btn ${c.chat ? "ghost" : ""}" data-act="connect">Pripojiť</button></div></div>
+    ${c.chat ? "" : `<ol><li>V Telegrame vytvor nový kanál (súkromný alebo verejný).</li><li>Pridaj doň bota <b>@${esc(c.bot || "…")}</b> ako správcu s právom uverejňovať správy.</li><li>Klikni na Pripojiť. Políčko nechaj prázdne, kanál sa nájde sám.</li></ol>`}
+    <div ${c.on ? "hidden" : ""}><label for="chat-${c.key}">${c.chat ? "Zmeniť kanál" : "Adresa alebo odkaz na správu (nepovinné)"}</label>
+    <div class="row"><input id="chat-${c.key}" placeholder="nechaj prázdne" autocomplete="off" autocapitalize="off"><button class="btn ${c.chat ? "ghost" : ""}" data-act="connect">Pripojiť</button></div></div>
     ${c.chat ? `<div class="row">${c.on ? `<button class="btn ghost" data-act="stop" ${c.sending ? "disabled" : ""}>Zastaviť posielanie</button>` : `<button class="btn" data-act="start" data-n="${left}">${left ? `Spustiť a poslať rok 2026 (${left} správ)` : "Znova spustiť"}</button>`}</div>` : ""}
     <p class="err" data-err hidden></p>
     <details><summary>Náhľad: rok 2026 (${c.history.length} správ)</summary>${c.history.map((m) => `<div class="msg">${m}</div>`).join("")}</details>

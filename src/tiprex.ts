@@ -916,6 +916,13 @@ export async function tiprionTelegramStatus(): Promise<{ ownBot: boolean; bot: s
   try { const me = await tgApi("getMe"); bot = me?.username ?? null; } catch (e: any) { error = e.message; }
   return { ownBot, bot, chat: await storedTgChat(), error };
 }
+/** ID kanála, do ktorého Michal (nikto iný) naposledy pridal bota TIPRION ako správcu – Telegram to drží 24 hodín. */
+export async function tiprionLastChannel(): Promise<string | null> {
+  const admin = process.env.TELEGRAM_ADMIN_CHAT_ID;
+  const ups: any[] = (await tgApi("getUpdates", { allowed_updates: ["my_chat_member", "channel_post"], limit: 100 })) || [];
+  const mine = ups.map((u) => u.my_chat_member).filter((m) => m?.chat?.type === "channel" && m.new_chat_member?.status === "administrator" && admin && String(m.from?.id) === admin);
+  return mine.length ? String(mine[mine.length - 1].chat.id) : null;
+}
 /** Nájde kanál, do ktorého Michal pridal bota TIPRION ako správcu, a uloží ho. */
 export async function tiprionTelegramConnect(): Promise<{ id: string; title: string }> {
   if (!process.env.TIPRION_TELEGRAM_BOT_TOKEN) throw new Error("Najprv vlož token nového bota do Renderu (TIPRION_TELEGRAM_BOT_TOKEN).");

@@ -16,7 +16,7 @@ import { recordMarketPredictions, settleMarketPredictions, marketSummary } from 
 import { snapshotOpeningOdds } from "./oddsMove";
 import { settleV2, updateV2Closing, v2Summary } from "./tiprionV2";
 import { registerChannel, syncResultsChannels, syncChannel, connectChannel, setChannelOn, channelView, isChannelKey } from "./resultsChannels";
-import { tiprexTestAlert, tiprionAlert, sendTiprexPick, sendTiprexFree, sendTiprexFreeAlbum, tiprionTelegramStatus, tiprionTelegramConnect, recordTiprexPicks, updateTiprexClosing, settleTiprex, resettleTiprexCardsOnce, fixBahiaCoritibaOnce, tiprexSummary, tiprexBankPicks, marketEn, selectionEn, tiprexPublicStats, addTiprexWaitlist, tiprexWaitlistCount } from "./tiprex";
+import { tiprionLastChannel, tiprexTestAlert, tiprionAlert, sendTiprexPick, sendTiprexFree, sendTiprexFreeAlbum, tiprionTelegramStatus, tiprionTelegramConnect, recordTiprexPicks, updateTiprexClosing, settleTiprex, resettleTiprexCardsOnce, fixBahiaCoritibaOnce, tiprexSummary, tiprexBankPicks, marketEn, selectionEn, tiprexPublicStats, addTiprexWaitlist, tiprexWaitlistCount } from "./tiprex";
 import { scanSurebets, computeSurebets, fixtureResult, topBooksPresent, TOP_BOOKS, surebetStatus, surebetLog, getMyBooks, setMyBooks, startSurebetScanner, setOnScan } from "./surebets";
 import { recordAutoFixture, listAuto, listAutoFixtures, autoFixtureDone, updateAuto, pruneAuto, AutoEntry } from "./autoStore";
 import "dotenv/config";
@@ -64,7 +64,7 @@ import {
   setTelegramWebhook,
   notifyAdminExpiringSubscribers,
   sendCustomMessage,
-  sendTipResultToTelegram, notifyAdmin, buildDailyResultsText, translateTeamName, translateNamesInText, refreshTelegramWebhookSecret, redeemPayment, sendSalesOpenToWaitlist, confirmBankPaymentAndInvite, sendMemberMessage, isMemberChannel, memberChannelConfigured, sendPackageLowReminder, deleteTelegramMessages as deleteTgMessages, tipUnits, minOddsFor, normalizeTelegramUrl, setAskRadarHandler, AskRadarAnswer } from "./telegram";
+  BOT_CHANNEL_META, sendTipResultToTelegram, notifyAdmin, buildDailyResultsText, translateTeamName, translateNamesInText, refreshTelegramWebhookSecret, redeemPayment, sendSalesOpenToWaitlist, confirmBankPaymentAndInvite, sendMemberMessage, isMemberChannel, memberChannelConfigured, sendPackageLowReminder, deleteTelegramMessages as deleteTgMessages, tipUnits, minOddsFor, normalizeTelegramUrl, setAskRadarHandler, AskRadarAnswer } from "./telegram";
 import { paymentsEnabled, bankEnabled, isTerm, planKeyTerm, sellableTerm, SellableTerm, SELLABLE_TERMS, PAY_TERMS, BANK, bankNote, createBankPayment, getPayment, listPayments, cancelPayment, deletePayment, Payment, termLabel, tierName, addActiveMonths, SUMMER_PAUSE } from "./payments";
 import { payBySquareString } from "./payBySquare";
 import QRCode from "qrcode";
@@ -3642,6 +3642,7 @@ async function checkPendingResults(): Promise<void> {
 /** Kanály s výsledkami (2. 1. 2027, Michal) – posielanie je v resultsChannels.ts, tu len tipy, ktoré sa rátajú na webe. */
 registerChannel("tipradar", {
   token: () => process.env.TELEGRAM_BOT_TOKEN,
+  detect: () => getMeta(BOT_CHANNEL_META),
   items: async () => statsTips(await listTips()).filter((t) => tipDayKey(t)).map((t) => {
     const ticket = !!t.legs?.length;
     const names = (x: { homeTeam: string; awayTeam: string }) => `${translateTeamName(x.homeTeam)} – ${translateTeamName(x.awayTeam)}`;
@@ -3658,6 +3659,7 @@ registerChannel("tipradar", {
 });
 registerChannel("tiprion", {
   token: () => process.env.TIPRION_TELEGRAM_BOT_TOKEN,
+  detect: tiprionLastChannel,
   items: async () => (await tiprexBankPicks()).map((p) => ({
     day: dayKeySk(new Date(p.matchDate)), kick: new Date(p.matchDate).getTime(), status: p.status,
     match: `${p.homeTeam} – ${p.awayTeam}`, bet: `${marketEn(p.market)}: ${selectionEn(p.selection, p.homeTeam, p.awayTeam)}`,

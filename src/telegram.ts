@@ -40,6 +40,7 @@ export function normalizeTelegramUrl(raw?: string): string | undefined {
 }
 
 
+import { setMeta } from "./metaStore";
 import { translateTeamName } from "./teamNamesSk";
 export { translateTeamName };
 
@@ -418,6 +419,7 @@ export function setAskRadarHandler(fn: (text: string, chatId: string) => Promise
   askRadarHandler = fn;
 }
 
+export const BOT_CHANNEL_META = "tipradarBotChannel";
 export async function handleTelegramUpdate(update: any): Promise<void> {
   if (!TELEGRAM_BOT_TOKEN) return;
 
@@ -425,6 +427,9 @@ export async function handleTelegramUpdate(update: any): Promise<void> {
   if (update.my_chat_member) {
     const chat = update.my_chat_member.chat ?? {};
     const status = update.my_chat_member.new_chat_member?.status;
+    // 2. 1. 2027: kanál, do ktorého bota pridal Michal (nikto iný), si zapamätáme – /kanaly ho pripojí aj bez adresy.
+    if (chat.type === "channel" && status === "administrator" && TELEGRAM_ADMIN_CHAT_ID && String(update.my_chat_member.from?.id) === TELEGRAM_ADMIN_CHAT_ID)
+      await setMeta(BOT_CHANNEL_META, String(chat.id)).catch(() => {});
     if (TELEGRAM_ADMIN_CHAT_ID && chat.type !== "private" && (status === "administrator" || status === "member")) {
       const kind = chat.type === "channel" ? "kanála" : "skupiny";
       await callTelegramApi("sendMessage", {
