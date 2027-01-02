@@ -7,7 +7,7 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300..800&amp;family=Figtree:wght@400..800&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300..800&amp;family=Figtree:wght@400..800&amp;family=Sora:wght@700;800&amp;display=swap" rel="stylesheet">
 <style>
 /* Telegram kanály s výsledkami (2. 1. 2027) – rovnaký vzhľad ako /ig-tipy. */
 :root {
@@ -38,6 +38,8 @@ input { flex: 1 1 180px; min-width: 0; font: 600 16px var(--body); color: var(--
 details { border-top: 1px solid var(--line); padding-top: 12px; margin-top: 12px; }
 summary { cursor: pointer; font-weight: 600; }
 .msg { background: var(--card); border-radius: 12px; padding: 12px 14px; margin-top: 10px; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 14px; }
+.shots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
+.shots canvas { width: 100%; height: auto; border-radius: 10px; display: block; }
 </style>
 </head>
 <body>
@@ -47,16 +49,18 @@ summary { cursor: pointer; font-weight: 600; }
   <p class="lead">Po spustení pošle bot najprv výsledky za rok 2026 a dni od 1. 1. 2027. Potom každé ráno od 9:00 pridá jednu správu za predošlý deň. Deň bez tipov vynechá.</p>
   <div class="cols" id="cols">Načítavam…</div>
 </div>
+<script src="/kanaly-obrazky.js"></script>
 <script>
 const NAMES = { tipradar: "TipRadar", tiprion: "TIPRION" };
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const cols = document.getElementById("cols");
-let timer;
+let timer, shots = [];
 function panel(c) {
   const left = c.history.length - c.historySent;
   const state = !c.chat ? "Kanál ešte nie je pripojený."
     : c.sending ? `Posielam… rok 2026: ${c.historySent} z ${c.history.length} správ.`
-    : c.on ? `✓ Spustený. Poslané správy: ${c.historySent} za rok 2026, ${c.daysSent} za dni v roku 2027.`
+    : c.on && c.album && !c.album.sent ? "Spustený. Rok 2026 ešte nie je poslaný v obrázkoch."
+    : c.on ? c.album ? `✓ Spustený. Rok 2026 je v kanáli v obrázkoch, z roku 2027 dní: ${c.daysSent}.` : `✓ Spustený. Poslané správy: ${c.historySent} za rok 2026, ${c.daysSent} za dni v roku 2027.`
     : c.historySent ? "Zastavený. Nové výsledky sa neposielajú." : "Pripojený, zatiaľ sa nič neposlalo. Pozri si náhľad a spusti ho.";
   return `<section class="panel" data-key="${c.key}">
     <h2>${NAMES[c.key]}</h2>
@@ -66,9 +70,10 @@ function panel(c) {
     ${c.chat ? "" : `<ol><li>V Telegrame vytvor nový kanál (súkromný alebo verejný).</li><li>Pridaj doň bota <b>@${esc(c.bot || "…")}</b> ako správcu s právom uverejňovať správy.</li><li>Klikni na Pripojiť. Políčko nechaj prázdne, kanál sa nájde sám.</li></ol>`}
     <div ${c.on ? "hidden" : ""}><label for="chat-${c.key}">${c.chat ? "Zmeniť kanál" : "Adresa alebo odkaz na správu (nepovinné)"}</label>
     <div class="row"><input id="chat-${c.key}" placeholder="nechaj prázdne" autocomplete="off" autocapitalize="off"><button class="btn ${c.chat ? "ghost" : ""}" data-act="connect">Pripojiť</button></div></div>
-    ${c.chat ? `<div class="row">${c.on ? `<button class="btn ghost" data-act="stop" ${c.sending ? "disabled" : ""}>Zastaviť posielanie</button>` : `<button class="btn" data-act="start" data-n="${left}">${left ? `Spustiť a poslať rok 2026 (${left} správ)` : "Znova spustiť"}</button>`}</div>` : ""}
+    ${c.chat && c.album ? `<div class="row"><button class="btn ${c.album.sent ? "ghost" : ""}" data-act="album" ${c.sending ? "disabled" : ""}>${c.album.sent ? "Poslať rok 2026 znova" : "Poslať rok 2026 v obrázkoch"}</button></div>` : ""}
+    ${c.chat && (!c.album || c.album.sent) ? `<div class="row">${c.on ? `<button class="btn ghost" data-act="stop" ${c.sending ? "disabled" : ""}>Zastaviť posielanie</button>` : `<button class="btn" data-act="start" data-n="${left}">${left ? `Spustiť a poslať rok 2026 (${left} správ)` : "Znova spustiť"}</button>`}</div>` : ""}
     <p class="err" data-err hidden></p>
-    <details><summary>Náhľad: rok 2026 (${c.history.length} správ)</summary>${c.history.map((m) => `<div class="msg">${m}</div>`).join("")}</details>
+    ${c.album ? `<details open><summary>Náhľad: rok 2026 v obrázkoch</summary><div class="shots" id="shots"></div><div class="msg">${c.album.caption}</div></details>` : `<details><summary>Náhľad: rok 2026 (${c.history.length} správ)</summary>${c.history.map((m) => `<div class="msg">${m}</div>`).join("")}</details>`}
     <details><summary>Náhľad: posledný deň v roku 2027</summary><div class="msg">${c.lastDay || "Zatiaľ žiadny dohraný tip."}</div></details>
     ${c.lateAdds ? `<p class="state" style="margin-top:12px">V štatistikách je aj ${c.lateAdds} tipov, ktoré boli doplnené až po výkope.</p>` : ""}
   </section>`;
@@ -79,6 +84,8 @@ async function draw() {
     const r = await fetch("/api/results-channels", { cache: "no-store" }), j = await r.json();
     if (!r.ok) throw new Error(j.error);
     cols.innerHTML = j.channels.map(panel).join("");
+    const t = j.channels.find((c) => c.album);
+    if (t) { shots = await TiprionYear(t.album.days); document.getElementById("shots").replaceChildren(...shots); }
     if (j.channels.some((c) => c.sending)) timer = setTimeout(draw, 4000);
   } catch (e) { cols.textContent = "Nepodarilo sa načítať: " + e.message; }
 }
@@ -87,9 +94,9 @@ cols.addEventListener("click", async (e) => {
   const box = b.closest("[data-key]"), err = box.querySelector("[data-err]");
   b.disabled = true; err.hidden = true;
   try {
-    const r = await fetch(`/api/results-channels/${box.dataset.key}/${b.dataset.act}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ chat: box.querySelector("input").value }) });
+    const r = await fetch(`/api/results-channels/${box.dataset.key}/${b.dataset.act}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(b.dataset.act === "album" ? { images: shots.map((s) => s.toDataURL("image/jpeg", 0.92)) } : { chat: box.querySelector("input").value }) });
     const j = await r.json(); if (!r.ok) throw new Error(j.error);
-    setTimeout(draw, b.dataset.act === "start" ? 800 : 0);
+    setTimeout(draw, b.dataset.act === "connect" ? 0 : 1500);
   } catch (x) { err.textContent = x.message; err.hidden = false; b.disabled = false; }
 });
 draw();

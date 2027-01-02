@@ -15,7 +15,7 @@ import { saveSlip, deleteSlip, listSlipIds, getSlipImage, MAX_SLIP_CHARS } from 
 import { recordMarketPredictions, settleMarketPredictions, marketSummary } from "./marketTracker";
 import { snapshotOpeningOdds } from "./oddsMove";
 import { settleV2, updateV2Closing, v2Summary } from "./tiprionV2";
-import { registerChannel, syncResultsChannels, syncChannel, connectChannel, setChannelOn, channelView, isChannelKey } from "./resultsChannels";
+import { sendYearAlbum, registerChannel, syncResultsChannels, syncChannel, connectChannel, setChannelOn, channelView, isChannelKey } from "./resultsChannels";
 import { tiprionLastChannel, tiprexTestAlert, tiprionAlert, sendTiprexPick, sendTiprexFree, sendTiprexFreeAlbum, tiprionTelegramStatus, tiprionTelegramConnect, recordTiprexPicks, updateTiprexClosing, settleTiprex, resettleTiprexCardsOnce, fixBahiaCoritibaOnce, tiprexSummary, tiprexBankPicks, marketEn, selectionEn, tiprexPublicStats, addTiprexWaitlist, tiprexWaitlistCount } from "./tiprex";
 import { scanSurebets, computeSurebets, fixtureResult, topBooksPresent, TOP_BOOKS, surebetStatus, surebetLog, getMyBooks, setMyBooks, startSurebetScanner, setOnScan } from "./surebets";
 import { recordAutoFixture, listAuto, listAutoFixtures, autoFixtureDone, updateAuto, pruneAuto, AutoEntry } from "./autoStore";
@@ -740,7 +740,7 @@ app.post("/api/public/coop/:token", express.json({ limit: "10kb" }), async (req,
 
 app.use(basicAuth);
 const jsonBody = express.json({ limit: "2mb" });
-app.use((req, res, next) => (req.path === "/api/tiprex/send-free-album" ? next() : jsonBody(req, res, next))); // 19. 12. 2026: album výsledkov TIPRION Free má vlastný väčší limit
+app.use((req, res, next) => (req.path === "/api/tiprex/send-free-album" || req.path === "/api/results-channels/tiprion/album" ? next() : jsonBody(req, res, next))); // 19. 12. 2026: album výsledkov TIPRION Free má vlastný väčší limit
 app.use(express.static(path.join(__dirname, "..", "public")));
 // Celý kurz Škola stávkovania (11. 12. 2026, Michal) – len v app.tipradar.eu za heslom, aj PDF na stiahnutie.
 app.get(["/skola-stavkovania", "/skola-stavkovania/"], (_req, res) => {
@@ -2582,6 +2582,13 @@ app.get(["/kanaly", "/kanaly/"], (_req, res) => {
 app.get("/api/results-channels", async (_req, res) => {
   try { res.json({ channels: [await channelView("tipradar"), await channelView("tiprion")] }); }
   catch (err: any) { res.status(500).json({ error: errText(err) }); }
+});
+app.post("/api/results-channels/tiprion/album", express.json({ limit: "15mb" }), async (req, res) => {
+  try {
+    await sendYearAlbum("tiprion", Array.isArray(req.body?.images) ? req.body.images.map(String) : []);
+    void syncChannel("tiprion").catch((err) => console.error("Kanál výsledkov:", err));
+    res.json({ ok: true });
+  } catch (err: any) { res.status(400).json({ error: err?.message || "Nepodarilo sa." }); }
 });
 app.post("/api/results-channels/:key/:action", async (req, res) => {
   const { key, action } = req.params;

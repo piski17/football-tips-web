@@ -28,6 +28,8 @@ interface ChannelState {
   history: string[] | null;
   historySent: number;
   days: Record<string, SentDay>;
+  /** Správy s obrázkami roka 2026 (TIPRION). */
+  album?: number[];
   error: string | null;
 }
 export interface ChannelSource {
@@ -106,6 +108,33 @@ export function historyMessages(key: ChannelKey, all: ResultItem[]): string[] {
   return out;
 }
 
+/** Súčty po dňoch roka 2026 – z nich stránka /kanaly nakreslí obrázky. */
+export function yearDays(all: ResultItem[]) {
+  const items = settled(all).filter((t) => t.day < DAILY_FROM);
+  return [...new Set(items.map((t) => t.day))].sort().map((day) => {
+    const list = items.filter((t) => t.day === day);
+    return { day, n: list.length, odds: list.reduce((s, t) => s + (t.odds ?? 0), 0), ...tally(list) };
+  });
+}
+/** Krátky text pod obrázkami roka 2026 (TIPRION, po anglicky). */
+export function yearCaption(all: ResultItem[]): string {
+  const items = settled(all).filter((t) => t.day < DAILY_FROM).sort(byKick), t = tally(items);
+  const months = [...new Set(items.map((x) => x.day.slice(0, 7)))].map((m) => `📅 ${MONTHS.tiprion[Number(m.slice(5)) - 1]}: <b>${units("tiprion", tally(items.filter((x) => x.day.startsWith(m))).profit)}</b>`);
+  return [
+    "📊 <b>TIPRION · 2026 in numbers</b>",
+    "",
+    `✅ ${t.won} won · ❌ ${t.lost} lost${t.void ? ` · ↩️ ${t.void} void` : ""}`,
+    `💰 Profit: <b>${units("tiprion", t.profit)}</b>`,
+    ...months,
+    "",
+    "1 unit on every tip. Swipe to see the good days and the bad ones.",
+    "",
+    "🚀 2027 starts from zero. New results every morning.",
+    "",
+    "<i>18+ · Bet responsibly. Past results do not guarantee profit.</i>",
+  ].join("\n");
+}
+
 /** Jedna správa za deň; `all` je potrebné na bilanciu roka k tomu dňu. */
 export function dayMessage(key: ChannelKey, all: ResultItem[], day: string): string {
   const sk = key === "tipradar", year = day.slice(0, 4);
@@ -130,9 +159,9 @@ export function readyDays(all: ResultItem[], today: string): string[] {
 }
 
 // ---------- Telegram ----------
-async function tg(token: string | undefined, method: string, params: Record<string, unknown> = {}): Promise<any> {
+async function tg(token: string | undefined, method: string, params: Record<string, unknown> | FormData = {}, timeout = 15000): Promise<any> {
   if (!token) throw new Error("Na serveri chýba token bota.");
-  try { return (await axios.post(`${TG_API}/bot${token}/${method}`, params, { timeout: 15000 })).data?.result; }
+  try { return (await axios.post(`${TG_API}/bot${token}/${method}`, params, { timeout })).data?.result; }
   catch (err: any) { throw new Error("Telegram: " + (err?.response?.data?.description || err?.code || "neodpovedá")); }
 }
 const message = (chatId: string, text: string) => ({ chat_id: chatId, text, parse_mode: "HTML", link_preview_options: { is_disabled: true } });
@@ -193,8 +222,31 @@ export async function setChannelOn(key: ChannelKey, on: boolean): Promise<void> 
   await exclusive(key, async () => {
     const s = await load(key);
     if (!s) throw new Error("Kanál ešte nie je pripojený.");
+    if (on && key === "tiprion" && !s.album?.length) throw new Error("Najprv pošli rok 2026 v obrázkoch.");
     if (on && !s.history) { s.history = historyMessages(key, await source(key).items()); s.historySent = 0; }
     await save(key, { ...s, on, error: null });
+  });
+}
+
+/**
+ * 2. 1. 2027 (Michal: „dlhý zoznam sa mi nepáči, sprav to v obrázkoch“): rok 2026 ako album obrázkov s krátkym textom.
+ * Zapne kanál; predošlý album a denné správy zmaže, aby sa dni poslali znova až pod album.
+ */
+export async function sendYearAlbum(key: ChannelKey, images: string[]): Promise<void> {
+  const files = images.map((i) => /^data:image\/jpeg;base64,([A-Za-z0-9+/=]+)$/.exec(i)?.[1]);
+  if (key !== "tiprion" || files.length < 2 || files.length > 10 || files.some((f) => !f)) throw new Error("Obrázky sa nepodarilo pripraviť, obnov stránku a skús znova.");
+  await exclusive(key, async () => {
+    const s = await load(key);
+    if (!s) throw new Error("Kanál ešte nie je pripojený.");
+    const caption = yearCaption(await source(key).items());
+    const fd = new FormData();
+    fd.append("chat_id", s.chatId);
+    fd.append("media", JSON.stringify(files.map((_, i) => ({ type: "photo", media: `attach://p${i}`, ...(i ? {} : { caption, parse_mode: "HTML" }) }))));
+    files.forEach((f, i) => fd.append(`p${i}`, new Blob([Buffer.from(f!, "base64")], { type: "image/jpeg" }), `tiprion-2026-${i + 1}.jpg`));
+    const sent: any[] = (await tg(source(key).token(), "sendMediaGroup", fd, 60000)) ?? [];
+    const old = [...(s.album ?? []), ...Object.values(s.days).map((d) => d.id)];
+    await save(key, { ...s, on: true, history: [caption], historySent: 1, album: sent.map((m) => m.message_id), days: {}, error: null });
+    for (const id of old) await tg(source(key).token(), "deleteMessage", { chat_id: s.chatId, message_id: id }).catch(() => {});
   });
 }
 
@@ -255,7 +307,8 @@ export async function channelView(key: ChannelKey) {
     key, bot, sending: busy.has(key),
     chat: s ? { title: s.title, url: s.url } : null,
     on: !!s?.on, error: s?.error ?? null,
-    historySent: s?.historySent ?? 0, history,
+    historySent: s?.historySent ?? 0, history: key === "tiprion" ? [] : history,
+    album: key === "tiprion" ? { sent: !!s?.album?.length, caption: yearCaption(all), days: yearDays(all) } : null,
     daysSent: s ? Object.keys(s.days).length : 0,
     lastDay: last ? dayMessage(key, all, last) : null,
     lateAdds: settled(all).filter((t) => t.lateAdd).length,
